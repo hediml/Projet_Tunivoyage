@@ -1,0 +1,108 @@
+=== DATABASE ===
+  name: tunivoyagee
+
+=== ALL TABLES ===
+  categorie (5 rows)
+  chatbot_conversations (3 rows)
+  chatbot_messages (9 rows)
+  commande (19 rows)
+  commende (0 rows)
+  comments (4 rows)
+  conversations_view (6 rows)
+  destination (4 rows)
+  ligne_commande (20 rows)
+  likes (0 rows)
+  materiel (5 rows)
+  messages (67 rows)
+  posts (6 rows)
+  reclamation (9 rows)
+  reservation (4 rows)
+  type_destination (5 rows)
+  users (9 rows)
+
+=== USERS TABLE COLUMNS ===
+  id_user (int(11))
+  username (varchar(100))
+  email (varchar(100))
+  password (varchar(100))
+  created_at (datetime)
+  role (varchar(20))
+  PhotoProfil (varchar(255))
+  verificationCode (varchar(10))
+  isVerified (tinyint(1))
+  verification_code_expires_at (timestamp)
+  profile_picture (varchar(255))
+  id_user_str (varchar(255))
+  face_vector (text)
+
+=== LATEST 5 USERS (sanitized) ===
+  id_user: 54
+  username: hedi4568
+  email: hedielmouldi04@gmail.com
+  password: [hidden]
+  created_at: 2026-03-04 12:25:52
+  role: USER
+  PhotoProfil: 
+  verificationCode: 
+  isVerified: 1
+  verification_code_expires_at: 
+  profile_picture: 
+  id_user_str: [hidden]
+  face_vector: [hidden]
+---
+  id_user: 46
+  username: mustapha005
+  email: mustaphaabbes33@gmail.com
+  password: [hidden]
+  created_at: 2026-03-03 13:09:49
+  role: USER
+  PhotoProfil: 
+  verificationCode: 
+  isVerified: 1
+  verification_code_expires_at: 
+  profile_picture: 
+  id_user_str: [hidden]
+  face_vector: [hidden]
+---
+  id_user: 45
+  username: hedi023
+  email: hedielmouldi@gmail.com
+  password: [hidden]
+  created_at: 2026-03-02 22:39:57
+  role: USER
+  PhotoProfil: 
+  verificationCode: 
+  isVerified: 1
+  verification_code_expires_at: 
+  profile_picture: 
+  id_user_str: [hidden]
+  face_vector: [hidden]
+---
+  id_user: 32
+  username: hedi46
+  email: hedi1.tunivoyage.com@gmail.com
+  password: [hidden]
+  created_at: 2026-03-01 11:58:10
+  role: ADMIN
+  PhotoProfil: 
+  verificationCode: 
+  isVerified: 0
+  verification_code_expires_at: 
+  profile_picture: 
+  id_user_str: [hidden]
+  face_vector: [hidden]
+---
+  id_user: 30
+  username: hedi55
+  email: hedi.tunivoyage.com@gmail.com
+  password: [hidden]
+  created_at: 2026-03-01 11:54:34
+  role: user
+  PhotoProfil: 
+  verificationCode: 
+  isVerified: 1
+  verification_code_expires_at: 
+  profile_picture: 
+  id_user_str: [hidden]
+  face_vector: [hidden]
+---

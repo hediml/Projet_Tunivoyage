@@ -1,0 +1,168 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Accueil - Tunivoyage{% endblock %}
+
+{% block stylesheets %}
+<style>
+    body {
+        background-color: #388E3C !important; /* Green background */
+        margin: 0;
+        padding: 0;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        color: white;
+    }
+    .client-dashboard-container {
+        padding: 2rem 4rem;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+    }
+    .client-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 3rem;
+    }
+    .logo-section {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+    }
+    .logo-img {
+        width: 80px;
+        height: 80px;
+        background-color: white;
+        border-radius: 4px;
+        object-fit: cover;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+    .app-title {
+        font-size: 2.8rem;
+        font-weight: 800;
+        margin: 0;
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+    }
+    .btn-connexion {
+        background: transparent;
+        border: 1px solid white;
+        color: white;
+        padding: 0.8rem 2rem;
+        border-radius: 25px;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+    }
+    .btn-connexion:hover {
+        background: rgba(255,255,255,0.1);
+    }
+    .welcome-section {
+        text-align: center;
+        margin-bottom: 3rem;
+    }
+    .welcome-title {
+        font-size: 2.8rem;
+        font-weight: 800;
+        margin-bottom: 0.8rem;
+        text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+    }
+    .welcome-subtitle {
+        font-size: 1.2rem;
+        color: #e8f5e9;
+    }
+    .grid-container {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1.5rem;
+        max-width: 900px;
+        margin: 0 auto;
+    }
+    .grid-item {
+        background-color: #4CAF50;
+        border-radius: 12px;
+        padding: 2.5rem 1rem;
+        text-align: center;
+        text-decoration: none;
+        color: white;
+        font-size: 1.2rem;
+        font-weight: 700;
+        transition: transform 0.2s, background-color 0.2s;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.05); border: 1px solid rgba(255,255,255,0.2);
+    }
+    .grid-item:hover {
+        transform: translateY(-5px);
+        background-color: #43A047;
+    }
+    .chatbot-container {
+        display: flex;
+        justify-content: center;
+        margin-top: 1.5rem;
+    }
+    .chatbot-item {
+        background-color: #81C784;
+        width: 32%;
+        padding: 2.5rem 1rem;
+        border-radius: 12px;
+        text-align: center;
+        text-decoration: none;
+        color: #1B5E20;
+        font-size: 1.2rem;
+        font-weight: 700;
+        transition: transform 0.2s;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+    }
+    .chatbot-item:hover {
+        transform: translateY(-5px);
+        background-color: #66BB6A;
+    }
+    .client-footer {
+        text-align: center;
+        margin-top: auto;
+        padding-top: 3rem;
+        color: rgba(255,255,255,0.6);
+        font-size: 0.9rem;
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="client-dashboard-container">
+    <header class="client-header">
+        <div class="logo-section">
+            <img src="{{ asset('images/logo.jpg') }}" alt="Logo TuniVoyage" class="logo-img">
+            <h1 class="app-title">Tuni Voyage</h1>
+        </div>
+        <div>
+            {% if app.user %}
+                <a href="{{ path('app_logout') }}" class="btn-connexion">Déconnexion</a>
+            {% else %}
+                <a href="{{ path('app_login') }}" class="btn-connexion">Connexion</a>
+            {% endif %}
+        </div>
+    </header>
+
+    <main>
+        <div class="welcome-section">
+            <h2 class="welcome-title">Bienvenue sur TuniVoyage</h2>
+            <p class="welcome-subtitle">Explorez la nature tunisienne et vivez des aventures inoubliables</p>
+        </div>
+
+        <div class="grid-container">
+            <a href="{{ path('app_hedi_web_forum') }}" class="grid-item">💬 Forum</a>
+            <a href="{{ path('app_hedi_web_messages') }}" class="grid-item">✉️ Messages</a>
+            <a href="#" class="grid-item">🛍️ Boutique</a>
+            <a href="#" class="grid-item">🔎 Destinations</a>
+            <a href="#" class="grid-item">📅 Réservations</a>
+            <a href="#" class="grid-item">✉️ Réclamations</a>
+        </div>
+
+        <div class="chatbot-container">
+            <a href="#" class="chatbot-item">🤖 Chatbot IA</a>
+        </div>
+    </main>
+
+    <footer class="client-footer">
+        © 2024 TuniVoyage - L'aventure vous attend
+    </footer>
+</div>
+{% endblock %}

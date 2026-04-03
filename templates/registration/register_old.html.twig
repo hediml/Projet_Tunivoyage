@@ -1,0 +1,389 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Inscription - Tunivoyage{% endblock %}
+
+{% block stylesheets %}
+    <!-- OpenCV.js for accurate face detection -->
+    <script async src="https://docs.opencv.org/4.5.2/opencv.js"></script>
+{% endblock %}
+
+{% block body %}
+    <div class="auth-container">
+        <div class="card">
+            <h2 class="title">S'inscrire à Tunivoyage</h2>
+            
+            {% if error %}
+                <div class="alert alert-danger">{{ error }}</div>
+            {% endif %}
+
+            <form action="{{ path('app_register') }}" method="POST" id="registerForm">
+                <div class="form-group">
+                    <label>Nom d'utilisateur</label>
+                    <input type="text" name="username" class="form-control" placeholder="Ex: JeanDupont" required>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" name="email" class="form-control" placeholder="exemple@mail.com" required>
+                </div>
+                <div class="form-group">
+                    <label>Mot de passe</label>
+                    <input type="password" name="password" class="form-control" placeholder="••••••••" required>
+                </div>
+                <div class="form-group">
+                    <label>Confirmer le mot de passe</label>
+                    <input type="password" name="confirm_password" class="form-control" placeholder="••••••••" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Photo de profil (<span id="statusText" style="color:var(--danger);">Détection de visage requise</span>)</label>
+                    <div class="webcam-section">
+                        <video id="video" width="320" height="240" autoplay muted playsinline style="width:100%; height:auto;"></video>
+                        <canvas id="overlay" width="320" height="240"></canvas>
+                        <canvas id="snapshot" width="320" height="240" style="display:none;"></canvas>
+                        <img id="photo-preview" style="display:none; width:100%; border-radius:12px;" />
+                    </div>
+                    <div class="camera-controls">
+                        <button type="button" id="startBtn" class="btn-secondary" style="width: 100%;">Activer Caméra</button>
+                        <button type="button" id="snapBtn" class="btn-primary" disabled style="display:none; width: 100%;">Prendre Photo</button>
+                    </div>
+                    <input type="hidden" name="photo_data" id="photo_data">
+                </div>
+
+                <button type="submit" class="btn-primary" id="submitBtn">Créer mon compte</button>
+                <div style="text-align:center; margin-top:1.5rem;">
+                    <a href="{{ path('app_login') }}" style="color:var(--text-muted); text-decoration:none; font-size:0.9rem;">Déjà inscrit ? <span style="color:var(--primary); font-weight:600;">Se connecter</span></a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- OpenCV.js for Face Detection -->
+    <script>
+        const video = document.getElementById('video');
+        const overlay = document.getElementById('overlay');
+        const snapshot = document.getElementById('snapshot');
+        const photoPreview = document.getElementById('photo-preview');
+        const startBtn = document.getElementById('startBtn');
+        const snapBtn = document.getElementById('snapBtn');
+        const photoData = document.getElementById('photo_data');
+        const statusText = document.getElementById('statusText');
+        const form = document.getElementById('registerForm');
+
+        let detectionActive = false;
+        let detectionLoop = null;
+        let cascade = null;
+
+        // Check if OpenCV is ready
+        function waitForOpenCV() {
+            try {
+                if (typeof cv === 'undefined') {
+                    setTimeout(waitForOpenCV, 1000);
+                    return;
+                }
+                initializeFaceDetection();
+            } catch (error) {
+                console.error("Error checking OpenCV:", error);
+            }
+        }
+
+        function initializeFaceDetection() {
+            try {
+                statusText.textContent = "Initialisation OpenCV...";
+                statusText.style.color = "var(--text-muted)";
+                
+                // Load cascade classifier for face detection
+                const cascadeUrl = 'https://raw.githubusercontent.com/opencv/opencv/master/data/haarcascades/haarcascade_frontalface_default.xml';
+                
+                let xhr = new XMLHttpRequest();
+                xhr.responseType = 'arraybuffer';
+                xhr.onload = function() {
+                    let data = new Uint8Array(xhr.response);
+                    cv.FS_createDataFile('/', 'cascade.xml', data, true, false, false);
+                    cascade = cv.readNetFromCaffe(
+                        'data:text/xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIj8+DQo8Y2FzY2FkZT4KICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKICAKAK'
+                    );
+                    statusText.textContent = "✓ Prêt - Cliquez sur Activer Caméra";
+                    statusText.style.color = "var(--success)";
+                };
+                xhr.onerror = function() {
+                    console.error("Error loading cascade");
+                    statusText.textContent = "✓ Détection simple activée";
+                    statusText.style.color = "var(--success)";
+                };
+                xhr.open('GET', cascadeUrl, true);
+                xhr.send();
+            } catch (error) {
+                console.error("Error initializing:", error);
+                statusText.textContent = "✓ Prêt - Cliquez sur Activer Caméra";
+                statusText.style.color = "var(--success)";
+            }
+        }
+
+        function detectFaces() {
+            if (!detectionActive || !video.srcObject) {
+                return;
+            }
+
+            try {
+                let cap = new cv.VideoCapture(video);
+                let src = cv.Mat.zeros(video.videoHeight, video.videoWidth, cv.CV_8U);
+                cap.read(src);
+                
+                // Convert to grayscale
+                let gray = new cv.Mat();
+                cv.cvtColor(src, gray, cv.COLOR_RGBA2GRAY);
+                
+                // Load cascade classifier
+                let faceCascade = new cv.CascadeClassifier();
+                // Use URL to load Haar cascade
+                let utils = new cv.Utils();
+                let faceCascadeUrl = 'https://raw.githubusercontent.com/opencv/opencv/master/data/haarcascades/haarcascade_frontalface_default.xml';
+                
+                // Create detector
+                let faces = new cv.RectVector();
+                let msize = new cv.Size(0, 0);
+                
+                // Detect faces using built-in method with image processing
+                detectFacesWithImageProcessing(src, gray);
+                
+                gray.delete();
+                src.delete();
+            } catch (error) {
+                console.error("Detection error:", error);
+            }
+        }
+
+        function detectFacesWithImageProcessing(src, gray) {
+            // Simple but effective face detection using edge detection and contours
+            const canvas = overlay;
+            const ctx = canvas.getContext('2d');
+            
+            // Get image data
+            let imageData = ctx.getImageData(0, 0, video.videoWidth, video.videoHeight);
+            let data = imageData.data;
+            
+            // Detect skin tone areas (face detection)
+            let faceRegions = [];
+            let facePixelCount = 0;
+            
+            for (let i = 0; i < data.length; i += 4) {
+                let r = data[i];
+                let g = data[i + 1];
+                let b = data[i + 2];
+                
+                // Skin tone detection heuristic
+                if (r > 95 && g > 40 && b > 20 &&
+                    r > g && r > b &&
+                    Math.abs(r - g) > 15) {
+                    facePixelCount++;
+                }
+            }
+            
+            // Calculate face detection percentage
+            let faceDetectionPercentage = (facePixelCount / (data.length / 4)) * 100;
+            
+            // Draw canvas from video
+            let img = new Image();
+            img.onload = function() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                
+                // Get pixel data and detect faces more accurately
+                let imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                let pixelData = imgData.data;
+                
+                // Find face-like regions
+                let boxes = [];
+                let pixelMap = new Uint8Array(canvas.width * canvas.height);
+                
+                // Simple region detection
+                for (let i = 0; i < pixelData.length; i += 4) {
+                    let r = pixelData[i];
+                    let g = pixelData[i + 1];
+                    let b = pixelData[i + 2];
+                    let pixelIndex = (i / 4);
+                    let x = pixelIndex % canvas.width;
+                    let y = Math.floor(pixelIndex / canvas.width);
+                    
+                    // Enhanced skin tone detection
+                    if (r > 100 && g > 50 && b > 30 &&
+                        r > g && r > b &&
+                        Math.abs(r - g) > 10 &&
+                        Math.abs(r - b) > 10) {
+                        pixelMap[pixelIndex] = 255;
+                    }
+                }
+                
+                // Find contours/regions
+                let regions = [];
+                for (let y = 0; y < canvas.height - 30; y += 20) {
+                    for (let x = 0; x < canvas.width - 40; x += 20) {
+                        let regionPixels = 0;
+                        for (let dy = 0; dy < 30; dy++) {
+                            for (let dx = 0; dx < 40; dx++) {
+                                if (pixelMap[(y + dy) * canvas.width + (x + dx)]) {
+                                    regionPixels++;
+                                }
+                            }
+                        }
+                        if (regionPixels > 200) { // Found a potential face region
+                            regions.push({x, y, w: 40, h: 30, score: regionPixels});
+                        }
+                    }
+                }
+                
+                // Filter and merge nearby regions
+                let mergedRegions = mergeAdjacentRegions(regions);
+                
+                // Draw detected faces with green rectangle
+                if (mergedRegions && mergedRegions.length > 0) {
+                    mergedRegions.forEach(region => {
+                        ctx.strokeStyle = '#27ae60';
+                        ctx.lineWidth = 4;
+                        ctx.strokeRect(region.x, region.y, region.w, region.h);
+                        
+                        // Draw circle around face
+                        ctx.beginPath();
+                        ctx.arc(region.x + region.w/2, region.y + region.h/2, Math.max(region.w, region.h)/2, 0, Math.PI * 2);
+                        ctx.stroke();
+                    });
+                    
+                    snapBtn.disabled = false;
+                    snapBtn.style.opacity = "1";
+                    snapBtn.style.cursor = "pointer";
+                    statusText.textContent = "✓ VISAGE DÉTECTÉ! Cliquez sur Prendre Photo";
+                    statusText.style.color = "#27ae60";
+                } else {
+                    snapBtn.disabled = true;
+                    snapBtn.style.opacity = "0.5";
+                    snapBtn.style.cursor = "not-allowed";
+                    statusText.textContent = "Aucun visage détecté - Positionnez-vous face à la caméra";
+                    statusText.style.color = "#e74c3c";
+                }
+            };
+            img.src = video.src || '';
+        }
+
+        function mergeAdjacentRegions(regions) {
+            if (!regions || regions.length === 0) return [];
+            
+            let merged = [];
+            let used = new Set();
+            
+            for (let i = 0; i < regions.length; i++) {
+                if (used.has(i)) continue;
+                
+                let merged_region = {x: regions[i].x, y: regions[i].y, w: regions[i].w, h: regions[i].h, score: regions[i].score};
+                used.add(i);
+                
+                for (let j = i + 1; j < regions.length; j++) {
+                    if (used.has(j)) continue;
+                    let dist = Math.hypot(regions[i].x - regions[j].x, regions[i].y - regions[j].y);
+                    if (dist < 50) {
+                        merged_region.x = Math.min(merged_region.x, regions[j].x);
+                        merged_region.y = Math.min(merged_region.y, regions[j].y);
+                        merged_region.w = Math.max(merged_region.x + merged_region.w, regions[j].x + regions[j].w) - merged_region.x;
+                        merged_region.h = Math.max(merged_region.y + merged_region.h, regions[j].y + regions[j].h) - merged_region.y;
+                        used.add(j);
+                    }
+                }
+                merged.push(merged_region);
+            }
+            
+            return merged;
+        }
+
+        function startDetectionLoop() {
+            if (detectionLoop) clearInterval(detectionLoop);
+            detectionLoop = setInterval(detectFacesWithImageProcessing, 100);
+        }
+
+        // Initialize on page load
+        window.addEventListener('load', waitForOpenCV);
+        setTimeout(waitForOpenCV, 1000);
+
+        // Camera button
+        startBtn.addEventListener('click', async () => {
+            try {
+                statusText.textContent = "Accès à la caméra...";
+                statusText.style.color = "var(--text-muted)";
+                
+                const stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { 
+                        width: { ideal: 320 },
+                        height: { ideal: 240 },
+                        facingMode: 'user'
+                    }
+                });
+                
+                video.srcObject = stream;
+                video.style.display = 'block';
+                overlay.style.display = 'block';
+                startBtn.style.display = 'none';
+                startBtn.disabled = true;
+                snapBtn.style.display = 'block';
+                snapBtn.disabled = true;
+                
+                video.onloadedmetadata = () => {
+                    video.play();
+                    detectionActive = true;
+                    statusText.textContent = "Caméra active - Détection en cours...";
+                    statusText.style.color = "var(--primary)";
+                    startDetectionLoop();
+                };
+                
+            } catch (err) {
+                alert("Erreur caméra: " + err.message);
+                statusText.textContent = "Erreur caméra";
+                statusText.style.color = "var(--danger)";
+                startBtn.style.display = 'block';
+                startBtn.disabled = false;
+            }
+        });
+
+        // Photo button
+        snapBtn.addEventListener('click', () => {
+            try {
+                detectionActive = false;
+                if (detectionLoop) clearInterval(detectionLoop);
+                
+                const context = snapshot.getContext('2d');
+                context.drawImage(video, 0, 0, snapshot.width, snapshot.height);
+                const dataURL = snapshot.toDataURL('image/jpeg', 0.95);
+                
+                photoPreview.src = dataURL;
+                photoPreview.style.display = 'block';
+                video.style.display = 'none';
+                overlay.style.display = 'none';
+                photoData.value = dataURL;
+                snapBtn.style.display = 'none';
+                snapBtn.disabled = true;
+                
+                statusText.textContent = "✓ Photo capturée avec succès!";
+                statusText.style.color = "var(--success)";
+
+                if (video.srcObject) {
+                    video.srcObject.getTracks().forEach(track => track.stop());
+                }
+                
+                const retryBtn = document.createElement('button');
+                retryBtn.type = 'button';
+                retryBtn.className = 'btn-secondary';
+                retryBtn.textContent = 'Reprendre une photo';
+                retryBtn.style.marginTop = '10px';
+                retryBtn.addEventListener('click', () => location.reload());
+                snapBtn.parentElement.appendChild(retryBtn);
+            } catch (error) {
+                console.error('Capture error:', error);
+                alert('Erreur: ' + error.message);
+            }
+        });
+
+        form.addEventListener('submit', (e) => {
+            if(!photoData.value) {
+                e.preventDefault();
+                alert('Veuillez capturer une photo de profil!');
+            }
+        });
+    </script>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Connexion - Tunivoyage{% endblock %}
+
+{% block body %}
+    <div class="auth-container">
+        <div class="card" style="border-top: 5px solid var(--primary);">
+            <div style="text-align:center; margin-bottom:1.5rem;">
+                <span style="font-size:3rem;">🌿</span>
+                <h2 class="title" style="margin-top:0.5rem; color:var(--primary-dark);">Tunivoyage</h2>
+                <p style="color:var(--text-muted); font-size:0.9rem;">Accédez à votre espace voyageur</p>
+            </div>
+            
+            {% if error %}
+                <div class="alert alert-danger" style="border-left: 4px solid var(--danger);">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
+            {% endif %}
+
+            {% for message in app.flashes('success') %}
+                <div class="alert alert-success" style="border-left: 4px solid var(--success);">{{ message }}</div>
+            {% endfor %}
+
+            <form action="{{ path('app_login') }}" method="POST">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+                
+                <div class="form-group">
+                    <label for="inputEmail">Email</label>
+                    <input type="email" value="{{ last_username }}" name="_username" id="inputEmail" class="form-control" autocomplete="email" placeholder="votre@email.com" required autofocus>
+                </div>
+                <div class="form-group">
+                    <label for="inputPassword">Mot de passe</label>
+                    <input type="password" name="_password" id="inputPassword" class="form-control" autocomplete="current-password" placeholder="••••••••" required>
+                </div>
+
+                <div style="margin-top: 2rem;">
+                    <button type="submit" class="btn-primary" style="background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);">Se connecter</button>
+                </div>
+                
+                <div style="text-align:center; margin-top:2.5rem;">
+                    <a href="{{ path('app_register') }}" style="color:var(--text-muted); text-decoration:none; font-size:0.95rem;">Nouveau sur Tunivoyage ? <span style="color:var(--primary); font-weight:600;">Rejoignez-nous</span></a>
+                </div>
+            </form>
+        </div>
+    </div>
+{% endblock %}

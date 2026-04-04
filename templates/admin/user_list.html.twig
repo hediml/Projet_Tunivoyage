@@ -1,0 +1,43 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Liste des utilisateurs | TuniVoyage{% endblock %}
+
+{% block body %}
+    <header class="topbar">
+        <div class="brand">
+            <span>TuniVoyage</span>
+            <span class="brand-badge">Admin</span>
+        </div>
+
+        <nav class="nav-links">
+            <a href="{{ dashboard_url|default('#') }}">Dashboard</a>
+            <a href="{{ profile_url|default('#') }}">Profil</a>
+        </nav>
+
+        <a href="{{ logout_url|default('#') }}" class="btn btn-danger">Deconnexion</a>
+    </header>
+
+    <main class="page-shell">
+        <section class="hero-card">
+            <h1>Liste des utilisateurs</h1>
+            <p>Template utilisateur admin issu du projet source et structure proprement dans <code>templates/admin/</code>.</p>
+        </section>
+
+        <section class="grid grid-three">
+            {% for user in users|default([]) %}
+                <article class="card">
+                    <div class="forum-meta">
+                        <span class="forum-author">{{ user.username|default('Utilisateur') }}</span>
+                        <span class="badge">{{ user.isVerified|default(false) ? 'Verifie' : 'En attente' }}</span>
+                    </div>
+                    <p style="margin: 0.8rem 0 0.3rem;">{{ user.email|default('email@tunivoyage.tn') }}</p>
+                    <p class="muted" style="margin: 0;">Inscrit le {{ user.createdAt|default('maintenant') }}</p>
+                </article>
+            {% else %}
+                <div class="card empty-state" style="grid-column: 1 / -1;">
+                    Aucun utilisateur a afficher.
+                </div>
+            {% endfor %}
+        </section>
+    </main>
+{% endblock %}

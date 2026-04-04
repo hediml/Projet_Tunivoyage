@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="fr">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>{% block title %}TuniVoyage{% endblock %}</title>
+
+        {% block stylesheets %}
+            <style>
+                :root {
+                    --page-bg: #419f00;
+                    --panel-bg: #ffffff;
+                    --panel-soft: #f5fbf2;
+                    --brand: #2f8f35;
+                    --brand-dark: #236b28;
+                    --brand-light: #72cb10;
+                    --text-main: #243224;
+                    --text-muted: #66725f;
+                    --danger: #dc3545;
+                    --border-soft: rgba(35, 107, 40, 0.12);
+                    --shadow-soft: 0 18px 40px rgba(19, 74, 4, 0.14);
+                    --radius-xl: 24px;
+                    --radius-lg: 18px;
+                }
+
+                * { box-sizing: border-box; }
+                html, body { margin: 0; min-height: 100%; }
+
+                body {
+                    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+                    background: var(--page-bg);
+                    color: var(--text-main);
+                    line-height: 1.5;
+                }
+
+                a { color: inherit; text-decoration: none; }
+
+                .page-shell {
+                    max-width: 1200px;
+                    margin: 0 auto;
+                    padding: 2rem 1.2rem 3rem;
+                }
+
+                .topbar {
+                    position: sticky;
+                    top: 0;
+                    z-index: 10;
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    gap: 1rem;
+                    padding: 1rem 1.5rem;
+                    background: rgba(255, 255, 255, 0.98);
+                    box-shadow: 0 8px 24px rgba(24, 78, 7, 0.14);
+                }
+
+                .brand {
+                    display: flex;
+                    align-items: center;
+                    gap: 0.8rem;
+                    color: var(--brand-dark);
+                    font-size: 1.8rem;
+                    font-weight: 800;
+                }
+
+                .brand-badge {
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    padding: 0.35rem 0.85rem;
+                    border-radius: 999px;
+                    background: #edf8e8;
+                    color: var(--brand-dark);
+                    font-size: 0.85rem;
+                    font-weight: 800;
+                }
+
+                .nav-links {
+                    display: flex;
+                    align-items: center;
+                    gap: 1rem;
+                    color: var(--brand-dark);
+                    font-weight: 700;
+                }
+
+                .btn {
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    min-height: 42px;
+                    padding: 0.7rem 1.2rem;
+                    border: none;
+                    border-radius: 999px;
+                    font-weight: 800;
+                    cursor: pointer;
+                }
+
+                .btn-primary { background: var(--brand-light); color: #ffffff; }
+                .btn-secondary { background: #f1f7ec; color: var(--brand-dark); border: 1px solid var(--border-soft); }
+                .btn-danger { background: var(--danger); color: #ffffff; }
+
+                .hero-card,
+                .card {
+                    background: var(--panel-bg);
+                    border-radius: var(--radius-xl);
+                    box-shadow: var(--shadow-soft);
+                    border: 1px solid var(--border-soft);
+                }
+
+                .hero-card {
+                    padding: 2.4rem 2rem;
+                    text-align: center;
+                    margin-bottom: 2rem;
+                }
+
+                .hero-card h1 {
+                    margin: 0;
+                    color: var(--brand);
+                    font-size: clamp(2rem, 3vw, 3rem);
+                }
+
+                .hero-card p {
+                    margin: 0.8rem auto 0;
+                    max-width: 760px;
+                    color: var(--text-muted);
+                }
+
+                .card { padding: 1.5rem; }
+
+                .grid { display: grid; gap: 1.4rem; }
+                .grid-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+                .stats-card {
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    gap: 1rem;
+                    min-height: 150px;
+                }
+
+                .stats-card h3 {
+                    margin: 0 0 0.5rem;
+                    color: #6d9725;
+                    font-size: 1rem;
+                }
+
+                .stats-card strong {
+                    color: var(--brand);
+                    font-size: 2.3rem;
+                }
+
+                .icon-pill {
+                    width: 64px;
+                    height: 64px;
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    border-radius: var(--radius-lg);
+                    background: rgba(114, 203, 16, 0.15);
+                    color: var(--brand);
+                    font-weight: 800;
+                    font-size: 1.2rem;
+                }
+
+                .service-card {
+                    background: var(--brand-light);
+                    color: #ffffff;
+                    min-height: 220px;
+                    padding: 1.6rem;
+                    border-radius: var(--radius-xl);
+                    box-shadow: 0 18px 36px rgba(19, 74, 4, 0.14);
+                    border: 2px solid rgba(255, 255, 255, 0.12);
+                }
+
+                .service-card h3 { margin: 0.9rem 0 0.6rem; font-size: 1.6rem; }
+                .service-card p { margin: 0; opacity: 0.95; }
+
+                .service-meta {
+                    display: inline-flex;
+                    margin-top: 1rem;
+                    padding: 0.35rem 0.8rem;
+                    border-radius: 999px;
+                    background: rgba(255, 255, 255, 0.18);
+                    font-size: 0.84rem;
+                    font-weight: 700;
+                }
+
+                .form-stack { display: grid; gap: 1rem; }
+                .form-group { display: grid; gap: 0.45rem; }
+                .form-group label { font-weight: 700; color: var(--brand-dark); }
+
+                .form-group input,
+                .form-group textarea,
+                .form-group select {
+                    width: 100%;
+                    padding: 0.85rem 1rem;
+                    border-radius: 14px;
+                    border: 1px solid rgba(35, 107, 40, 0.16);
+                    background: #fbfffa;
+                    font: inherit;
+                }
+
+                .forum-post { display: grid; gap: 1rem; margin-bottom: 1.25rem; }
+
+                .forum-meta {
+                    display: flex;
+                    align-items: center;
+                    gap: 0.8rem;
+                    color: var(--text-muted);
+                    font-size: 0.92rem;
+                }
+
+                .forum-author { color: var(--brand-dark); font-weight: 800; }
+
+                .badge {
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    padding: 0.28rem 0.75rem;
+                    border-radius: 999px;
+                    background: #edf8e8;
+                    color: var(--brand-dark);
+                    font-size: 0.82rem;
+                    font-weight: 800;
+                }
+
+                .comment-list { display: grid; gap: 0.8rem; margin-top: 1rem; }
+
+                .comment-item {
+                    padding: 0.9rem 1rem;
+                    border-radius: 14px;
+                    background: var(--panel-soft);
+                    border: 1px solid rgba(35, 107, 40, 0.08);
+                }
+
+                .muted { color: var(--text-muted); }
+                .empty-state { padding: 2rem; text-align: center; color: var(--text-muted); }
+
+                @media (max-width: 900px) {
+                    .grid-three { grid-template-columns: 1fr; }
+                    .topbar { flex-wrap: wrap; }
+                    .nav-links { width: 100%; justify-content: flex-start; flex-wrap: wrap; }
+                }
+            </style>
+        {% endblock %}
+    </head>
+    <body class="{% block body_class %}{% endblock %}">
+        {% block body %}{% endblock %}
+        {% block javascripts %}{% endblock %}
+    </body>
+</html>

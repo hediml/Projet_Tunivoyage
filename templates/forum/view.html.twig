@@ -1,0 +1,26 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Detail Forum | TuniVoyage{% endblock %}
+
+{% block body %}
+    <main class="page-shell" style="max-width: 960px;">
+        <section class="hero-card">
+            <h1>Discussion TuniVoyage</h1>
+            <p>Vue detaillee d'un sujet forum, separee dans son propre template Twig.</p>
+        </section>
+
+        <article class="card forum-post">
+            <div class="forum-meta">
+                <span class="forum-author">{{ post.username|default('Utilisateur') }}</span>
+                <span>{{ post.created_at|default('Maintenant') }}</span>
+                <span class="badge">{{ post.sentiment|default('Neutre') }}</span>
+            </div>
+
+            <div>{{ post.content|default('Contenu du sujet.') }}</div>
+
+            {% include 'forum/_comments_thread.html.twig' with {
+                comments: comments|default([])
+            } only %}
+        </article>
+    </main>
+{% endblock %}

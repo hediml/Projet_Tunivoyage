@@ -1,0 +1,92 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Accueil | TuniVoyage{% endblock %}
+
+{% block body %}
+    {% set login_url = login_url|default('#') %}
+    {% set logout_url = logout_url|default('#') %}
+    {% set forum_url = forum_url|default('#') %}
+    {% set messages_url = messages_url|default('#') %}
+    {% set dashboard_url = dashboard_url|default('#') %}
+    {% set display_name = name|default(app.user.email|default('Voyageur')) %}
+
+    <header class="topbar">
+        <div class="brand">
+            <span>TuniVoyage</span>
+            <span class="brand-badge">User</span>
+        </div>
+
+        <nav class="nav-links">
+            <a href="{{ dashboard_url }}">Accueil</a>
+            <a href="{{ forum_url }}">Forum</a>
+            <a href="{{ messages_url }}">Messages</a>
+        </nav>
+
+        {% if app.user %}
+            <a href="{{ logout_url }}" class="btn btn-danger">Deconnexion</a>
+        {% else %}
+            <a href="{{ login_url }}" class="btn btn-primary">Connexion</a>
+        {% endif %}
+    </header>
+
+    <main class="page-shell">
+        <section class="hero-card">
+            <h1>Bienvenue {{ display_name }}</h1>
+            <p>Page d'accueil utilisateur organisee dans <code>templates/home/</code> avec une structure Twig Symfony propre.</p>
+        </section>
+
+        <section class="grid grid-three" style="margin-bottom: 2rem;">
+            <article class="card stats-card">
+                <div>
+                    <h3>Reservations</h3>
+                    <strong>{{ reservations_count|default(0) }}</strong>
+                </div>
+                <span class="icon-pill">RS</span>
+            </article>
+
+            <article class="card stats-card">
+                <div>
+                    <h3>Messages</h3>
+                    <strong>{{ messages_count|default(0) }}</strong>
+                </div>
+                <span class="icon-pill">MS</span>
+            </article>
+
+            <article class="card stats-card">
+                <div>
+                    <h3>Points fidelite</h3>
+                    <strong>{{ loyalty_points|default(0) }}</strong>
+                </div>
+                <span class="icon-pill">PF</span>
+            </article>
+        </section>
+
+        <section class="hero-card">
+            <h1 style="font-size: clamp(1.8rem, 2.5vw, 2.4rem);">Services disponibles</h1>
+            <p>Cette vue reprend l'idee du projet utilisateur source, mais dans une arborescence Twig propre et extensible.</p>
+        </section>
+
+        <section class="grid grid-three">
+            <article class="service-card">
+                <span class="icon-pill" style="background: rgba(255, 255, 255, 0.2); color: #ffffff;">DT</span>
+                <h3>Destinations</h3>
+                <p>Decouvrez les meilleures destinations proposees par TuniVoyage.</p>
+                <span class="service-meta">{{ destinations_count|default(0) }} disponibles</span>
+            </article>
+
+            <article class="service-card">
+                <span class="icon-pill" style="background: rgba(255, 255, 255, 0.2); color: #ffffff;">RV</span>
+                <h3>Reservations</h3>
+                <p>Consultez et gerez vos reservations depuis votre espace utilisateur.</p>
+                <span class="service-meta">Espace client</span>
+            </article>
+
+            <article class="service-card">
+                <span class="icon-pill" style="background: rgba(255, 255, 255, 0.2); color: #ffffff;">FR</span>
+                <h3>Forum</h3>
+                <p>Partagez vos experiences avec d'autres voyageurs et retrouvez les sujets recents.</p>
+                <span class="service-meta">Communaute</span>
+            </article>
+        </section>
+    </main>
+{% endblock %}

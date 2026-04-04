@@ -1,9 +1,13 @@
 <?php
 
-use App\Kernel;
+use Symfony\Component\Dotenv\Dotenv;
 
-require_once dirname(__DIR__).'/vendor/autoload_runtime.php';
+require_once dirname(__DIR__) . '/vendor/autoload.php';
 
-return function (array $context) {
-    return new Kernel($context['APP_ENV'], (bool) $context['APP_DEBUG']);
-};
+if(class_exists(Dotenv::class) && is_file(dirname(__DIR__) . '/.env')) {
+    (new Dotenv())->bootEnv(dirname(__DIR__) . '/.env');
+}
+
+chdir(dirname(__DIR__));
+
+require dirname(__DIR__) . '/index.php';

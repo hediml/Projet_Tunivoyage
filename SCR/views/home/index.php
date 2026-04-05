@@ -17,29 +17,33 @@ $forumUrl = $isLoggedIn
 $messagesUrl = $isLoggedIn
     ? appUrl('messages/')
     : appUrl('login/?next=' . urlencode('index.php?action=messages'));
+$destinationsUrl = appUrl('destinations');
+$reservationsUrl = $isLoggedIn
+    ? appUrl('mes-reservations')
+    : appUrl('login/?next=' . urlencode('/mes-reservations'));
 $userPhotoUrl = profilePhotoUrl($_SESSION['photo_profil'] ?? '');
 $heroTitle = $isLoggedIn
     ? "Bonjour, " . ($displayName !== '' ? $displayName : $displayEmail) . "!"
     : "Bienvenue sur votre espace client TuniVoyage";
 $heroText = $isLoggedIn
-    ? "Retrouvez votre profil, le forum et vos messages depuis cette page d'accueil."
-    : "Consultez l'accueil librement, puis choisissez Connexion pour acceder a votre profil, au forum et a la messagerie.";
+    ? "Retrouvez vos destinations, reservations, profil, forum et messages depuis cette page d'accueil."
+    : "Consultez l'accueil librement, puis choisissez Connexion pour acceder a vos reservations, a votre profil, au forum et a la messagerie.";
 $services = [
     [
         'title' => 'Destinations',
         'text' => 'Decouvrez nos meilleures destinations en Tunisie.',
         'icon' => '&#128506;',
-        'href' => $homeUrl . '#services',
-        'note' => ($destinationsCount > 0 ? $destinationsCount . ' destinations' : 'Bientot disponible'),
-        'disabled' => true
+        'href' => $destinationsUrl,
+        'note' => ($destinationsCount > 0 ? $destinationsCount . ' destinations' : 'Explorer maintenant'),
+        'disabled' => false
     ],
     [
         'title' => 'Mes reservations',
         'text' => 'Consultez et gerez vos reservations.',
         'icon' => '&#128197;',
-        'href' => $homeUrl . '#services',
+        'href' => $reservationsUrl,
         'note' => ($isLoggedIn ? $reservationsCount . ' reservation(s)' : 'Connectez-vous'),
-        'disabled' => true
+        'disabled' => false
     ],
     [
         'title' => 'Forum',
@@ -84,6 +88,10 @@ $services = [
 
         <nav class="home-nav">
             <a href="<?= htmlspecialchars($homeUrl) ?>" class="home-nav-link">Accueil</a>
+            <a href="<?= htmlspecialchars($destinationsUrl) ?>" class="home-nav-link">Destinations</a>
+            <?php if($isLoggedIn): ?>
+                <a href="<?= htmlspecialchars($reservationsUrl) ?>" class="home-nav-link">Reservations</a>
+            <?php endif; ?>
             <a href="<?= htmlspecialchars($forumUrl) ?>" class="home-nav-link">Forum</a>
             <?php if($isLoggedIn): ?>
                 <a href="<?= htmlspecialchars($messagesUrl) ?>" class="home-nav-link">Messages</a>
@@ -154,7 +162,7 @@ $services = [
             <h2>Services disponibles</h2>
             <p>
                 <?= $isLoggedIn
-                    ? 'Ouvrez votre profil en haut a droite ou accedez au forum depuis le menu.'
+                    ? 'Ouvrez vos destinations, reservations, votre profil et les espaces communautaires depuis le menu.'
                     : 'La page est publique. Utilisez Connexion pour revenir ici avec votre espace personnel actif.' ?>
             </p>
         </section>

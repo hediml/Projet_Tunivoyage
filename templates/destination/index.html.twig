@@ -1,0 +1,150 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Destinations{% endblock %}
+
+{% block body %}
+    <section class="section-head">
+        <div>
+            <span class="eyebrow">Module destination</span>
+            <h1>Gestion des destinations</h1>
+        </div>
+        <a class="btn btn-primary" href="{{ path('app_destination_new') }}">Ajouter une destination</a>
+    </section>
+
+    <div class="panel">
+        <form method="get" class="entity-form" id="destination-search-form" action="{{ path('app_destination_index') }}">
+            <div class="form-grid">
+                <div>
+                    <label for="search">Recherche</label>
+                    <input id="search" name="search" type="text" value="{{ filters.search }}" placeholder="Nom, description, ville" autocomplete="off">
+                </div>
+                <div>
+                    <label for="region">Region</label>
+                    <select id="region" name="region">
+                        <option value="">Toutes les regions</option>
+                        {% for region in regions %}
+                            <option value="{{ region }}" {{ filters.region == region ? 'selected' : '' }}>{{ region }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label for="difficulte">Difficulte</label>
+                    <select id="difficulte" name="difficulte">
+                        <option value="">Toutes</option>
+                        {% for difficulte in difficultes %}
+                            <option value="{{ difficulte }}" {{ filters.difficulte == difficulte ? 'selected' : '' }}>{{ difficulte }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label for="type">Type</label>
+                    <select id="type" name="type">
+                        <option value="">Tous les types</option>
+                        {% for type in types %}
+                            <option value="{{ type.id }}" {{ filters.type == type.id ? 'selected' : '' }}>{{ type.nom }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label for="ville">Ville</label>
+                    <input id="ville" name="ville" type="text" value="{{ filters.ville }}" placeholder="Ville">
+                </div>
+                <div>
+                    <label for="statut">Statut</label>
+                    <select id="statut" name="statut">
+                        <option value="">Tous les statuts</option>
+                        {% for statut in statuts %}
+                            <option value="{{ statut }}" {{ filters.statut == statut ? 'selected' : '' }}>{{ statut }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label for="date_from">Date debut</label>
+                    <input id="date_from" name="date_from" type="date" value="{{ filters.date_from }}">
+                </div>
+                <div>
+                    <label for="date_to">Date fin</label>
+                    <input id="date_to" name="date_to" type="date" value="{{ filters.date_to }}">
+                </div>
+                <div>
+                    <label for="note_min">Note minimale</label>
+                    <select id="note_min" name="note_min">
+                        <option value="">Toutes</option>
+                        {% for note in [0,1,2,3,4,5] %}
+                            <option value="{{ note }}" {{ filters.note_min == (note ~ '') ? 'selected' : '' }}>{{ note }}/5</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button class="btn btn-primary" type="submit">Filtrer</button>
+                <a class="btn btn-secondary" href="{{ path('app_destination_index') }}">Reinitialiser</a>
+                <span class="search-status" id="destination-search-status" aria-live="polite"></span>
+            </div>
+        </form>
+    </div>
+
+    <div id="destination-results">
+        {% include 'destination/_results.html.twig' with { destinations: destinations } %}
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    <script>
+        (() => {
+            const form = document.getElementById('destination-search-form');
+            const results = document.getElementById('destination-results');
+            const status = document.getElementById('destination-search-status');
+
+            if (!form || !results || !status) {
+                return;
+            }
+
+            let debounceTimer = null;
+
+            const runSearch = async () => {
+                status.textContent = 'Recherche en cours...';
+                results.classList.add('is-loading');
+
+                const url = new URL(form.action, window.location.origin);
+                const params = new URLSearchParams(new FormData(form));
+                url.search = params.toString();
+
+                try {
+                    const response = await fetch(url.toString(), {
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest'
+                        }
+                    });
+
+                    if (!response.ok) {
+                        throw new Error('Search failed');
+                    }
+
+                    results.innerHTML = await response.text();
+                    window.history.replaceState({}, '', url.pathname + (url.search ? '?' + url.searchParams.toString() : ''));
+                    status.textContent = 'Resultats mis a jour.';
+                } catch (error) {
+                    status.textContent = 'Erreur pendant la recherche.';
+                } finally {
+                    results.classList.remove('is-loading');
+                    window.setTimeout(() => {
+                        if (status.textContent === 'Resultats mis a jour.') {
+                            status.textContent = '';
+                        }
+                    }, 1200);
+                }
+            };
+
+            const scheduleSearch = () => {
+                window.clearTimeout(debounceTimer);
+                debounceTimer = window.setTimeout(runSearch, 250);
+            };
+
+            form.querySelectorAll('input, select').forEach((field) => {
+                const eventName = field.tagName === 'SELECT' ? 'change' : 'input';
+                field.addEventListener(eventName, scheduleSearch);
+            });
+        })();
+    </script>
+{% endblock %}

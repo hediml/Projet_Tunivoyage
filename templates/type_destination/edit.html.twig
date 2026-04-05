@@ -1,0 +1,16 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier type{% endblock %}
+
+{% block body %}
+    <section class="section-head">
+        <div>
+            <span class="eyebrow">Edition</span>
+            <h1>Modifier le type "{{ type_destination.nom }}"</h1>
+        </div>
+    </section>
+
+    <div class="panel">
+        {{ include('type_destination/_form.html.twig', {'button_label': 'Mettre a jour'}) }}
+    </div>
+{% endblock %}

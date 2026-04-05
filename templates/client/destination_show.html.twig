@@ -1,0 +1,114 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ destination.nom }}{% endblock %}
+
+{% block body %}
+    {% set is_authenticated = legacy_auth.isAuthenticated() %}
+    {% set login_url = legacy_auth.getLoginUrl(app.request.requestUri) %}
+    <section class="section-head">
+        <div>
+            <span class="eyebrow">{{ destination.typeDestination ? destination.typeDestination.nom : 'Sans type' }}</span>
+            <h1>{{ destination.nom }}</h1>
+        </div>
+        <div class="action-row">
+            <a class="btn btn-secondary" href="{{ path('app_client_destination_index') }}">Retour</a>
+            {% if is_authenticated %}
+                <a class="btn btn-primary" href="{{ path('app_client_reservation_new', {'destination': destination.id}) }}">Reserver</a>
+            {% else %}
+                <a class="btn btn-primary" href="{{ login_url }}">Connexion</a>
+            {% endif %}
+        </div>
+    </section>
+
+    <div class="hero">
+        <div>
+            <div class="pill-row">
+                <span class="pill">{{ destination.region }}</span>
+                <span class="pill pill-soft">{{ destination.difficulte }}</span>
+                <span class="pill pill-soft">{{ destination.statut }}</span>
+                <span class="pill pill-soft">{{ destination.note is not null ? destination.note ~ '/5' : 'Sans avis' }}</span>
+            </div>
+            <p>{{ destination.description }}</p>
+            <div class="form-grid">
+                <div><strong>Ville:</strong> {{ destination.ville }}</div>
+                <div><strong>Adresse:</strong> {{ destination.adresse }}</div>
+                <div><strong>Date:</strong> {{ destination.dateVoyage ? destination.dateVoyage|date('d/m/Y H:i') : 'A definir' }}</div>
+                <div><strong>Duree:</strong> {{ destination.duree }}</div>
+                <div><strong>Note:</strong> {{ destination.note is not null ? destination.note : 'Non notee' }}</div>
+            </div>
+        </div>
+        <div class="trip-image">
+            {% if destination.image %}
+                <img src="{{ destination.image starts with 'http' ? destination.image : asset(destination.image|trim('/')) }}" alt="{{ destination.nom }}">
+            {% else %}
+                <div class="trip-placeholder">TuniVoyage</div>
+            {% endif %}
+        </div>
+    </div>
+
+    <section class="section-head">
+        <div>
+            <span class="eyebrow">Avis clients</span>
+            <h2>Notes et commentaires</h2>
+        </div>
+    </section>
+
+    <div class="dashboard-grid">
+        <article class="panel">
+            <h3>Moyenne</h3>
+            <div class="rating-summary">
+                <strong>{{ destination.note is not null ? destination.note ~ '/5' : '--' }}</strong>
+                <span>{{ avis_list|length }} avis</span>
+            </div>
+        </article>
+
+        <article class="panel">
+            <h3>Laisser un avis</h3>
+            {% if is_authenticated and can_review %}
+                {{ form_start(avis_form, {'attr': {'class': 'entity-form'}}) }}
+                    <div class="rating-choice-row">
+                        {% for child in avis_form.note %}
+                            <label class="star-option">
+                                {{ form_widget(child) }}
+                                <span>{{ child.vars.label }} / 5</span>
+                            </label>
+                        {% endfor %}
+                    </div>
+                    {{ form_errors(avis_form.note) }}
+                    <div class="form-grid one-col">
+                        <div>
+                            {{ form_label(avis_form.commentaire) }}
+                            {{ form_widget(avis_form.commentaire) }}
+                            {{ form_errors(avis_form.commentaire) }}
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button class="btn btn-primary" type="submit">Enregistrer mon avis</button>
+                    </div>
+                {{ form_end(avis_form) }}
+            {% else %}
+                <p>Connectez-vous pour ajouter votre note et votre commentaire.</p>
+            {% endif %}
+        </article>
+    </div>
+
+    <div class="card-grid">
+        {% for avis in avis_list %}
+            <article class="trip-card">
+                <div class="trip-body">
+                    <div class="pill-row">
+                        <span class="pill">{{ avis.user.username }}</span>
+                        <span class="pill pill-soft">{{ avis.note }}/5</span>
+                        <span class="pill pill-soft">{{ avis.createdAt ? avis.createdAt|date('d/m/Y') : '-' }}</span>
+                    </div>
+                    <p>{{ avis.commentaire ?: 'Aucun commentaire detaille.' }}</p>
+                </div>
+            </article>
+        {% else %}
+            <article class="empty-state">
+                <h3>Aucun avis pour le moment</h3>
+                <p>Soyez le premier client a partager votre experience.</p>
+            </article>
+        {% endfor %}
+    </div>
+{% endblock %}

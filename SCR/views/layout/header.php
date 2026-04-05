@@ -19,6 +19,10 @@
             </div>
             <div class="nav-links nav-main-links">
                 <a href="<?= htmlspecialchars(appUrl('index.php?action=home')) ?>" class="nav-link">Home</a>
+                <a href="<?= htmlspecialchars(appUrl('destinations')) ?>" class="nav-link">Destinations</a>
+                <?php if(isset($_SESSION['username'])): ?>
+                    <a href="<?= htmlspecialchars(appUrl('mes-reservations')) ?>" class="nav-link">Reservations</a>
+                <?php endif; ?>
                 <a href="<?= htmlspecialchars(appUrl('forum/')) ?>" class="nav-link">Forum</a>
                 <a href="<?= htmlspecialchars(appUrl('messages/')) ?>" class="nav-link">Messages</a>
                 <?php if($isAdmin): ?>
@@ -39,6 +43,9 @@
                         <span class="role-chip">(ROLE_ADMIN)</span>
                     <?php endif; ?>
                     <a href="<?= htmlspecialchars(appUrl('index.php?action=profile')) ?>" class="nav-link nav-link-small">Profil</a>
+                    <?php if($isAdmin): ?>
+                        <a href="<?= htmlspecialchars(appUrl('admin/destination')) ?>" class="nav-link nav-link-small">Gestion voyages</a>
+                    <?php endif; ?>
                     <a href="<?= htmlspecialchars(appUrl('logout/')) ?>" class="nav-link nav-link-small">Deconnexion</a>
                 <?php else: ?>
                     <a href="<?= htmlspecialchars(appUrl('login/')) ?>" class="nav-link">Connexion</a>

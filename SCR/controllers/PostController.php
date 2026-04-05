@@ -1,5 +1,6 @@
 <?php
 require_once dirname(__DIR__) . "/models/Post.php";
+require_once dirname(__DIR__) . "/support/upload_helpers.php";
 
 class PostController {
     private $db;
@@ -149,11 +150,9 @@ class PostController {
             }
         }
 
-        $projectRoot = dirname(__DIR__);
-        $storageDir = $projectRoot . "/public/uploads/posts";
-        $publicBasePath = "uploads/posts/";
+        $storageDir = tunivoyage_upload_directory('posts');
 
-        if(!is_dir($storageDir) && !mkdir($storageDir, 0775, true)) {
+        if(!tunivoyage_ensure_directory($storageDir)) {
             return ['ok' => false, 'error' => 'Unable to prepare upload directory.'];
         }
 
@@ -162,7 +161,7 @@ class PostController {
         $targetFile = rtrim($storageDir, "/\\") . DIRECTORY_SEPARATOR . $finalFileName;
 
         if(move_uploaded_file($files['image']['tmp_name'], $targetFile)) {
-            return ['ok' => true, 'path' => $publicBasePath . $finalFileName];
+            return ['ok' => true, 'path' => tunivoyage_upload_public_path('posts', $finalFileName)];
         }
 
         return ['ok' => false, 'error' => 'Failed to upload image.'];

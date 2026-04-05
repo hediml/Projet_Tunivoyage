@@ -1,5 +1,6 @@
 <?php
 require_once dirname(__DIR__) . "/models/Message.php";
+require_once dirname(__DIR__) . "/support/upload_helpers.php";
 
 class MessageController {
     private $db;
@@ -114,10 +115,8 @@ class MessageController {
             return ['ok' => false, 'error' => 'Only JPG, PNG, GIF or WEBP images are allowed.'];
         }
 
-        $projectRoot = dirname(__DIR__);
-        $storageDir = $projectRoot . "/public/uploads/messages";
-        $publicBasePath = "uploads/messages/";
-        if(!is_dir($storageDir) && !mkdir($storageDir, 0775, true)) {
+        $storageDir = tunivoyage_upload_directory('messages');
+        if(!tunivoyage_ensure_directory($storageDir)) {
             return ['ok' => false, 'error' => 'Unable to prepare upload directory.'];
         }
 
@@ -132,8 +131,8 @@ class MessageController {
 
         return [
             'ok' => true,
-            'path' => $publicBasePath . $finalFileName,
-            'type' => $mimeType ?: ($files['attachment']['type'] ?? null),
+            'path' => tunivoyage_upload_public_path('messages', $finalFileName),
+            'type' => strtolower((string) ($mimeType ?: ($files['attachment']['type'] ?? 'image'))),
             'name' => $originalName
         ];
     }

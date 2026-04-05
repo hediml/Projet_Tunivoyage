@@ -1,5 +1,7 @@
 twig:
     file_name_pattern: '*.twig'
+    globals:
+        legacy_auth: '@App\Security\LegacySessionAuth'
 
 when@test:
     twig:

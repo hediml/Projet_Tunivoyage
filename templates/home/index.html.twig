@@ -3,90 +3,230 @@
 {% block title %}Accueil | TuniVoyage{% endblock %}
 
 {% block body %}
-    {% set login_url = login_url|default('#') %}
-    {% set logout_url = logout_url|default('#') %}
-    {% set forum_url = forum_url|default('#') %}
-    {% set messages_url = messages_url|default('#') %}
-    {% set dashboard_url = dashboard_url|default('#') %}
-    {% set display_name = name|default(app.user.email|default('Voyageur')) %}
+<style>
+.home-hero-full {
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    min-height: 85vh;
+    margin-top: -32px;
+    background-image: url('https://images.unsplash.com/photo-1544644181-1484b3fdf91f?q=80&w=2600&auto=format&fit=crop');
+    background-size: cover;
+    background-position: center;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    text-align: center;
+    padding: 24px;
+    margin-bottom: 64px;
+}
 
-    <header class="topbar">
-        <div class="brand">
-            <span>TuniVoyage</span>
-            <span class="brand-badge">User</span>
-        </div>
+.home-hero-full::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(8, 30, 45, 0.45) 0%, rgba(8, 30, 45, 0.15) 100%);
+    z-index: 1;
+}
 
-        <nav class="nav-links">
-            <a href="{{ dashboard_url }}">Accueil</a>
-            <a href="{{ forum_url }}">Forum</a>
-            <a href="{{ messages_url }}">Messages</a>
-        </nav>
+.home-hero-content {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    max-width: 800px;
+}
 
-        {% if app.user %}
-            <a href="{{ logout_url }}" class="btn btn-danger">Deconnexion</a>
-        {% else %}
-            <a href="{{ login_url }}" class="btn btn-primary">Connexion</a>
-        {% endif %}
-    </header>
+.hero-subtitle {
+    font-family: Georgia, serif;
+    font-size: 1.5rem;
+    letter-spacing: 0.04em;
+    color: #fdfdfd;
+}
 
-    <main class="page-shell">
-        <section class="hero-card">
-            <h1>Bienvenue {{ display_name }}</h1>
-            <p>Page d'accueil utilisateur organisee dans <code>templates/home/</code> avec une structure Twig Symfony propre.</p>
-        </section>
+.hero-title {
+    font-size: clamp(2.5rem, 6vw, 4.2rem);
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin: 0;
+    line-height: 1.2;
+    text-shadow: 0 4px 16px rgba(0,0,0,0.3);
+}
 
-        <section class="grid grid-three" style="margin-bottom: 2rem;">
-            <article class="card stats-card">
-                <div>
-                    <h3>Reservations</h3>
-                    <strong>{{ reservations_count|default(0) }}</strong>
+.btn-hero {
+    background: #209ce2;
+    margin-top: 16px;
+    padding: 14px 28px;
+    font-size: 1.1rem;
+    letter-spacing: 0.05em;
+    border-radius: 4px;
+    text-transform: uppercase;
+    border: none;
+    color: white;
+    cursor: pointer;
+    text-decoration: none;
+    font-weight: bold;
+    transition: background 0.3s ease;
+}
+.btn-hero:hover {
+    background: #1886c5;
+}
+
+.hero-scroll-icon {
+    position: absolute;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2;
+    width: 48px;
+    height: 48px;
+    color: #fff;
+    opacity: 0.9;
+    animation: bounce 2s infinite;
+}
+
+@keyframes bounce {
+    0%, 20%, 50%, 80%, 100% { transform: translateY(0) translateX(-50%); }
+    40% { transform: translateY(-12px) translateX(-50%); }
+    60% { transform: translateY(-6px) translateX(-50%); }
+}
+
+.home-specialties-container {
+    padding: 24px 0 64px;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.specialties-title {
+    text-align: center;
+    font-family: Georgia, serif;
+    font-size: 2.2rem;
+    color: #333;
+    margin-bottom: 48px;
+    font-weight: 700;
+}
+
+.specialties-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 28px;
+}
+
+.specialty-card {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 1 / 1;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+    background: #000;
+}
+
+.specialty-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s ease;
+    opacity: 0.75;
+}
+
+.specialty-card:hover img {
+    transform: scale(1.05);
+    opacity: 0.6;
+}
+
+.specialty-card-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    text-align: center;
+    z-index: 2;
+}
+
+.specialty-card-title {
+    color: #fff;
+    font-size: 1.6rem;
+    font-weight: 800;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    line-height: 1.4;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.5);
+}
+
+.btn-overlay {
+    background: #209ce2;
+    padding: 10px 24px;
+    font-size: 0.85rem;
+    letter-spacing: 0.1em;
+    border-radius: 4px;
+    text-transform: uppercase;
+    border: none;
+    color: white;
+    cursor: pointer;
+    text-decoration: none;
+    font-weight: 800;
+    transition: background 0.3s ease;
+}
+.btn-overlay:hover {
+    background: #1886c5;
+}
+</style>
+
+<section class="home-hero-full">
+    <div class="home-hero-content">
+        <span class="hero-subtitle">Bienvenue chez TuniVoyage</span>
+        <h1 class="hero-title">LE MONDE ATTEND</h1>
+        <a class="btn-hero" href="{{ path('app_client_destination_index') }}">EXPLORER LES VOYAGES</a>
+    </div>
+    <div class="hero-scroll-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+        </svg>
+    </div>
+</section>
+
+<section class="home-specialties-container">
+    <h2 class="specialties-title">Nos Spécialités</h2>
+    
+    <div class="specialties-grid">
+        {% set fallback_titles = ['HORS PISTE', 'CULTURE & DECOUVERTE', 'RELAX & EVASION'] %}
+        {% set fallback_images = [
+            'https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=800&q=80',
+            'https://images.unsplash.com/photo-1510414842594-a61c69b5ae57?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+            'https://images.unsplash.com/photo-1499793983690-e29da59ef1c2?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80'
+        ] %}
+
+        {% for i in 0..2 %}
+            {% set destination = destinations[i] ?? null %}
+            <article class="specialty-card">
+                {% if destination and destination.image %}
+                    <img src="{{ destination.image starts with 'http' ? destination.image : asset(destination.image|trim('/')) }}" alt="{{ destination.nom }}">
+                {% else %}
+                    <img src="{{ fallback_images[i] }}" alt="Spécialité">
+                {% endif %}
+                
+                <div class="specialty-card-overlay">
+                    <h3 class="specialty-card-title">
+                        {% if destination %}
+                            {{ destination.nom }}
+                        {% else %}
+                            {{ fallback_titles[i] }}
+                        {% endif %}
+                    </h3>
+                    <a class="btn-overlay" href="{{ destination ? path('app_client_destination_show', {'id': destination.id}) : path('app_client_destination_index') }}">
+                        EN SAVOIR PLUS
+                    </a>
                 </div>
-                <span class="icon-pill">RS</span>
             </article>
-
-            <article class="card stats-card">
-                <div>
-                    <h3>Messages</h3>
-                    <strong>{{ messages_count|default(0) }}</strong>
-                </div>
-                <span class="icon-pill">MS</span>
-            </article>
-
-            <article class="card stats-card">
-                <div>
-                    <h3>Points fidelite</h3>
-                    <strong>{{ loyalty_points|default(0) }}</strong>
-                </div>
-                <span class="icon-pill">PF</span>
-            </article>
-        </section>
-
-        <section class="hero-card">
-            <h1 style="font-size: clamp(1.8rem, 2.5vw, 2.4rem);">Services disponibles</h1>
-            <p>Cette vue reprend l'idee du projet utilisateur source, mais dans une arborescence Twig propre et extensible.</p>
-        </section>
-
-        <section class="grid grid-three">
-            <article class="service-card">
-                <span class="icon-pill" style="background: rgba(255, 255, 255, 0.2); color: #ffffff;">DT</span>
-                <h3>Destinations</h3>
-                <p>Decouvrez les meilleures destinations proposees par TuniVoyage.</p>
-                <span class="service-meta">{{ destinations_count|default(0) }} disponibles</span>
-            </article>
-
-            <article class="service-card">
-                <span class="icon-pill" style="background: rgba(255, 255, 255, 0.2); color: #ffffff;">RV</span>
-                <h3>Reservations</h3>
-                <p>Consultez et gerez vos reservations depuis votre espace utilisateur.</p>
-                <span class="service-meta">Espace client</span>
-            </article>
-
-            <article class="service-card">
-                <span class="icon-pill" style="background: rgba(255, 255, 255, 0.2); color: #ffffff;">FR</span>
-                <h3>Forum</h3>
-                <p>Partagez vos experiences avec d'autres voyageurs et retrouvez les sujets recents.</p>
-                <span class="service-meta">Communaute</span>
-            </article>
-        </section>
-    </main>
+        {% endfor %}
+    </div>
+</section>
 {% endblock %}

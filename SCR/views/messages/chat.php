@@ -13,7 +13,7 @@
 
                 <?php if(!empty($m['file_path'])): ?>
                     <?php $fileUrl = mediaUrl($m['file_path']); ?>
-                    <?php if(strpos((string) ($m['file_type'] ?? ''), 'image/') === 0): ?>
+                    <?php if(tunivoyage_is_image_path($m['file_path'] ?? '', $m['file_type'] ?? '')): ?>
                         <div class="chat-attachment">
                             <img src="<?= htmlspecialchars($fileUrl) ?>" alt="Message attachment" class="chat-attachment-image">
                         </div>
@@ -66,14 +66,27 @@
         if (!message.file_path) {
             return '';
         }
-        let resolvedPath = String(message.file_path);
-        if (!resolvedPath.startsWith('http://') && !resolvedPath.startsWith('https://') && !resolvedPath.startsWith('/')) {
-            const normalized = resolvedPath.replace(/^\/+/, '');
-            resolvedPath = `${appBasePath ? appBasePath : ''}/${normalized}`;
+        let resolvedPath = String(message.file_path).replaceAll('\\', '/');
+        const uploadMatch = resolvedPath.match(/(?:^|\/)(tunivoyage_uploads\/.+)$/i);
+        if (uploadMatch) {
+            resolvedPath = uploadMatch[1].replace(/^\/+/, '');
+        } else if (/uploads\/messages\//i.test(resolvedPath)) {
+            resolvedPath = `tunivoyage_uploads/messages/${resolvedPath.split('/').pop()}`;
+        } else if (/uploads\/posts\//i.test(resolvedPath)) {
+            resolvedPath = `tunivoyage_uploads/posts/${resolvedPath.split('/').pop()}`;
+        } else if (!resolvedPath.startsWith('http://') && !resolvedPath.startsWith('https://') && !resolvedPath.startsWith('/')) {
+            resolvedPath = resolvedPath.replace(/^\/+/, '');
         }
+
+        if (!resolvedPath.startsWith('http://') && !resolvedPath.startsWith('https://') && !resolvedPath.startsWith('/')) {
+            resolvedPath = `${appBasePath ? appBasePath : ''}/${resolvedPath}`;
+        }
+
         const safePath = escapeHtml(resolvedPath);
-        const fileType = String(message.file_type || '');
-        if (fileType.startsWith('image/')) {
+        const fileType = String(message.file_type || '').toLowerCase();
+        const extension = resolvedPath.split('?')[0].split('.').pop().toLowerCase();
+        const isImage = fileType.startsWith('image/') || fileType === 'image' || ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp'].includes(extension);
+        if (isImage) {
             return `<div class="chat-attachment"><img src="${safePath}" alt="Message attachment" class="chat-attachment-image"></div>`;
         }
         return `<div class="chat-attachment"><a href="${safePath}" target="_blank" rel="noopener">Voir la piece jointe</a></div>`;

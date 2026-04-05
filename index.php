@@ -1,9 +1,17 @@
 <?php
+    $sessionDir = __DIR__ . '/var/sessions/native';
+    if(!is_dir($sessionDir)) {
+        @mkdir($sessionDir, 0777, true);
+    }
+    if(is_dir($sessionDir)) {
+        session_save_path($sessionDir);
+    }
 session_start();
 
 define('SCR_ROOT', __DIR__ . "/SCR");
 
 require_once __DIR__ . "/config/database.php";
+require_once SCR_ROOT . "/support/upload_helpers.php";
 require_once SCR_ROOT . "/controllers/PostController.php";
 require_once SCR_ROOT . "/controllers/CommentController.php";
 require_once SCR_ROOT . "/controllers/MessageController.php";
@@ -114,7 +122,7 @@ function normalizeRoleValue($role) {
 }
 
 function defaultPathForRole($role) {
-    return appUrl('index.php?action=home');
+    return normalizeRoleValue($role) === 'ROLE_ADMIN' ? appUrl('admin/') : appUrl('index.php?action=home');
 }
 
 function syncAuthenticatedSession(array $user) {
@@ -132,16 +140,16 @@ function mediaUrl($path) {
         return '';
     }
 
-    if(preg_match('#^https?://#i', $value) || strpos($value, '/') === 0) {
-        return $value;
+    $normalizedMediaPath = tunivoyage_extract_upload_relative_path($value);
+    if($normalizedMediaPath === '') {
+        return '';
     }
 
-    $normalized = str_replace('\\', '/', $value);
-    if(strpos($normalized, 'tunivoyage_uploads/') === 0) {
-        return '/' . ltrim($normalized, '/');
+    if(preg_match('#^https?://#i', $normalizedMediaPath) || strpos($normalizedMediaPath, '/') === 0) {
+        return $normalizedMediaPath;
     }
 
-    return appUrl($normalized);
+    return appUrl($normalizedMediaPath);
 }
 
 function profilePhotoUrl($path) {
@@ -150,16 +158,16 @@ function profilePhotoUrl($path) {
         return '';
     }
 
-    $normalized = str_replace('\\', '/', $value);
-    if(preg_match('#^https?://#i', $normalized) || strpos($normalized, '/') === 0) {
-        return $normalized;
+    $normalizedMediaPath = tunivoyage_extract_upload_relative_path($value, 'profiles');
+    if($normalizedMediaPath === '') {
+        return '';
     }
 
-    if(strpos($normalized, 'uploads/') === 0) {
-        return appUrl($normalized);
+    if(preg_match('#^https?://#i', $normalizedMediaPath) || strpos($normalizedMediaPath, '/') === 0) {
+        return $normalizedMediaPath;
     }
 
-    return appUrl('uploads/profiles/' . basename($normalized));
+    return appUrl($normalizedMediaPath);
 }
 
 function sanitizeReturnPath($value, $defaultPath = 'index.php?action=posts') {
@@ -169,6 +177,13 @@ function sanitizeReturnPath($value, $defaultPath = 'index.php?action=posts') {
     }
 
     $allowedPrefixes = [
+        appUrl('destinations'),
+        appUrl('mes-reservations'),
+        appUrl('calendrier-voyages'),
+        appUrl('client/reservation'),
+        appUrl('admin/destination'),
+        appUrl('admin/reservation'),
+        appUrl('admin/type-destination'),
         appUrl('forum/'),
         appUrl('messages/'),
         appUrl('login/'),
@@ -182,7 +197,13 @@ function sanitizeReturnPath($value, $defaultPath = 'index.php?action=posts') {
         '/register/',
         '/verify/',
         '/profile/',
-        '/hedi_web/index.php',
+        '/destinations',
+        '/mes-reservations',
+        '/calendrier-voyages',
+        '/client/reservation',
+        '/admin/destination',
+        '/admin/reservation',
+        '/admin/type-destination',
         'index.php?action='
     ];
 

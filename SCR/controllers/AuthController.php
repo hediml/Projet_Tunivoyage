@@ -1,6 +1,7 @@
 <?php
 require_once dirname(__DIR__) . "/models/User.php";
 require_once dirname(__DIR__) . "/services/MailerService.php";
+require_once dirname(__DIR__) . "/support/upload_helpers.php";
 
 class AuthController {
     private $userModel;
@@ -213,9 +214,8 @@ class AuthController {
     }
 
     private function persistPhotoBinary($binary, $extension) {
-        $projectRoot = dirname(dirname(__DIR__));
-        $storageDir = $projectRoot . "/public/uploads/profiles";
-        if(!is_dir($storageDir) && !mkdir($storageDir, 0775, true)) {
+        $storageDir = tunivoyage_upload_directory('profiles');
+        if(!tunivoyage_ensure_directory($storageDir)) {
             return ['ok' => false, 'error' => "Unable to prepare the profile photo directory."];
         }
 
@@ -225,7 +225,7 @@ class AuthController {
             return ['ok' => false, 'error' => "Failed to store the profile photo."];
         }
 
-        return ['ok' => true, 'path' => "uploads/profiles/" . $fileName];
+        return ['ok' => true, 'path' => tunivoyage_upload_public_path('profiles', $fileName)];
     }
 }
 ?>

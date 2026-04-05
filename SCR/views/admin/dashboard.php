@@ -3,6 +3,18 @@
 
 <div class="admin-grid">
     <div class="card">
+        <h2 style="margin-top: 0;">Destinations</h2>
+        <p>Gerez les destinations, les types et l affichage cote client depuis le module voyages.</p>
+        <a href="<?= htmlspecialchars(appUrl('admin/destination')) ?>" class="btn btn-primary">Manage Destinations</a>
+    </div>
+
+    <div class="card">
+        <h2 style="margin-top: 0;">Reservations</h2>
+        <p>Suivez les demandes client, validez les reservations et consultez les details des voyages reserves.</p>
+        <a href="<?= htmlspecialchars(appUrl('admin/reservation')) ?>" class="btn btn-primary">Manage Reservations</a>
+    </div>
+
+    <div class="card">
         <h2 style="margin-top: 0;">Users</h2>
         <p>Manage registered users, verification status and delete accounts with their related forum data.</p>
         <a href="index.php?action=admin_users" class="btn btn-primary">Manage Users</a>

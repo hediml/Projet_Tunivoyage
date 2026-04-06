@@ -4,57 +4,115 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}TuniVoyage{% endblock %}</title>
+    <script>
+        (() => {
+            try {
+                const storedTheme = localStorage.getItem('tunivoyage-theme');
+                const resolvedTheme = storedTheme === 'dark' || storedTheme === 'light'
+                    ? storedTheme
+                    : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+                document.documentElement.dataset.theme = resolvedTheme;
+                document.documentElement.style.colorScheme = resolvedTheme;
+            } catch (error) {
+                document.documentElement.dataset.theme = 'light';
+                document.documentElement.style.colorScheme = 'light';
+            }
+        })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('styles/app.css') }}">
+    <link rel="stylesheet" href="{{ asset('styles/eco-horizon.css') }}">
+    <script src="{{ asset('assets/js/theme-toggle.js') }}" defer></script>
 </head>
 {% set is_admin_area = app.request.pathInfo starts with '/admin' %}
 {% set is_authenticated = legacy_auth.isAuthenticated() %}
 {% set is_admin = legacy_auth.isAdmin() %}
+{% set current_path = app.request.pathInfo %}
 {% set login_url = legacy_auth.getLoginUrl(app.request.requestUri) %}
 {% set profile_photo_url = legacy_auth.getProfilePhotoUrl() %}
 {% set profile_name = legacy_auth.getUsername() ?: 'Utilisateur' %}
 {% set profile_email = legacy_auth.getEmail() %}
-<body class="{{ is_admin_area ? 'admin-body' : 'client-body' }}">
+{% set forum_path = legacy_auth.getForumUrl() starts with '/' ? legacy_auth.getForumUrl() : '/' ~ legacy_auth.getForumUrl()|trim('/') %}
+{% set messages_path = legacy_auth.getMessagesUrl() starts with '/' ? legacy_auth.getMessagesUrl() : '/' ~ legacy_auth.getMessagesUrl()|trim('/') %}
+{% set profile_path = legacy_auth.getProfileUrl() starts with '/' ? legacy_auth.getProfileUrl() : '/' ~ legacy_auth.getProfileUrl()|trim('/') %}
+{% set admin_path = legacy_auth.getAdminUrl() starts with '/' ? legacy_auth.getAdminUrl() : '/' ~ legacy_auth.getAdminUrl()|trim('/') %}
+{% set is_home_link = current_path == legacy_auth.getPath() or current_path == '/' %}
+{% set is_home_page = is_home_link and not is_admin_area %}
+{% set is_types_link = current_path starts with path('app_type_destination_index') %}
+{% set is_admin_shop_link = current_path starts with path('app_boutique_admin_product_index') or current_path starts with path('app_boutique_admin_category_index') or current_path starts with path('app_boutique_admin_order_index') %}
+{% set is_admin_reclamation_link = current_path starts with path('app_reclamation_admin_index') %}
+{% set is_admin_users_link = current_path starts with legacy_auth.getPath('admin/users') %}
+{% set is_destinations_link = current_path starts with path('app_client_destination_index') %}
+{% set is_shop_link = current_path starts with path('app_boutique_client_index') or current_path starts with path('app_boutique_client_history') %}
+{% set is_reservations_link = current_path starts with path('app_client_my_reservations') %}
+{% set is_calendar_link = current_path starts with path('app_client_calendar') %}
+{% set is_forum_link = current_path starts with forum_path %}
+{% set is_messages_link = current_path starts with messages_path %}
+{% set is_reclamation_link = current_path starts with path('app_reclamation_client_index') %}
+{% set is_profile_link = current_path starts with profile_path %}
+{% set is_admin_link = current_path starts with admin_path %}
+<body class="shell-body {{ is_admin_area ? 'admin-body' : 'client-body' }} {{ is_authenticated ? 'is-authenticated' : 'is-guest' }}">
+<div class="page-atmosphere" aria-hidden="true">
+    <span class="atmosphere-layer is-forest" data-eco-depth="-0.03"></span>
+    <span class="atmosphere-layer is-sea" data-eco-depth="0.02"></span>
+    <span class="atmosphere-layer is-desert" data-eco-depth="0.05"></span>
+    <span class="atmosphere-particles is-leaves" data-eco-depth="0.08"></span>
+    <span class="atmosphere-particles is-ripples" data-eco-depth="0.03"></span>
+    <span class="atmosphere-particles is-sand" data-eco-depth="0.09"></span>
+</div>
+<div class="site-backdrop" aria-hidden="true">
+    <span class="site-backdrop-aurora site-backdrop-ocean"></span>
+    <span class="site-backdrop-aurora site-backdrop-forest"></span>
+    <span class="site-backdrop-aurora site-backdrop-desert"></span>
+    <span class="site-backdrop-grid"></span>
+</div>
 <header class="site-header {{ is_admin_area ? 'site-header-admin' : 'site-header-client' }}">
     <div class="container header-inner">
         <a class="brand" href="{{ is_admin_area ? legacy_auth.getAdminUrl() : legacy_auth.getPath() }}">
+            <span class="brand-mark">TV</span>
             <span class="brand-copy">
+                <small>{{ is_admin_area ? 'Espace gestion' : 'Interface boutique unifiee' }}</small>
                 <strong>TuniVoyage</strong>
             </span>
         </a>
 
-        <nav class="site-nav">
-            {% if is_admin_area %}
-                <a href="{{ legacy_auth.getAdminUrl() }}">Dashboard</a>
-                <a href="{{ path('app_type_destination_index') }}">Types</a>
-                <a href="{{ path('app_boutique_admin_product_index') }}">Boutique</a>
-                <a href="{{ path('app_reclamation_admin_index') }}">Reclamations</a>
-                <a href="{{ legacy_auth.getPath('admin/users') }}">Utilisateurs</a>
-                <a href="{{ legacy_auth.getPath() }}">Voir le site</a>
-            {% else %}
-                <a href="{{ legacy_auth.getPath() }}">Accueil</a>
-                {% if not is_admin %}
-                    <a href="{{ path('app_client_destination_index') }}">Destinations</a>
-                    <a href="{{ path('app_boutique_client_index') }}">Boutique</a>
-                    {% if is_authenticated %}
-                        <a href="{{ path('app_client_my_reservations') }}">Reservations</a>
-                    {% endif %}
-                {% endif %}
-                <a href="{{ path('app_client_calendar') }}">Calendrier</a>
-                {% if not is_admin %}
-                    <a href="{{ legacy_auth.getForumUrl() }}">Forum</a>
-                {% endif %}
-                {% if is_authenticated %}
+        <div class="site-nav-shell">
+            <nav class="site-nav">
+                {% if is_admin_area %}
+                    <a class="{{ is_admin_link ? 'is-active' : '' }}" href="{{ legacy_auth.getAdminUrl() }}" aria-current="{{ is_admin_link ? 'page' : 'false' }}">Tableau de bord</a>
+                    <a class="{{ is_types_link ? 'is-active' : '' }}" href="{{ path('app_type_destination_index') }}" aria-current="{{ is_types_link ? 'page' : 'false' }}">Types</a>
+                    <a class="{{ is_admin_shop_link ? 'is-active' : '' }}" href="{{ path('app_boutique_admin_product_index') }}" aria-current="{{ is_admin_shop_link ? 'page' : 'false' }}">Boutique</a>
+                    <a class="{{ is_admin_reclamation_link ? 'is-active' : '' }}" href="{{ path('app_reclamation_admin_index') }}" aria-current="{{ is_admin_reclamation_link ? 'page' : 'false' }}">Reclamations</a>
+                    <a class="{{ is_admin_users_link ? 'is-active' : '' }}" href="{{ legacy_auth.getPath('admin/users') }}" aria-current="{{ is_admin_users_link ? 'page' : 'false' }}">Utilisateurs</a>
+                    <a class="{{ is_home_link ? 'is-active' : '' }}" href="{{ legacy_auth.getPath() }}" aria-current="{{ is_home_link ? 'page' : 'false' }}">Voir le site</a>
+                {% else %}
+                    <a class="{{ is_home_link ? 'is-active' : '' }}" href="{{ legacy_auth.getPath() }}" aria-current="{{ is_home_link ? 'page' : 'false' }}">Accueil</a>
                     {% if not is_admin %}
-                        <a href="{{ legacy_auth.getMessagesUrl() }}">Messages</a>
-                        <a href="{{ path('app_reclamation_client_index') }}">Reclamations</a>
+                        <a class="{{ is_destinations_link ? 'is-active' : '' }}" href="{{ path('app_client_destination_index') }}" aria-current="{{ is_destinations_link ? 'page' : 'false' }}">Destinations</a>
+                        {% if is_authenticated %}
+                            <a class="{{ is_reservations_link ? 'is-active' : '' }}" href="{{ path('app_client_my_reservations') }}" aria-current="{{ is_reservations_link ? 'page' : 'false' }}">Reservations</a>
+                        {% endif %}
                     {% endif %}
-                    <a href="{{ legacy_auth.getProfileUrl() }}">Mon profil</a>
+                    <a class="{{ is_calendar_link ? 'is-active' : '' }}" href="{{ path('app_client_calendar') }}" aria-current="{{ is_calendar_link ? 'page' : 'false' }}">Calendrier</a>
+                    {% if not is_admin %}
+                        <a class="{{ is_shop_link ? 'is-active' : '' }}" href="{{ path('app_boutique_client_index') }}" aria-current="{{ is_shop_link ? 'page' : 'false' }}">Boutique</a>
+                        <a class="{{ is_forum_link ? 'is-active' : '' }}" href="{{ legacy_auth.getForumUrl() }}" aria-current="{{ is_forum_link ? 'page' : 'false' }}">Forum</a>
+                    {% endif %}
+                    {% if is_authenticated %}
+                        {% if not is_admin %}
+                            <a class="{{ is_messages_link ? 'is-active' : '' }}" href="{{ legacy_auth.getMessagesUrl() }}" aria-current="{{ is_messages_link ? 'page' : 'false' }}">Messages</a>
+                            <a class="{{ is_reclamation_link ? 'is-active' : '' }}" href="{{ path('app_reclamation_client_index') }}" aria-current="{{ is_reclamation_link ? 'page' : 'false' }}">Reclamations</a>
+                        {% endif %}
+                        <a class="{{ is_profile_link ? 'is-active' : '' }}" href="{{ legacy_auth.getProfileUrl() }}" aria-current="{{ is_profile_link ? 'page' : 'false' }}">Mon profil</a>
+                    {% endif %}
+                    {% if is_admin %}
+                        <a class="{{ is_admin_link ? 'is-active' : '' }}" href="{{ legacy_auth.getAdminUrl() }}" aria-current="{{ is_admin_link ? 'page' : 'false' }}">Administration</a>
+                    {% endif %}
                 {% endif %}
-                {% if is_admin %}
-                    <a href="{{ legacy_auth.getAdminUrl() }}">Administration</a>
-                {% endif %}
-            {% endif %}
-        </nav>
+            </nav>
+        </div>
 
         <div class="header-user">
             {% if is_authenticated %}
@@ -69,25 +127,39 @@
                         <small>{{ profile_email ?: (is_admin ? 'Administrateur TuniVoyage' : 'Client TuniVoyage') }}</small>
                     </span>
                 </a>
-                <a class="btn btn-danger btn-small" href="{{ legacy_auth.getLogoutUrl() }}">Deconnexion</a>
+                <div class="header-user-actions">
+                    <button type="button" class="btn btn-secondary btn-small btn-theme-toggle" data-theme-toggle aria-pressed="false">Mode sombre</button>
+                    <a class="btn btn-danger btn-small" href="{{ legacy_auth.getLogoutUrl() }}">Deconnexion</a>
+                </div>
             {% else %}
-                <a class="btn btn-secondary btn-small" href="{{ login_url }}">Connexion</a>
-                <a class="btn btn-primary btn-small" href="{{ legacy_auth.getPath('register/') }}">Inscription</a>
+                <div class="header-user-actions">
+                    <button type="button" class="btn btn-secondary btn-small btn-theme-toggle" data-theme-toggle aria-pressed="false">Mode sombre</button>
+                    <a class="btn btn-secondary btn-small" href="{{ login_url }}">Connexion</a>
+                    <a class="btn btn-primary btn-small" href="{{ legacy_auth.getPath('register/') }}">Inscription</a>
+                </div>
             {% endif %}
         </div>
     </div>
 </header>
 
-<main class="container page-shell">
-    {% for label, messages in app.flashes %}
-        {% for message in messages %}
-            <script>
-                window.alert({{ message|json_encode|raw }});
-            </script>
+<main class="container page-shell {{ is_home_page ? 'page-shell-home' : '' }}">
+    <div class="flash-stack">
+        {% for label, messages in app.flashes %}
+            {% set flash_tone = label in ['error', 'danger'] ? 'error' : (label in ['warning', 'notice'] ? 'warning' : 'success') %}
+            {% for message in messages %}
+                <article class="flash flash-{{ flash_tone }}">{{ message }}</article>
+            {% endfor %}
         {% endfor %}
-    {% endfor %}
+    </div>
 
     {% block body %}{% endblock %}
+
+    <footer class="shell-footer">
+        <div class="shell-footer-card">
+            <p>TuniVoyage unifie destinations, boutique, forum, reservations et gestion interne dans la meme interface.</p>
+            <span>Ecotourisme · camping · randonnee · sejours geres localement</span>
+        </div>
+    </footer>
 </main>
 {% block javascripts %}{% endblock %}
 </body>

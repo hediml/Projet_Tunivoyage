@@ -20,18 +20,22 @@ final class MessageInput
 
     public int $attachmentSize;
 
+    public ?int $sharedPostId;
+
     public function __construct(
         int $senderId = 0,
         int $receiverId = 0,
         string $content = '',
         bool $hasAttachment = false,
-        int $attachmentSize = 0
+        int $attachmentSize = 0,
+        mixed $sharedPostId = null
     ) {
         $this->senderId = $senderId;
         $this->receiverId = $receiverId;
         $this->content = trim(strip_tags($content));
         $this->hasAttachment = $hasAttachment;
         $this->attachmentSize = $attachmentSize;
+        $this->sharedPostId = (null === $sharedPostId || '' === $sharedPostId) ? null : (int) $sharedPostId;
     }
 
     #[Assert\Callback]
@@ -43,7 +47,7 @@ final class MessageInput
                 ->addViolation();
         }
 
-        if ('' === $this->content && !$this->hasAttachment) {
+        if ('' === $this->content && !$this->hasAttachment && null === $this->sharedPostId) {
             $context->buildViolation('Le message ne peut pas etre vide.')
                 ->atPath('content')
                 ->addViolation();
@@ -52,6 +56,12 @@ final class MessageInput
         if ($this->hasAttachment && $this->attachmentSize > 8 * 1024 * 1024) {
             $context->buildViolation('La piece jointe ne doit pas depasser 8 Mo.')
                 ->atPath('attachmentSize')
+                ->addViolation();
+        }
+
+        if (null !== $this->sharedPostId && $this->sharedPostId <= 0) {
+            $context->buildViolation('Publication partagee invalide.')
+                ->atPath('sharedPostId')
                 ->addViolation();
         }
     }

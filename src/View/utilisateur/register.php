@@ -1,6 +1,6 @@
 <div class="auth-shell">
     <div class="auth-card auth-card-wide">
-        <div class="auth-brand-chip">Integrated User Module</div>
+        <div class="auth-brand-chip">TuniVoyage user + forum</div>
         <h1 class="auth-title">Inscription</h1>
         <p class="auth-subtitle">Creer votre compte utilisateur pour acceder au forum et aux conversations privees.</p>
 
@@ -83,9 +83,9 @@
                     video.style.display = 'block';
                     preview.style.display = 'none';
                     shotBtn.style.display = 'inline-flex';
-                    fileLabel.textContent = 'Camera active.';
+                    fileLabel.textContent = 'Camera activee.';
                 } catch (error) {
-                    fileLabel.textContent = 'Camera unavailable: ' + error.message;
+                    fileLabel.textContent = 'Camera indisponible : ' + error.message;
                 }
             });
         }
@@ -99,7 +99,7 @@
                 preview.src = dataUrl;
                 preview.style.display = 'block';
                 video.style.display = 'none';
-                fileLabel.textContent = 'Photo captured from camera.';
+                fileLabel.textContent = 'Photo capturee depuis la camera.';
                 if (stream) {
                     stream.getTracks().forEach(track => track.stop());
                     stream = null;
@@ -115,7 +115,7 @@
                     return;
                 }
 
-                fileLabel.textContent = 'Selected file: ' + fileInput.files[0].name;
+                fileLabel.textContent = 'Fichier selectionne : ' + fileInput.files[0].name;
                 photoField.value = '';
                 const reader = new FileReader();
                 reader.onload = function(event) {

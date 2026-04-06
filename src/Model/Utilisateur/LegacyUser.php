@@ -2,6 +2,7 @@
 
 namespace App\Model\Utilisateur;
 
+use App\Model\Forum\Like;
 use PDO;
 use PDOException;
 
@@ -278,8 +279,11 @@ class LegacyUser {
             return ['success' => false, 'error' => "Admin accounts are protected and cannot be managed from this screen."];
         }
 
+        $likeModel = new Like($this->conn);
+
         try {
             $this->conn->beginTransaction();
+            $likeModel->deleteForUser($userId);
 
             $deleteCommentsOnOwnedPosts = $this->conn->prepare(
                 "DELETE FROM comments

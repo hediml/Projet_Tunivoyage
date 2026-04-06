@@ -8,7 +8,10 @@
             <span class="eyebrow">Boutique</span>
             <h1>Mes commandes</h1>
         </div>
-        <a class="btn btn-secondary" href="{{ path('app_boutique_client_index') }}">Retour boutique</a>
+        <div class="action-row">
+            <a class="btn btn-soft" href="{{ path('app_boutique_client_cart') }}">Panier ({{ cart_count|default(0) }})</a>
+            <a class="btn btn-secondary" href="{{ path('app_boutique_client_index') }}">Retour boutique</a>
+        </div>
     </section>
 
     <div class="card-grid">

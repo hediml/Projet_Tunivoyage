@@ -2,6 +2,7 @@
 
 namespace App\Model\Forum;
 
+use PDO;
 use PDOException;
 
 class Comment {
@@ -54,8 +55,11 @@ class Comment {
     }
 
     public function delete() {
+        $likeModel = new Like($this->conn);
+
         try {
             $this->conn->beginTransaction();
+            $likeModel->deleteByCommentId((int) $this->id_comments);
 
             // Keep reply threads visible by promoting direct children when parent is deleted.
             $reparent = "UPDATE " . $this->table_name . " SET parent_comment_id = NULL WHERE parent_comment_id = ?";

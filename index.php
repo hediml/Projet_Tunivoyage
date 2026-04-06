@@ -3,10 +3,12 @@ use App\Controller\Admin\Forum\Legacy\AdminForumController;
 use App\Controller\Admin\Messages\Legacy\AdminMessageController;
 use App\Controller\Admin\Utilisateur\Legacy\AdminUserController;
 use App\Controller\Forum\Legacy\CommentController;
+use App\Controller\Forum\Legacy\LikeController;
 use App\Controller\Forum\Legacy\PostController;
 use App\Controller\Messages\Legacy\MessageController;
 use App\Controller\Utilisateur\Legacy\AuthController;
 use App\Model\Forum\Comment;
+use App\Model\Forum\Like;
 use App\Model\Forum\Post;
 use App\Model\Utilisateur\LegacyUser;
 use Symfony\Component\Dotenv\Dotenv;
@@ -292,10 +294,7 @@ switch($action) {
     case 'home':
         $userModel = new LegacyUser($db);
         $dashboardStats = $userModel->getDashboardStats((int) ($_SESSION['user_id'] ?? 0));
-        $hideGlobalNav = true;
-        $fullWidthContainer = true;
-        $hideShellFooter = true;
-        $bodyClass = 'home-page';
+        $bodyClass = 'legacy-home-view';
         include VIEW_ROOT . "/layout/header.php";
         include VIEW_ROOT . "/home/index.php";
         include VIEW_ROOT . "/layout/footer.php";
@@ -460,21 +459,45 @@ switch($action) {
     case 'posts':
         requireAuth();
         $ctrl = new PostController($db);
-        $posts = $ctrl->index();
+        $likeModel = new Like($db);
+        $posts = $likeModel->attachPostStats($ctrl->index(), (int) ($_SESSION['user_id'] ?? 0));
         $commentModel = new Comment($db);
-        $bodyClass = 'forum-page';
+        $shareUsers = (new LegacyUser($db))->readAll((int) ($_SESSION['user_id'] ?? 0))->fetchAll(PDO::FETCH_ASSOC);
         $commentsByPost = [];
         foreach($posts as $postItem) {
             $postId = (int) ($postItem['post_id'] ?? 0);
             if($postId <= 0) {
                 continue;
             }
-            $commentsByPost[$postId] = $commentModel->readByPostId($postId)->fetchAll(PDO::FETCH_ASSOC);
+            $commentsByPost[$postId] = $likeModel->attachCommentStats(
+                $commentModel->readByPostId($postId)->fetchAll(PDO::FETCH_ASSOC),
+                (int) ($_SESSION['user_id'] ?? 0)
+            );
         }
+        $bodyClass = 'legacy-forum-view';
         include VIEW_ROOT . "/layout/header.php";
         include VIEW_ROOT . "/forum/index.php";
         include VIEW_ROOT . "/layout/footer.php";
         break;
+
+    case 'posts_reaction_toggle':
+        requireAuth();
+        if($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            header("Location: " . appUrl('forum/'));
+            exit();
+        }
+
+        $postId = (int) ($_POST['post_id'] ?? 0);
+        $reactionType = (string) ($_POST['reaction'] ?? Like::REACTION_LIKE);
+        $defaultReturn = $postId > 0 ? appUrl('index.php?action=posts_view&id=' . $postId) : appUrl('forum/');
+        $returnTo = sanitizeReturnPath($_POST['return_to'] ?? '', $defaultReturn);
+        $likeCtrl = new LikeController($db);
+        $res = $likeCtrl->reactToPost($postId, (int) ($_SESSION['user_id'] ?? 0), $reactionType);
+        if($res !== true) {
+            $_SESSION['error'] = $res;
+        }
+        header("Location: " . $returnTo);
+        exit();
 
     case 'posts_create':
         requireAuth();
@@ -494,6 +517,7 @@ switch($action) {
             exit();
         }
 
+        $bodyClass = 'legacy-forum-view';
         include VIEW_ROOT . "/layout/header.php";
         include VIEW_ROOT . "/forum/create.php";
         include VIEW_ROOT . "/layout/footer.php";
@@ -534,7 +558,7 @@ switch($action) {
             exit();
         }
 
-        $bodyClass = 'forum-page';
+        $bodyClass = 'legacy-forum-view';
         include VIEW_ROOT . "/layout/header.php";
         include VIEW_ROOT . "/forum/edit.php";
         include VIEW_ROOT . "/layout/footer.php";
@@ -579,22 +603,86 @@ switch($action) {
         }
 
         $ctrl = new PostController($db);
+        $likeModel = new Like($db);
         $post = $ctrl->getById($postId);
         if(!$post) {
             $_SESSION['error'] = "Post not found.";
             header("Location: " . appUrl('forum/'));
             exit();
         }
+        $post = $likeModel->attachPostStats([$post], (int) ($_SESSION['user_id'] ?? 0))[0];
 
         $commentModel = new Comment($db);
         $stmt = $commentModel->readByPostId($postId);
-        $comments = $stmt->fetchAll(PDO::FETCH_ASSOC);
-        $bodyClass = 'forum-page';
+        $comments = $likeModel->attachCommentStats($stmt->fetchAll(PDO::FETCH_ASSOC), (int) ($_SESSION['user_id'] ?? 0));
+        $shareUsers = isAuthenticated()
+            ? (new LegacyUser($db))->readAll((int) ($_SESSION['user_id'] ?? 0))->fetchAll(PDO::FETCH_ASSOC)
+            : [];
+        $bodyClass = 'legacy-forum-view';
 
         include VIEW_ROOT . "/layout/header.php";
         include VIEW_ROOT . "/forum/view.php";
         include VIEW_ROOT . "/layout/footer.php";
         break;
+
+    case 'posts_like_toggle':
+        requireAuth();
+        if($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            header("Location: " . appUrl('forum/'));
+            exit();
+        }
+
+        $postId = (int) ($_POST['post_id'] ?? 0);
+        $reactionType = (string) ($_POST['reaction'] ?? Like::REACTION_LIKE);
+        $defaultReturn = $postId > 0 ? appUrl('index.php?action=posts_view&id=' . $postId) : appUrl('forum/');
+        $returnTo = sanitizeReturnPath($_POST['return_to'] ?? '', $defaultReturn);
+        $likeCtrl = new LikeController($db);
+        $res = $likeCtrl->reactToPost($postId, (int) ($_SESSION['user_id'] ?? 0), $reactionType);
+        if($res !== true) {
+            $_SESSION['error'] = $res;
+        }
+        header("Location: " . $returnTo);
+        exit();
+
+    case 'comments_like_toggle':
+        requireAuth();
+        if($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            header("Location: " . appUrl('forum/'));
+            exit();
+        }
+
+        $commentId = (int) ($_POST['comment_id'] ?? 0);
+        $postId = (int) ($_POST['post_id'] ?? 0);
+        $reactionType = (string) ($_POST['reaction'] ?? Like::REACTION_LIKE);
+        $defaultReturn = $postId > 0 ? appUrl('index.php?action=posts_view&id=' . $postId) : appUrl('forum/');
+        $returnTo = sanitizeReturnPath($_POST['return_to'] ?? '', $defaultReturn);
+        $likeCtrl = new LikeController($db);
+        $res = $likeCtrl->reactToComment($commentId, (int) ($_SESSION['user_id'] ?? 0), $reactionType);
+        if($res !== true) {
+            $_SESSION['error'] = $res;
+        }
+        header("Location: " . $returnTo);
+        exit();
+
+    case 'comments_reaction_toggle':
+        requireAuth();
+        if($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            header("Location: " . appUrl('forum/'));
+            exit();
+        }
+
+        $commentId = (int) ($_POST['comment_id'] ?? 0);
+        $postId = (int) ($_POST['post_id'] ?? 0);
+        $reactionType = (string) ($_POST['reaction'] ?? Like::REACTION_LIKE);
+        $defaultReturn = $postId > 0 ? appUrl('index.php?action=posts_view&id=' . $postId) : appUrl('forum/');
+        $returnTo = sanitizeReturnPath($_POST['return_to'] ?? '', $defaultReturn);
+        $likeCtrl = new LikeController($db);
+        $res = $likeCtrl->reactToComment($commentId, (int) ($_SESSION['user_id'] ?? 0), $reactionType);
+        if($res !== true) {
+            $_SESSION['error'] = $res;
+        }
+        header("Location: " . $returnTo);
+        exit();
 
     case 'comments_add':
         requireAuth();
@@ -657,8 +745,7 @@ switch($action) {
         $conversations = $mCtrl->conversations($_SESSION['user_id'] ?? 0);
         $userModel = new LegacyUser($db);
         $users = $userModel->readAll($_SESSION['user_id'] ?? 0)->fetchAll(PDO::FETCH_ASSOC);
-        $hideGlobalNav = true;
-        $fullWidthContainer = true;
+        $bodyClass = 'legacy-messages-view';
         include VIEW_ROOT . "/layout/header.php";
         include VIEW_ROOT . "/messages/conversations.php";
         include VIEW_ROOT . "/layout/footer.php";
@@ -683,6 +770,7 @@ switch($action) {
         }
 
         $messages = $mCtrl->chat($_SESSION['user_id'] ?? 0, $withUserId);
+        $bodyClass = 'legacy-messages-view';
         include VIEW_ROOT . "/layout/header.php";
         include VIEW_ROOT . "/messages/chat.php";
         include VIEW_ROOT . "/layout/footer.php";
@@ -713,6 +801,110 @@ switch($action) {
         $data = $mCtrl->sync($_SESSION['user_id'] ?? 0, $withUserId, $lastId);
         header('Content-Type: application/json');
         echo json_encode($data);
+        exit();
+
+    case 'messages_reaction_toggle_ajax':
+        requireAuth(true);
+        if($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            http_response_code(405);
+            exit();
+        }
+
+        $messageId = (int) ($_POST['message_id'] ?? 0);
+        $reactionType = (string) ($_POST['reaction'] ?? Like::REACTION_LIKE);
+        $mCtrl = new MessageController($db);
+        $result = $mCtrl->react($messageId, (int) ($_SESSION['user_id'] ?? 0), $reactionType);
+
+        header('Content-Type: application/json');
+        if(is_string($result)) {
+            http_response_code(422);
+            echo json_encode([
+                'success' => false,
+                'error' => $result,
+            ]);
+            exit();
+        }
+
+        echo json_encode([
+            'success' => true,
+            'stats' => $result,
+        ]);
+        exit();
+
+    case 'messages_share_post':
+        requireAuth();
+        if($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            header("Location: " . appUrl('forum/'));
+            exit();
+        }
+
+        $postId = (int) ($_POST['post_id'] ?? 0);
+        $defaultReturn = $postId > 0 ? appUrl('index.php?action=posts_view&id=' . $postId) : appUrl('forum/');
+        $returnTo = sanitizeReturnPath($_POST['return_to'] ?? '', $defaultReturn);
+        $receiverIdsInput = $_POST['receiver_ids'] ?? ($_POST['receiver_id'] ?? []);
+        if(!is_array($receiverIdsInput)) {
+            $receiverIdsInput = [$receiverIdsInput];
+        }
+
+        $receiverIds = [];
+        foreach($receiverIdsInput as $receiverIdInput) {
+            $receiverId = (int) $receiverIdInput;
+            if($receiverId > 0) {
+                $receiverIds[$receiverId] = $receiverId;
+            }
+        }
+        $receiverIds = array_values($receiverIds);
+
+        if(empty($receiverIds)) {
+            $_SESSION['error'] = "Selectionnez au moins un destinataire.";
+            header("Location: " . $returnTo);
+            exit();
+        }
+
+        $userModel = new LegacyUser($db);
+        $mCtrl = new MessageController($db);
+        $sharedCount = 0;
+        $shareErrors = [];
+
+        foreach($receiverIds as $receiverId) {
+            if(!$userModel->readOne($receiverId)) {
+                $shareErrors[] = "Un destinataire selectionne est introuvable.";
+                continue;
+            }
+
+            $res = $mCtrl->send([
+                'sender_id' => (int) ($_SESSION['user_id'] ?? 0),
+                'receiver_id' => $receiverId,
+                'content' => (string) ($_POST['share_note'] ?? ''),
+                'shared_post_id' => $postId,
+            ]);
+
+            if($res === true) {
+                $sharedCount++;
+                continue;
+            }
+
+            $shareErrors[] = (string) $res;
+        }
+
+        $shareErrors = array_values(array_unique(array_filter($shareErrors)));
+        if($sharedCount > 0) {
+            $_SESSION['message'] = $sharedCount > 1
+                ? "Post partage avec succes a " . $sharedCount . " utilisateurs."
+                : "Post partage avec succes.";
+        }
+
+        if(!empty($shareErrors)) {
+            $sessionError = implode(' ', array_slice($shareErrors, 0, 2));
+            if(count($shareErrors) > 2) {
+                $sessionError .= ' ...';
+            }
+            $_SESSION['error'] = $sessionError;
+        } elseif($sharedCount === 0) {
+            $_SESSION['error'] = "Impossible de partager ce post.";
+        }
+
+        header("Location: " . $returnTo);
         exit();
 
     case 'admin_dashboard':

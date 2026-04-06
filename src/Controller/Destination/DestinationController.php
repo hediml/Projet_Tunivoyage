@@ -139,6 +139,12 @@ final class DestinationController extends AbstractController
             return $response;
         }
 
+        // Normalize legacy values before building the form so old records are preselected correctly.
+        $destination
+            ->setRegion($destination->getRegion())
+            ->setDifficulte($destination->getDifficulte())
+            ->setStatut($destination->getStatut());
+
         $form = $this->createForm(DestinationType::class, $destination);
         $form->handleRequest($request);
 

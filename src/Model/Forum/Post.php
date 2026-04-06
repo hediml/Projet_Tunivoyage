@@ -86,6 +86,9 @@ class Post {
     }
 
     public function delete() {
+        $likeModel = new Like($this->conn);
+        $likeModel->deleteByPostId((int) $this->post_id);
+
         $query = "DELETE FROM " . $this->table_name . " WHERE post_id = ?";
         $stmt = $this->conn->prepare($query);
         $stmt->bindParam(1, $this->post_id);
@@ -94,8 +97,21 @@ class Post {
     }
 
     public function deleteWithComments() {
+        $likeModel = new Like($this->conn);
+
         try {
             $this->conn->beginTransaction();
+
+            $commentIdsStmt = $this->conn->prepare("SELECT id_comments FROM comments WHERE post_id = ?");
+            $commentIdsStmt->bindParam(1, $this->post_id);
+            $commentIdsStmt->execute();
+            $commentIds = array_map(
+                static fn (array $row): int => (int) ($row['id_comments'] ?? 0),
+                $commentIdsStmt->fetchAll(PDO::FETCH_ASSOC)
+            );
+
+            $likeModel->deleteByPostId((int) $this->post_id);
+            $likeModel->deleteByCommentIds($commentIds);
 
             $deleteComments = $this->conn->prepare("DELETE FROM comments WHERE post_id = ?");
             $deleteComments->bindParam(1, $this->post_id);

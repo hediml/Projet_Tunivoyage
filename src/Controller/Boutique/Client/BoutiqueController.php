@@ -41,6 +41,7 @@ final class BoutiqueController extends AbstractController
         return $this->render('boutique/client/index.html.twig', [
             'products' => $materielRepository->findByFilters($search ?: null, $categorie, true),
             'categories' => $categorieRepository->findAllAlphabetical(),
+            'cart_count' => $this->getCartCount($request),
             'filters' => [
                 'search' => $search,
                 'category' => $categoryId,
@@ -49,11 +50,131 @@ final class BoutiqueController extends AbstractController
     }
 
     #[Route('/produit/{id}', name: 'app_boutique_client_show', methods: ['GET'], requirements: ['id' => '\d+'])]
-    public function show(Materiel $materiel): Response
+    public function show(Request $request, Materiel $materiel): Response
     {
         return $this->render('boutique/client/show.html.twig', [
             'product' => $materiel,
+            'cart_count' => $this->getCartCount($request),
         ]);
+    }
+
+    #[Route('/produit/{id}/panier', name: 'app_boutique_client_cart_add', methods: ['POST'], requirements: ['id' => '\d+'])]
+    public function addToCart(Request $request, Materiel $materiel): Response
+    {
+        if (!$this->isCsrfTokenValid('cart_add_'.$materiel->getId(), (string) $request->request->get('_token'))) {
+            $this->addFlash('error', 'Action panier invalide.');
+
+            return $this->redirectToRoute('app_boutique_client_show', ['id' => $materiel->getId()]);
+        }
+
+        if (!$materiel->isDisponible()) {
+            $this->addFlash('error', 'Ce produit est actuellement indisponible.');
+
+            return $this->redirectToRoute('app_boutique_client_show', ['id' => $materiel->getId()]);
+        }
+
+        $quantity = max(1, $request->request->getInt('quantity', 1));
+        $available = max(0, (int) $materiel->getQuantite());
+
+        if ($quantity > $available) {
+            $this->addFlash('error', 'Quantite demandee superieure au stock disponible.');
+
+            return $this->redirectToRoute('app_boutique_client_show', ['id' => $materiel->getId()]);
+        }
+
+        $cart = $this->getCart($request);
+        $currentQuantity = (int) ($cart[$materiel->getId()] ?? 0);
+        $nextQuantity = $currentQuantity + $quantity;
+
+        if ($nextQuantity > $available) {
+            $this->addFlash('error', 'Le panier depasse le stock disponible pour ce produit.');
+
+            return $this->redirectToRoute('app_boutique_client_show', ['id' => $materiel->getId()]);
+        }
+
+        $cart[$materiel->getId()] = $nextQuantity;
+        $this->saveCart($request, $cart);
+
+        $this->addFlash('success', 'Produit ajoute au panier.');
+
+        $redirectTo = trim((string) $request->request->get('_redirect', ''));
+
+        return $redirectTo !== ''
+            ? $this->redirect($redirectTo)
+            : $this->redirectToRoute('app_boutique_client_cart');
+    }
+
+    #[Route('/panier', name: 'app_boutique_client_cart', methods: ['GET'])]
+    public function cart(Request $request, MaterielRepository $materielRepository): Response
+    {
+        return $this->render('boutique/client/cart.html.twig', $this->buildCartData($request, $materielRepository));
+    }
+
+    #[Route('/panier/{id}/quantite', name: 'app_boutique_client_cart_update', methods: ['POST'], requirements: ['id' => '\d+'])]
+    public function updateCartItem(Request $request, Materiel $materiel): Response
+    {
+        if (!$this->isCsrfTokenValid('cart_update_'.$materiel->getId(), (string) $request->request->get('_token'))) {
+            $this->addFlash('error', 'Action panier invalide.');
+
+            return $this->redirectToRoute('app_boutique_client_cart');
+        }
+
+        $quantity = max(0, $request->request->getInt('quantity', 1));
+        $available = max(0, (int) $materiel->getQuantite());
+        $cart = $this->getCart($request);
+
+        if ($quantity === 0) {
+            unset($cart[$materiel->getId()]);
+            $this->saveCart($request, $cart);
+            $this->addFlash('success', 'Produit retire du panier.');
+
+            return $this->redirectToRoute('app_boutique_client_cart');
+        }
+
+        if ($quantity > $available) {
+            $this->addFlash('error', 'Quantite demandee superieure au stock disponible.');
+
+            return $this->redirectToRoute('app_boutique_client_cart');
+        }
+
+        $cart[$materiel->getId()] = $quantity;
+        $this->saveCart($request, $cart);
+        $this->addFlash('success', 'Quantite mise a jour.');
+
+        return $this->redirectToRoute('app_boutique_client_cart');
+    }
+
+    #[Route('/panier/{id}/supprimer', name: 'app_boutique_client_cart_remove', methods: ['POST'], requirements: ['id' => '\d+'])]
+    public function removeCartItem(Request $request, Materiel $materiel): Response
+    {
+        if (!$this->isCsrfTokenValid('cart_remove_'.$materiel->getId(), (string) $request->request->get('_token'))) {
+            $this->addFlash('error', 'Action panier invalide.');
+
+            return $this->redirectToRoute('app_boutique_client_cart');
+        }
+
+        $cart = $this->getCart($request);
+        unset($cart[$materiel->getId()]);
+        $this->saveCart($request, $cart);
+
+        $this->addFlash('success', 'Produit supprime du panier.');
+
+        return $this->redirectToRoute('app_boutique_client_cart');
+    }
+
+    #[Route('/panier/vider', name: 'app_boutique_client_cart_clear', methods: ['POST'])]
+    public function clearCart(Request $request): Response
+    {
+        if (!$this->isCsrfTokenValid('cart_clear', (string) $request->request->get('_token'))) {
+            $this->addFlash('error', 'Action panier invalide.');
+
+            return $this->redirectToRoute('app_boutique_client_cart');
+        }
+
+        $this->clearCartStorage($request);
+        $this->addFlash('success', 'Panier vide.');
+
+        return $this->redirectToRoute('app_boutique_client_cart');
     }
 
     #[Route('/produit/{id}/commander', name: 'app_boutique_client_order', methods: ['GET', 'POST'], requirements: ['id' => '\d+'])]
@@ -125,6 +246,99 @@ final class BoutiqueController extends AbstractController
         return $this->render('boutique/client/order.html.twig', [
             'form' => $form,
             'product' => $materiel,
+            'cart_count' => $this->getCartCount($request),
+        ]);
+    }
+
+    #[Route('/checkout', name: 'app_boutique_client_checkout', methods: ['GET', 'POST'])]
+    public function checkout(
+        Request $request,
+        MaterielRepository $materielRepository,
+        UserRepository $userRepository,
+        EntityManagerInterface $entityManager,
+        LegacySessionAuth $legacyAuth,
+        CommandeStockManager $commandeStockManager,
+    ): Response {
+        if ($response = $this->requireLegacyLogin($legacyAuth, $request)) {
+            return $response;
+        }
+
+        $user = $this->getLegacyAuthenticatedUser($legacyAuth, $userRepository);
+        if (!$user instanceof User) {
+            return $this->redirect($legacyAuth->getLoginUrl($request->getRequestUri()));
+        }
+
+        $cartData = $this->buildCartData($request, $materielRepository);
+        if ($cartData['cart_count'] < 1) {
+            $this->addFlash('error', 'Votre panier est vide.');
+
+            return $this->redirectToRoute('app_boutique_client_cart');
+        }
+
+        $commande = $this->buildPrefilledOrder($user);
+        $form = $this->createForm(CommandeType::class, $commande, [
+            'include_quantity' => false,
+        ]);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            foreach ($cartData['cart_items'] as $item) {
+                $ligne = new LigneCommande();
+                $ligne->setMateriel($item['product']);
+                $ligne->setQuantite($item['quantity']);
+                $ligne->setPrixUnitaire((float) $item['product']->getPrix());
+                $commande->addLigne($ligne);
+            }
+
+            $commande->setReference($this->generateReference());
+            $commande->setDateCommande(new \DateTime());
+            $commande->setUser($user);
+            $commande->recalculateTotals();
+
+            try {
+                $commandeStockManager->reserveForOrder($commande);
+                $entityManager->persist($commande);
+                $entityManager->flush();
+                $this->clearCartStorage($request);
+                $this->addFlash('success', 'Commande confirmee avec succes.');
+
+                return $this->redirectToRoute('app_boutique_client_confirmation', ['id' => $commande->getId()]);
+            } catch (\RuntimeException $exception) {
+                $form->addError(new FormError($exception->getMessage()));
+            }
+        }
+
+        return $this->render('boutique/client/checkout.html.twig', [
+            'form' => $form,
+            'cart_items' => $cartData['cart_items'],
+            'cart_count' => $cartData['cart_count'],
+            'cart_total' => $cartData['cart_total'],
+        ]);
+    }
+
+    #[Route('/commande/{id}/confirmation', name: 'app_boutique_client_confirmation', methods: ['GET'], requirements: ['id' => '\d+'])]
+    public function confirmation(
+        Request $request,
+        Commande $commande,
+        UserRepository $userRepository,
+        LegacySessionAuth $legacyAuth,
+    ): Response {
+        if ($response = $this->requireLegacyLogin($legacyAuth, $request)) {
+            return $response;
+        }
+
+        $user = $this->getLegacyAuthenticatedUser($legacyAuth, $userRepository);
+        if (!$user instanceof User) {
+            return $this->redirect($legacyAuth->getLoginUrl($request->getRequestUri()));
+        }
+
+        if (!$this->canAccessOrder($commande, $user)) {
+            throw $this->createAccessDeniedException('Commande inaccessible.');
+        }
+
+        return $this->render('boutique/client/confirmation.html.twig', [
+            'order' => $commande,
+            'cart_count' => $this->getCartCount($request),
         ]);
     }
 
@@ -146,6 +360,7 @@ final class BoutiqueController extends AbstractController
 
         return $this->render('boutique/client/history.html.twig', [
             'orders' => $commandeRepository->findForUser($user),
+            'cart_count' => $this->getCartCount($request),
         ]);
     }
 
@@ -185,5 +400,129 @@ final class BoutiqueController extends AbstractController
         );
 
         return is_int($filtered) ? $filtered : 0;
+    }
+
+    /**
+     * @return array<int, int>
+     */
+    private function getCart(Request $request): array
+    {
+        $rawCart = $request->getSession()->get('boutique_cart', []);
+        if (!is_array($rawCart)) {
+            return [];
+        }
+
+        $cart = [];
+        foreach ($rawCart as $productId => $quantity) {
+            $id = filter_var($productId, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+            $qty = filter_var($quantity, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+
+            if (is_int($id) && is_int($qty)) {
+                $cart[$id] = $qty;
+            }
+        }
+
+        return $cart;
+    }
+
+    /**
+     * @param array<int, int> $cart
+     */
+    private function saveCart(Request $request, array $cart): void
+    {
+        $request->getSession()->set('boutique_cart', $cart);
+    }
+
+    private function clearCartStorage(Request $request): void
+    {
+        $request->getSession()->remove('boutique_cart');
+    }
+
+    private function getCartCount(Request $request): int
+    {
+        return array_sum($this->getCart($request));
+    }
+
+    /**
+     * @return array{cart_items: array<int, array{product: Materiel, quantity: int, subtotal: float}>, cart_count: int, cart_total: float}
+     */
+    private function buildCartData(Request $request, MaterielRepository $materielRepository): array
+    {
+        $cart = $this->getCart($request);
+        if ($cart === []) {
+            return [
+                'cart_items' => [],
+                'cart_count' => 0,
+                'cart_total' => 0.0,
+            ];
+        }
+
+        $products = $materielRepository->findBy(['id' => array_keys($cart)]);
+        $productsById = [];
+        foreach ($products as $product) {
+            if ($product instanceof Materiel && null !== $product->getId()) {
+                $productsById[$product->getId()] = $product;
+            }
+        }
+
+        $items = [];
+        $count = 0;
+        $total = 0.0;
+        $cartChanged = false;
+
+        foreach ($cart as $productId => $quantity) {
+            $product = $productsById[$productId] ?? null;
+            if (!$product instanceof Materiel) {
+                unset($cart[$productId]);
+                $cartChanged = true;
+
+                continue;
+            }
+
+            $available = max(0, (int) $product->getQuantite());
+            if ($available < 1) {
+                unset($cart[$productId]);
+                $cartChanged = true;
+
+                continue;
+            }
+
+            $safeQuantity = min($quantity, $available);
+            if ($safeQuantity !== $quantity) {
+                $cart[$productId] = $safeQuantity;
+                $cartChanged = true;
+            }
+
+            $subtotal = round(((float) $product->getPrix()) * $safeQuantity, 2);
+
+            $items[] = [
+                'product' => $product,
+                'quantity' => $safeQuantity,
+                'subtotal' => $subtotal,
+            ];
+
+            $count += $safeQuantity;
+            $total += $subtotal;
+        }
+
+        if ($cartChanged) {
+            $this->saveCart($request, $cart);
+        }
+
+        return [
+            'cart_items' => $items,
+            'cart_count' => $count,
+            'cart_total' => round($total, 2),
+        ];
+    }
+
+    private function canAccessOrder(Commande $commande, User $user): bool
+    {
+        $owner = $commande->getUser();
+        if ($owner instanceof User && $owner->getId() === $user->getId()) {
+            return true;
+        }
+
+        return strtolower((string) $commande->getEmail()) === strtolower((string) $user->getEmail());
     }
 }

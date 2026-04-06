@@ -9,9 +9,12 @@
             <h1>Materiel et accessoires</h1>
             <p>Une version Symfony simple du module boutique: consultation, commande et suivi.</p>
         </div>
-        {% if legacy_auth.isAuthenticated() %}
-            <a class="btn btn-secondary" href="{{ path('app_boutique_client_history') }}">Mes commandes</a>
-        {% endif %}
+        <div class="action-row">
+            <a class="btn btn-soft" href="{{ path('app_boutique_client_cart') }}">Panier ({{ cart_count|default(0) }})</a>
+            {% if legacy_auth.isAuthenticated() %}
+                <a class="btn btn-secondary" href="{{ path('app_boutique_client_history') }}">Mes commandes</a>
+            {% endif %}
+        </div>
     </section>
 
     <div class="panel">
@@ -63,6 +66,12 @@
                         <strong>{{ product.prixLabel }}</strong>
                     </div>
                     <div class="action-row">
+                        <form method="post" action="{{ path('app_boutique_client_cart_add', {'id': product.id}) }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token('cart_add_' ~ product.id) }}">
+                            <input type="hidden" name="_redirect" value="{{ app.request.requestUri }}">
+                            <input type="hidden" name="quantity" value="1">
+                            <button class="btn btn-soft" type="submit">Panier</button>
+                        </form>
                         <a class="btn btn-secondary" href="{{ path('app_boutique_client_show', {'id': product.id}) }}">Voir</a>
                         <a class="btn btn-primary" href="{{ path('app_boutique_client_order', {'id': product.id}) }}">Commander</a>
                     </div>

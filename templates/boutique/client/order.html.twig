@@ -14,6 +14,10 @@
             <h1>Commander {{ product.nom }}</h1>
             <p>Commande simple inspiree du projet Java, sans panier avance ni paiement externe.</p>
         </div>
+        <div class="action-row">
+            <a class="btn btn-soft" href="{{ path('app_boutique_client_cart') }}">Panier ({{ cart_count|default(0) }})</a>
+            <a class="btn btn-secondary" href="{{ path('app_boutique_client_show', {'id': product.id}) }}">Retour produit</a>
+        </div>
     </section>
 
     <div class="panel">

@@ -12,7 +12,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ORM\Table(name: 'destination')]
 class Destination
 {
-    public const REGIONS = ['Grand Tunis', 'Cap Bon', 'Nord-Ouest', 'Sahel', 'Centre', 'Sud-Ouest', 'Sud-Est'];
+    public const REGIONS = ['Grand Tunis', 'Cap Bon', 'Nord-Est', 'Nord-Ouest', 'Sahel', 'Centre', 'Sud', 'Sud-Ouest', 'Sud-Est'];
     public const DIFFICULTES = ['Facile', 'Moderee', 'Difficile'];
     public const STATUTS = ['Ouvert', 'Ferme', 'En attente', 'Complet', 'Archive'];
 
@@ -128,9 +128,9 @@ class Destination
         return $this->nom;
     }
 
-    public function setNom(string $nom): static
+    public function setNom(?string $nom): static
     {
-        $this->nom = trim($nom);
+        $this->nom = null !== $nom ? trim($nom) : null;
 
         return $this;
     }
@@ -140,9 +140,9 @@ class Destination
         return $this->description;
     }
 
-    public function setDescription(string $description): static
+    public function setDescription(?string $description): static
     {
-        $this->description = trim($description);
+        $this->description = null !== $description ? trim($description) : null;
 
         return $this;
     }
@@ -152,9 +152,9 @@ class Destination
         return $this->region;
     }
 
-    public function setRegion(string $region): static
+    public function setRegion(?string $region): static
     {
-        $this->region = trim($region);
+        $this->region = self::normalizeRegion($region);
 
         return $this;
     }
@@ -164,9 +164,9 @@ class Destination
         return $this->ville;
     }
 
-    public function setVille(string $ville): static
+    public function setVille(?string $ville): static
     {
-        $this->ville = trim($ville);
+        $this->ville = null !== $ville ? trim($ville) : null;
 
         return $this;
     }
@@ -176,9 +176,9 @@ class Destination
         return $this->adresse;
     }
 
-    public function setAdresse(string $adresse): static
+    public function setAdresse(?string $adresse): static
     {
-        $this->adresse = trim($adresse);
+        $this->adresse = null !== $adresse ? trim($adresse) : null;
 
         return $this;
     }
@@ -200,9 +200,9 @@ class Destination
         return $this->statut;
     }
 
-    public function setStatut(string $statut): static
+    public function setStatut(?string $statut): static
     {
-        $this->statut = trim($statut);
+        $this->statut = self::normalizeStatut($statut);
 
         return $this;
     }
@@ -224,9 +224,9 @@ class Destination
         return $this->duree;
     }
 
-    public function setDuree(string $duree): static
+    public function setDuree(?string $duree): static
     {
-        $this->duree = trim($duree);
+        $this->duree = null !== $duree ? trim($duree) : null;
 
         return $this;
     }
@@ -236,9 +236,9 @@ class Destination
         return $this->difficulte;
     }
 
-    public function setDifficulte(string $difficulte): static
+    public function setDifficulte(?string $difficulte): static
     {
-        $this->difficulte = trim($difficulte);
+        $this->difficulte = self::normalizeDifficulte($difficulte);
 
         return $this;
     }
@@ -253,6 +253,99 @@ class Destination
         $this->note = null === $note ? null : (string) $note;
 
         return $this;
+    }
+
+    private static function normalizeRegion(?string $region): ?string
+    {
+        $region = self::normalizeNullableText($region);
+
+        if (null === $region) {
+            return null;
+        }
+
+        return match (self::normalizeLookupKey($region)) {
+            'grand tunis' => 'Grand Tunis',
+            'cap bon' => 'Cap Bon',
+            'nord est', 'nord-est' => 'Nord-Est',
+            'nord ouest', 'nord-ouest' => 'Nord-Ouest',
+            'sahel' => 'Sahel',
+            'centre' => 'Centre',
+            'sud' => 'Sud',
+            'sud est', 'sud-est' => 'Sud-Est',
+            'sud ouest', 'sud-ouest' => 'Sud-Ouest',
+            default => $region,
+        };
+    }
+
+    private static function normalizeStatut(?string $statut): ?string
+    {
+        $statut = self::normalizeNullableText($statut);
+
+        if (null === $statut) {
+            return null;
+        }
+
+        return match (self::normalizeLookupKey($statut)) {
+            'actif', 'active', 'dispo', 'disponible', 'ouvert' => 'Ouvert',
+            'ferme' => 'Ferme',
+            'en attente', 'attente' => 'En attente',
+            'complet' => 'Complet',
+            'archive' => 'Archive',
+            default => $statut,
+        };
+    }
+
+    private static function normalizeDifficulte(?string $difficulte): ?string
+    {
+        $difficulte = self::normalizeNullableText($difficulte);
+
+        if (null === $difficulte) {
+            return null;
+        }
+
+        return match (self::normalizeLookupKey($difficulte)) {
+            'facile', 'familiale', 'facile/familiale' => 'Facile',
+            'moderee', 'moderee', 'moyenne' => 'Moderee',
+            'difficile', 'technique', 'technique/difficile' => 'Difficile',
+            default => $difficulte,
+        };
+    }
+
+    private static function normalizeNullableText(?string $value): ?string
+    {
+        if (null === $value) {
+            return null;
+        }
+
+        $value = trim($value);
+
+        return '' === $value ? null : $value;
+    }
+
+    private static function normalizeLookupKey(string $value): string
+    {
+        return strtr(mb_strtolower(trim($value)), [
+            'a' => 'a',
+            'à' => 'a',
+            'â' => 'a',
+            'c' => 'c',
+            'ç' => 'c',
+            'e' => 'e',
+            'é' => 'e',
+            'è' => 'e',
+            'ê' => 'e',
+            'ë' => 'e',
+            'i' => 'i',
+            'î' => 'i',
+            'ï' => 'i',
+            'o' => 'o',
+            'ô' => 'o',
+            'ö' => 'o',
+            'u' => 'u',
+            'ù' => 'u',
+            'û' => 'u',
+            'ü' => 'u',
+        ]);
     }
 
     /**

@@ -17,7 +17,7 @@
                 <div>
                     <div class="profile-name"><?= htmlspecialchars($currentUser['username'] ?? 'Utilisateur') ?></div>
                     <div class="profile-meta"><?= htmlspecialchars($currentUser['email'] ?? '') ?></div>
-                    <div class="profile-meta">Role: <?= htmlspecialchars(normalizeRoleValue($currentUser['role'] ?? 'ROLE_USER')) ?></div>
+                    <div class="profile-meta">Role : <?= htmlspecialchars(normalizeRoleValue($currentUser['role'] ?? 'ROLE_USER')) ?></div>
                 </div>
             </div>
 
@@ -80,9 +80,9 @@
                     video.srcObject = stream;
                     video.style.display = 'block';
                     shotBtn.style.display = 'inline-flex';
-                    fileLabel.textContent = 'Camera active.';
+                    fileLabel.textContent = 'Camera activee.';
                 } catch (error) {
-                    fileLabel.textContent = 'Camera unavailable: ' + error.message;
+                    fileLabel.textContent = 'Camera indisponible : ' + error.message;
                 }
             });
         }
@@ -99,7 +99,7 @@
                     previewFallback.style.display = 'none';
                 }
                 video.style.display = 'none';
-                fileLabel.textContent = 'Photo captured from camera.';
+                fileLabel.textContent = 'Photo capturee depuis la camera.';
                 if (stream) {
                     stream.getTracks().forEach(track => track.stop());
                     stream = null;
@@ -115,7 +115,7 @@
                     return;
                 }
 
-                fileLabel.textContent = 'Selected file: ' + fileInput.files[0].name;
+                fileLabel.textContent = 'Fichier selectionne : ' + fileInput.files[0].name;
                 photoField.value = '';
                 const reader = new FileReader();
                 reader.onload = function(event) {

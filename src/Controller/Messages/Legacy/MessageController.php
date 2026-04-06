@@ -2,6 +2,7 @@
 
 namespace App\Controller\Messages\Legacy;
 
+use App\Model\Forum\Like;
 use App\Model\Messages\Message;
 use App\Validation\Legacy\LegacyAttributeValidator;
 use App\Validation\Legacy\Messages\MessageInput;
@@ -10,10 +11,12 @@ use PDO;
 class MessageController {
     private $db;
     private $message;
+    private Like $reactions;
 
     public function __construct($db) {
         $this->db = $db;
         $this->message = new Message($db);
+        $this->reactions = new Like($db);
     }
 
     public function conversations($user_id) {
@@ -24,7 +27,7 @@ class MessageController {
     public function chat($user1_id, $user2_id) {
         $this->message->markConversationAsRead((int) $user1_id, (int) $user2_id);
         $stmt = $this->message->readChat($user1_id, $user2_id);
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        return $this->reactions->attachMessageStats($stmt->fetchAll(PDO::FETCH_ASSOC), (int) $user1_id);
     }
 
     public function send($data, $files = []) {
@@ -33,11 +36,21 @@ class MessageController {
             (int) ($data['receiver_id'] ?? 0),
             (string) ($data['content'] ?? ''),
             !empty($files['attachment']['name']),
-            (int) ($files['attachment']['size'] ?? 0)
+            (int) ($files['attachment']['size'] ?? 0),
+            $data['shared_post_id'] ?? null
         );
         $validationError = LegacyAttributeValidator::firstError($input);
         if(null !== $validationError) {
             return $validationError;
+        }
+
+        if(null !== $input->sharedPostId) {
+            $postStmt = $this->db->prepare("SELECT 1 FROM posts WHERE post_id = ? LIMIT 1");
+            $postStmt->bindValue(1, $input->sharedPostId, PDO::PARAM_INT);
+            $postStmt->execute();
+            if(!$postStmt->fetchColumn()) {
+                return "Publication a partager introuvable.";
+            }
         }
 
         $attachment = $this->handleAttachmentUpload($files);
@@ -51,6 +64,7 @@ class MessageController {
         $this->message->file_path = $attachment['path'];
         $this->message->file_type = $attachment['type'];
         $this->message->file_name = $attachment['name'];
+        $this->message->shared_post_id = $input->sharedPostId;
 
         if($this->message->create()) return true;
         return "Impossible d'envoyer le message.";
@@ -58,7 +72,7 @@ class MessageController {
 
     public function sync($user1_id, $user2_id, $last_id) {
         $stmt = $this->message->readSync($user1_id, $user2_id, $last_id);
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        return $this->reactions->attachMessageStats($stmt->fetchAll(PDO::FETCH_ASSOC), (int) $user1_id);
     }
 
     public function allForAdmin() {
@@ -73,6 +87,24 @@ class MessageController {
         }
         if($this->message->delete()) return true;
         return false;
+    }
+
+    public function react($messageId, $userId, $reactionType) {
+        $result = $this->reactions->setMessageReaction((int) $messageId, (int) $userId, (string) $reactionType);
+        if($result !== true) {
+            return $result;
+        }
+
+        $stats = $this->reactions->attachMessageStats([
+            ['id_message' => (int) $messageId]
+        ], (int) $userId);
+
+        return $stats[0] ?? [
+            'id_message' => (int) $messageId,
+            'reaction_counts' => [],
+            'current_reaction' => null,
+            'reactions_total' => 0,
+        ];
     }
 
     private function handleAttachmentUpload($files) {

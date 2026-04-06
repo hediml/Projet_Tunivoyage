@@ -15,6 +15,7 @@
             <p>{{ product.categorie ? product.categorie.service : 'Produit' }}</p>
         </div>
         <div class="action-row">
+            <a class="btn btn-soft" href="{{ path('app_boutique_client_cart') }}">Panier ({{ cart_count|default(0) }})</a>
             <a class="btn btn-secondary" href="{{ path('app_boutique_client_index') }}">Retour</a>
             <a class="btn btn-primary" href="{{ path('app_boutique_client_order', {'id': product.id}) }}">Commander</a>
         </div>
@@ -34,6 +35,15 @@
                 <div><strong>Stock:</strong> {{ product.quantite }}</div>
                 <div><strong>Description:</strong> {{ product.description }}</div>
                 <div><strong>Statut:</strong> {{ product.disponible ? 'Disponible' : 'Indisponible' }}</div>
+                {% if product.disponible %}
+                    <form method="post" action="{{ path('app_boutique_client_cart_add', {'id': product.id}) }}" class="action-row">
+                        <input type="hidden" name="_token" value="{{ csrf_token('cart_add_' ~ product.id) }}">
+                        <input type="hidden" name="_redirect" value="{{ app.request.requestUri }}">
+                        <input type="hidden" name="quantity" value="1">
+                        <button class="btn btn-soft" type="submit">Ajouter au panier</button>
+                        <a class="btn btn-primary" href="{{ path('app_boutique_client_order', {'id': product.id}) }}">Commande rapide</a>
+                    </form>
+                {% endif %}
             </div>
         </div>
     </div>

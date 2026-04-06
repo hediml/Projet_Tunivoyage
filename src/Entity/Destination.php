@@ -28,12 +28,20 @@ class Destination
 
     #[ORM\Column(length: 100, nullable: true)]
     #[Assert\NotBlank(message: 'Le nom est obligatoire.')]
-    #[Assert\Length(min: 3, max: 150)]
+    #[Assert\Length(
+        min: 3,
+        max: 100,
+        minMessage: 'Le nom doit contenir au moins 3 caracteres.',
+        maxMessage: 'Le nom ne doit pas depasser 100 caracteres.'
+    )]
     private ?string $nom = null;
 
     #[ORM\Column(type: 'text', nullable: true)]
     #[Assert\NotBlank(message: 'La description est obligatoire.')]
-    #[Assert\Length(min: 10)]
+    #[Assert\Length(
+        min: 10,
+        minMessage: 'La description doit contenir au moins 10 caracteres.'
+    )]
     private ?string $description = null;
 
     #[ORM\Column(length: 100, nullable: true)]
@@ -43,10 +51,12 @@ class Destination
 
     #[ORM\Column(length: 50, nullable: true)]
     #[Assert\NotBlank(message: 'La ville est obligatoire.')]
+    #[Assert\Length(max: 50, maxMessage: 'La ville ne doit pas depasser {{ limit }} caracteres.')]
     private ?string $ville = null;
 
     #[ORM\Column(length: 100, nullable: true)]
     #[Assert\NotBlank(message: 'L adresse est obligatoire.')]
+    #[Assert\Length(max: 100, maxMessage: 'L adresse ne doit pas depasser {{ limit }} caracteres.')]
     private ?string $adresse = null;
 
     #[ORM\Column(name: 'date_voyage', type: 'datetime', nullable: true)]
@@ -59,11 +69,12 @@ class Destination
     private ?string $statut = null;
 
     #[ORM\Column(length: 255, nullable: true)]
-    #[Assert\Length(max: 255)]
+    #[Assert\Length(max: 255, maxMessage: "L'image ne doit pas depasser 255 caracteres.")]
     private ?string $image = null;
 
     #[ORM\Column(length: 50, nullable: true)]
     #[Assert\NotBlank(message: 'La duree est obligatoire.')]
+    #[Assert\Length(max: 50, maxMessage: 'La duree ne doit pas depasser {{ limit }} caracteres.')]
     private ?string $duree = null;
 
     #[ORM\Column(length: 50, nullable: true)]
@@ -119,7 +130,7 @@ class Destination
 
     public function setNom(string $nom): static
     {
-        $this->nom = $nom;
+        $this->nom = trim($nom);
 
         return $this;
     }
@@ -131,7 +142,7 @@ class Destination
 
     public function setDescription(string $description): static
     {
-        $this->description = $description;
+        $this->description = trim($description);
 
         return $this;
     }
@@ -143,7 +154,7 @@ class Destination
 
     public function setRegion(string $region): static
     {
-        $this->region = $region;
+        $this->region = trim($region);
 
         return $this;
     }
@@ -155,7 +166,7 @@ class Destination
 
     public function setVille(string $ville): static
     {
-        $this->ville = $ville;
+        $this->ville = trim($ville);
 
         return $this;
     }
@@ -167,7 +178,7 @@ class Destination
 
     public function setAdresse(string $adresse): static
     {
-        $this->adresse = $adresse;
+        $this->adresse = trim($adresse);
 
         return $this;
     }
@@ -191,7 +202,7 @@ class Destination
 
     public function setStatut(string $statut): static
     {
-        $this->statut = $statut;
+        $this->statut = trim($statut);
 
         return $this;
     }
@@ -203,7 +214,7 @@ class Destination
 
     public function setImage(?string $image): static
     {
-        $this->image = $image;
+        $this->image = $image ? trim($image) : null;
 
         return $this;
     }
@@ -215,7 +226,7 @@ class Destination
 
     public function setDuree(string $duree): static
     {
-        $this->duree = $duree;
+        $this->duree = trim($duree);
 
         return $this;
     }
@@ -227,7 +238,7 @@ class Destination
 
     public function setDifficulte(string $difficulte): static
     {
-        $this->difficulte = $difficulte;
+        $this->difficulte = trim($difficulte);
 
         return $this;
     }

@@ -1,0 +1,16 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouvelle categorie{% endblock %}
+
+{% block body %}
+    <section class="section-head">
+        <div>
+            <span class="eyebrow">Boutique</span>
+            <h1>Ajouter une categorie</h1>
+        </div>
+    </section>
+
+    <div class="panel">
+        {% include 'boutique/admin/categories/_form.html.twig' with {form: form, button_label: 'Ajouter'} %}
+    </div>
+{% endblock %}

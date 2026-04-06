@@ -19,7 +19,12 @@ class TypeDestination
 
     #[ORM\Column(length: 50)]
     #[Assert\NotBlank(message: 'Le nom du type est obligatoire.')]
-    #[Assert\Length(min: 2, max: 50)]
+    #[Assert\Length(
+        min: 2,
+        max: 50,
+        minMessage: 'Le nom du type doit contenir au moins 2 caracteres.',
+        maxMessage: 'Le nom du type ne doit pas depasser 50 caracteres.'
+    )]
     private ?string $nom = null;
 
     /**
@@ -45,7 +50,7 @@ class TypeDestination
 
     public function setNom(string $nom): static
     {
-        $this->nom = $nom;
+        $this->nom = trim($nom);
 
         return $this;
     }

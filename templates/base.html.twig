@@ -19,30 +19,35 @@
         <a class="brand" href="{{ is_admin_area ? legacy_auth.getAdminUrl() : legacy_auth.getPath() }}">
             <span class="brand-copy">
                 <strong>TuniVoyage</strong>
-                <small>{{ is_admin_area ? 'Gestion voyages, reservations et communaute' : 'Destinations, reservations et communaute' }}</small>
             </span>
         </a>
 
         <nav class="site-nav">
             {% if is_admin_area %}
                 <a href="{{ legacy_auth.getAdminUrl() }}">Dashboard</a>
-                <a href="{{ path('app_destination_index') }}">Destinations</a>
-                <a href="{{ path('app_reservation_index') }}">Reservations</a>
                 <a href="{{ path('app_type_destination_index') }}">Types</a>
+                <a href="{{ path('app_boutique_admin_product_index') }}">Boutique</a>
+                <a href="{{ path('app_reclamation_admin_index') }}">Reclamations</a>
                 <a href="{{ legacy_auth.getPath('admin/users') }}">Utilisateurs</a>
-                <a href="{{ legacy_auth.getPath('index.php?action=admin_forum_posts') }}">Forum</a>
-                <a href="{{ legacy_auth.getPath('index.php?action=admin_messages') }}">Messages</a>
                 <a href="{{ legacy_auth.getPath() }}">Voir le site</a>
             {% else %}
                 <a href="{{ legacy_auth.getPath() }}">Accueil</a>
-                <a href="{{ path('app_client_destination_index') }}">Destinations</a>
-                {% if is_authenticated %}
-                    <a href="{{ path('app_client_my_reservations') }}">Reservations</a>
+                {% if not is_admin %}
+                    <a href="{{ path('app_client_destination_index') }}">Destinations</a>
+                    <a href="{{ path('app_boutique_client_index') }}">Boutique</a>
+                    {% if is_authenticated %}
+                        <a href="{{ path('app_client_my_reservations') }}">Reservations</a>
+                    {% endif %}
                 {% endif %}
                 <a href="{{ path('app_client_calendar') }}">Calendrier</a>
-                <a href="{{ legacy_auth.getForumUrl() }}">Forum</a>
+                {% if not is_admin %}
+                    <a href="{{ legacy_auth.getForumUrl() }}">Forum</a>
+                {% endif %}
                 {% if is_authenticated %}
-                    <a href="{{ legacy_auth.getMessagesUrl() }}">Messages</a>
+                    {% if not is_admin %}
+                        <a href="{{ legacy_auth.getMessagesUrl() }}">Messages</a>
+                        <a href="{{ path('app_reclamation_client_index') }}">Reclamations</a>
+                    {% endif %}
                     <a href="{{ legacy_auth.getProfileUrl() }}">Mon profil</a>
                 {% endif %}
                 {% if is_admin %}

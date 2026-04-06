@@ -1,0 +1,78 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Boutique{% endblock %}
+
+{% block body %}
+    <section class="section-head">
+        <div>
+            <span class="eyebrow">Boutique</span>
+            <h1>Materiel et accessoires</h1>
+            <p>Une version Symfony simple du module boutique: consultation, commande et suivi.</p>
+        </div>
+        {% if legacy_auth.isAuthenticated() %}
+            <a class="btn btn-secondary" href="{{ path('app_boutique_client_history') }}">Mes commandes</a>
+        {% endif %}
+    </section>
+
+    <div class="panel">
+        <form method="get" class="entity-form">
+            <div class="form-grid">
+                <div>
+                    <label for="search">Recherche</label>
+                    <input id="search" name="search" type="text" value="{{ filters.search }}" placeholder="Nom ou description">
+                </div>
+                <div>
+                    <label for="category">Categorie</label>
+                    <select id="category" name="category">
+                        <option value="0" {{ filters.category < 1 ? 'selected' : '' }}>Toutes les categories</option>
+                        {% for category in categories %}
+                            <option value="{{ category.id }}" {{ filters.category == category.id ? 'selected' : '' }}>{{ category.service }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button class="btn btn-primary" type="submit">Filtrer</button>
+                <a class="btn btn-secondary" href="{{ path('app_boutique_client_index') }}">Reinitialiser</a>
+            </div>
+        </form>
+    </div>
+
+    <section class="card-grid stagger-grid">
+        {% for product in products %}
+            {% set image_path = '' %}
+            {% if product.image %}
+                {% set image_path = product.image starts with 'http' or product.image starts with '/' ? product.image : asset(product.image|trim('/')) %}
+            {% endif %}
+            <article class="trip-card reveal-up">
+                <div class="trip-image">
+                    {% if image_path %}
+                        <img src="{{ image_path }}" alt="{{ product.nom }}">
+                    {% else %}
+                        <div class="trip-placeholder">Sans image</div>
+                    {% endif %}
+                </div>
+                <div class="trip-body">
+                    <div class="pill-row">
+                        <span class="pill">{{ product.categorie ? product.categorie.service : 'Categorie' }}</span>
+                        <span class="pill pill-soft">{{ product.quantite }} en stock</span>
+                    </div>
+                    <h3>{{ product.nom }}</h3>
+                    <p>{{ product.description }}</p>
+                    <div class="meta-line">
+                        <strong>{{ product.prixLabel }}</strong>
+                    </div>
+                    <div class="action-row">
+                        <a class="btn btn-secondary" href="{{ path('app_boutique_client_show', {'id': product.id}) }}">Voir</a>
+                        <a class="btn btn-primary" href="{{ path('app_boutique_client_order', {'id': product.id}) }}">Commander</a>
+                    </div>
+                </div>
+            </article>
+        {% else %}
+            <div class="empty-state">
+                <h3>Aucun produit disponible</h3>
+                <p>Essayez une autre recherche ou revenez plus tard.</p>
+            </div>
+        {% endfor %}
+    </section>
+{% endblock %}

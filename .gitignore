@@ -8,14 +8,3 @@
 /var/
 /vendor/
 ###< symfony/framework-bundle ###
-
-/.idea/
-/SCR/public/uploads/
-/uploads/
-/public/tunivoyage_uploads/
-/public/uploads/*
-!/public/uploads/.gitignore
-!/public/uploads/.gitkeep
-!/public/uploads/destinations/
-/public/uploads/destinations/*
-!/public/uploads/destinations/.gitignore

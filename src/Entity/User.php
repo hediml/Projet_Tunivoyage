@@ -23,24 +23,39 @@ class User implements UserInterface
 
     #[ORM\Column(length: 100, unique: true)]
     #[Assert\NotBlank(message: 'Le nom utilisateur est obligatoire.')]
+    #[Assert\Length(
+        min: 3,
+        max: 100,
+        minMessage: 'Le nom utilisateur doit contenir au moins {{ limit }} caracteres.',
+        maxMessage: 'Le nom utilisateur ne doit pas depasser {{ limit }} caracteres.'
+    )]
     private ?string $username = null;
 
     #[ORM\Column(length: 100, unique: true)]
     #[Assert\NotBlank(message: 'L email est obligatoire.')]
     #[Assert\Email(message: 'Veuillez saisir un email valide.')]
+    #[Assert\Length(max: 100, maxMessage: 'L email ne doit pas depasser {{ limit }} caracteres.')]
     private ?string $email = null;
 
     #[ORM\Column(length: 100)]
     #[Assert\NotBlank(message: 'Le mot de passe est obligatoire.')]
+    #[Assert\Length(
+        min: 6,
+        max: 100,
+        minMessage: 'Le mot de passe doit contenir au moins {{ limit }} caracteres.',
+        maxMessage: 'Le mot de passe ne doit pas depasser {{ limit }} caracteres.'
+    )]
     private ?string $password = null;
 
     #[ORM\Column(name: 'created_at', type: 'datetime', nullable: true)]
     private ?\DateTimeInterface $createdAt = null;
 
     #[ORM\Column(length: 20, nullable: true)]
+    #[Assert\Choice(choices: ['USER', 'ADMIN', 'ROLE_USER', 'ROLE_ADMIN'], message: 'Le role selectionne est invalide.')]
     private ?string $role = 'USER';
 
     #[ORM\Column(name: 'PhotoProfil', length: 255, nullable: true)]
+    #[Assert\Length(max: 255, maxMessage: 'La photo de profil ne doit pas depasser {{ limit }} caracteres.')]
     private ?string $photoProfil = null;
 
     private ?string $motDePasse = null;
@@ -62,7 +77,7 @@ class User implements UserInterface
 
     public function setUsername(string $username): static
     {
-        $this->username = $username;
+        $this->username = trim($username);
 
         return $this;
     }
@@ -123,7 +138,7 @@ class User implements UserInterface
 
     public function setPhotoProfil(?string $photoProfil): static
     {
-        $this->photoProfil = $photoProfil;
+        $this->photoProfil = $photoProfil ? trim($photoProfil) : null;
 
         return $this;
     }

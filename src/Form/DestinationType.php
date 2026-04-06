@@ -78,7 +78,7 @@ class DestinationType extends AbstractType
                 'required' => false,
                 'scale' => 1,
                 'html5' => true,
-                'attr' => ['class' => 'form-control', 'min' => 0, 'max' => 5, 'step' => 0.1],
+                'attr' => ['class' => 'form-control', 'step' => 0.1],
             ])
             ->add('image', TextType::class, [
                 'label' => 'URL ou chemin de l image',
@@ -108,6 +108,7 @@ class DestinationType extends AbstractType
     {
         $resolver->setDefaults([
             'data_class' => Destination::class,
+            'attr' => ['novalidate' => 'novalidate'],
         ]);
     }
 }

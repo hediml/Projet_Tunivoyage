@@ -40,6 +40,7 @@ class AvisType extends AbstractType
     {
         $resolver->setDefaults([
             'data_class' => Avis::class,
+            'attr' => ['novalidate' => 'novalidate'],
         ]);
     }
 }

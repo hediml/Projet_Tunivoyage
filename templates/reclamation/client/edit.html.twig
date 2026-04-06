@@ -1,0 +1,16 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier reclamation{% endblock %}
+
+{% block body %}
+    <section class="section-head">
+        <div>
+            <span class="eyebrow">Reclamations</span>
+            <h1>Modifier la reclamation #{{ reclamation.id }}</h1>
+        </div>
+    </section>
+
+    <div class="panel">
+        {% include 'reclamation/client/_form.html.twig' with {form: form, button_label: 'Mettre a jour'} %}
+    </div>
+{% endblock %}

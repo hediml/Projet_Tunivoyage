@@ -1,27 +1,40 @@
 <?php
-    $sessionDir = __DIR__ . '/var/sessions/native';
-    if(!is_dir($sessionDir)) {
-        @mkdir($sessionDir, 0777, true);
-    }
-    if(is_dir($sessionDir)) {
-        session_save_path($sessionDir);
-    }
+use App\Controller\Admin\Forum\Legacy\AdminForumController;
+use App\Controller\Admin\Messages\Legacy\AdminMessageController;
+use App\Controller\Admin\Utilisateur\Legacy\AdminUserController;
+use App\Controller\Forum\Legacy\CommentController;
+use App\Controller\Forum\Legacy\PostController;
+use App\Controller\Messages\Legacy\MessageController;
+use App\Controller\Utilisateur\Legacy\AuthController;
+use App\Model\Forum\Comment;
+use App\Model\Forum\Post;
+use App\Model\Utilisateur\LegacyUser;
+use Symfony\Component\Dotenv\Dotenv;
+
+$sessionDir = __DIR__ . '/var/sessions/native';
+if(!is_dir($sessionDir)) {
+    @mkdir($sessionDir, 0777, true);
+}
+if(is_dir($sessionDir)) {
+    session_save_path($sessionDir);
+}
 session_start();
 
-define('SCR_ROOT', __DIR__ . "/SCR");
+require_once __DIR__ . '/vendor/autoload.php';
+
+if (
+    class_exists(Dotenv::class)
+    && is_file(__DIR__ . '/.env')
+    && !isset($_SERVER['APP_ENV'])
+    && !isset($_ENV['APP_ENV'])
+) {
+    (new Dotenv())->bootEnv(__DIR__ . '/.env');
+}
+
+define('VIEW_ROOT', __DIR__ . '/src/View');
 
 require_once __DIR__ . "/config/database.php";
-require_once SCR_ROOT . "/support/upload_helpers.php";
-require_once SCR_ROOT . "/controllers/PostController.php";
-require_once SCR_ROOT . "/controllers/CommentController.php";
-require_once SCR_ROOT . "/controllers/MessageController.php";
-require_once SCR_ROOT . "/controllers/AdminForumController.php";
-require_once SCR_ROOT . "/controllers/AdminMessageController.php";
-require_once SCR_ROOT . "/controllers/AuthController.php";
-require_once SCR_ROOT . "/controllers/AdminUserController.php";
-require_once SCR_ROOT . "/models/User.php";
-require_once SCR_ROOT . "/models/Post.php";
-require_once SCR_ROOT . "/models/Comment.php";
+require_once __DIR__ . "/src/Support/upload_helpers.php";
 
 $db = (new Database())->getConnection();
 
@@ -178,10 +191,14 @@ function sanitizeReturnPath($value, $defaultPath = 'index.php?action=posts') {
 
     $allowedPrefixes = [
         appUrl('destinations'),
+        appUrl('boutique'),
+        appUrl('reclamations'),
         appUrl('mes-reservations'),
         appUrl('calendrier-voyages'),
         appUrl('client/reservation'),
         appUrl('admin/destination'),
+        appUrl('admin/boutique'),
+        appUrl('admin/reclamations'),
         appUrl('admin/reservation'),
         appUrl('admin/type-destination'),
         appUrl('forum/'),
@@ -193,11 +210,15 @@ function sanitizeReturnPath($value, $defaultPath = 'index.php?action=posts') {
         appUrl('index.php'),
         '/forum/',
         '/messages/',
+        '/boutique',
+        '/reclamations',
         '/login/',
         '/register/',
         '/verify/',
         '/profile/',
         '/destinations',
+        '/admin/boutique',
+        '/admin/reclamations',
         '/mes-reservations',
         '/calendrier-voyages',
         '/client/reservation',
@@ -249,14 +270,14 @@ function requireAdminRole() {
     }
 
     http_response_code(403);
-    include SCR_ROOT . "/views/layout/header.php";
+    include VIEW_ROOT . "/layout/header.php";
     echo '<div class="card"><h2>403 - Access denied</h2><p>This section is restricted to ROLE_ADMIN users.</p></div>';
-    include SCR_ROOT . "/views/layout/footer.php";
+    include VIEW_ROOT . "/layout/footer.php";
     exit();
 }
 
 if(isset($_SESSION['user_id']) && (!isset($_SESSION['role']) || !isset($_SESSION['email']) || !isset($_SESSION['username']))) {
-    $userModel = new User($db);
+    $userModel = new LegacyUser($db);
     $user = $userModel->readOne($_SESSION['user_id']);
     if($user) {
         syncAuthenticatedSession($user);
@@ -269,15 +290,15 @@ if(isset($_SESSION['user_id']) && (!isset($_SESSION['role']) || !isset($_SESSION
 
 switch($action) {
     case 'home':
-        $userModel = new User($db);
+        $userModel = new LegacyUser($db);
         $dashboardStats = $userModel->getDashboardStats((int) ($_SESSION['user_id'] ?? 0));
         $hideGlobalNav = true;
         $fullWidthContainer = true;
         $hideShellFooter = true;
         $bodyClass = 'home-page';
-        include SCR_ROOT . "/views/layout/header.php";
-        include SCR_ROOT . "/views/home/index.php";
-        include SCR_ROOT . "/views/layout/footer.php";
+        include VIEW_ROOT . "/layout/header.php";
+        include VIEW_ROOT . "/home/index.php";
+        include VIEW_ROOT . "/layout/footer.php";
         break;
 
     case 'login':
@@ -336,9 +357,9 @@ switch($action) {
             exit();
         }
 
-        include SCR_ROOT . "/views/layout/header.php";
-        include SCR_ROOT . "/views/auth/login.php";
-        include SCR_ROOT . "/views/layout/footer.php";
+        include VIEW_ROOT . "/layout/header.php";
+        include VIEW_ROOT . "/utilisateur/login.php";
+        include VIEW_ROOT . "/layout/footer.php";
         break;
 
     case 'register':
@@ -358,9 +379,7 @@ switch($action) {
             $registerResult = $authCtrl->register($_POST, $_FILES);
             if($registerResult['success']) {
                 $_SESSION['verify_email'] = $registerResult['email'];
-                $_SESSION['message'] = (!empty($registerResult['mail_sent']) && !isDevEnvironment())
-                    ? "Account created. Check your email for the verification code."
-                    : "Account created. Verification code: " . $registerResult['verification_code'];
+                $_SESSION['message'] = "Compte cree. Verifiez votre boite mail pour recuperer le code.";
                 header("Location: " . appUrl('index.php?action=verify'));
                 exit();
             }
@@ -368,9 +387,9 @@ switch($action) {
             $registerError = $registerResult['error'] ?? "Failed to create the account.";
         }
 
-        include SCR_ROOT . "/views/layout/header.php";
-        include SCR_ROOT . "/views/auth/register.php";
-        include SCR_ROOT . "/views/layout/footer.php";
+        include VIEW_ROOT . "/layout/header.php";
+        include VIEW_ROOT . "/utilisateur/register.php";
+        include VIEW_ROOT . "/layout/footer.php";
         break;
 
     case 'verify':
@@ -400,15 +419,15 @@ switch($action) {
             $verifyError = $verifyResult['error'] ?? "Verification failed.";
         }
 
-        include SCR_ROOT . "/views/layout/header.php";
-        include SCR_ROOT . "/views/auth/verify.php";
-        include SCR_ROOT . "/views/layout/footer.php";
+        include VIEW_ROOT . "/layout/header.php";
+        include VIEW_ROOT . "/utilisateur/verify.php";
+        include VIEW_ROOT . "/layout/footer.php";
         break;
 
     case 'profile':
         requireAuth();
         $authCtrl = new AuthController($db);
-        $userModel = new User($db);
+        $userModel = new LegacyUser($db);
         if($_SERVER['REQUEST_METHOD'] === 'POST') {
             $profileResult = $authCtrl->updateProfile((int) ($_SESSION['user_id'] ?? 0), $_POST, $_FILES);
             $_SESSION[$profileResult['success'] ? 'message' : 'error'] = $profileResult['success']
@@ -433,9 +452,9 @@ switch($action) {
             exit();
         }
 
-        include SCR_ROOT . "/views/layout/header.php";
-        include SCR_ROOT . "/views/auth/profile.php";
-        include SCR_ROOT . "/views/layout/footer.php";
+        include VIEW_ROOT . "/layout/header.php";
+        include VIEW_ROOT . "/utilisateur/profile.php";
+        include VIEW_ROOT . "/layout/footer.php";
         break;
 
     case 'posts':
@@ -452,9 +471,9 @@ switch($action) {
             }
             $commentsByPost[$postId] = $commentModel->readByPostId($postId)->fetchAll(PDO::FETCH_ASSOC);
         }
-        include SCR_ROOT . "/views/layout/header.php";
-        include SCR_ROOT . "/views/posts/index.php";
-        include SCR_ROOT . "/views/layout/footer.php";
+        include VIEW_ROOT . "/layout/header.php";
+        include VIEW_ROOT . "/forum/index.php";
+        include VIEW_ROOT . "/layout/footer.php";
         break;
 
     case 'posts_create':
@@ -475,9 +494,50 @@ switch($action) {
             exit();
         }
 
-        include SCR_ROOT . "/views/layout/header.php";
-        include SCR_ROOT . "/views/posts/create.php";
-        include SCR_ROOT . "/views/layout/footer.php";
+        include VIEW_ROOT . "/layout/header.php";
+        include VIEW_ROOT . "/forum/create.php";
+        include VIEW_ROOT . "/layout/footer.php";
+        break;
+
+    case 'posts_edit':
+        requireAuth();
+        $postId = (int) ($_GET['id'] ?? $_POST['id'] ?? 0);
+        if($postId <= 0) {
+            $_SESSION['error'] = "Invalid post ID.";
+            header("Location: " . appUrl('forum/'));
+            exit();
+        }
+
+        $ctrl = new PostController($db);
+        $post = $ctrl->getById($postId);
+        if(!$post) {
+            $_SESSION['error'] = "Post not found.";
+            header("Location: " . appUrl('forum/'));
+            exit();
+        }
+
+        if((int) ($_SESSION['user_id'] ?? 0) !== (int) $post['user_id'] && !isAdminRole()) {
+            $_SESSION['error'] = "You are not allowed to edit this post.";
+            header("Location: " . appUrl('forum/'));
+            exit();
+        }
+
+        $defaultReturn = appUrl('index.php?action=posts_view&id=' . $postId);
+        $returnTo = sanitizeReturnPath($_GET['return_to'] ?? $_POST['return_to'] ?? '', $defaultReturn);
+
+        if($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $res = $ctrl->update($postId, $_POST, $_FILES);
+            $_SESSION[$res === true ? 'message' : 'error'] = $res === true
+                ? "Post updated successfully."
+                : $res;
+            header("Location: " . ($res === true ? $returnTo : appUrl('index.php?action=posts_edit&id=' . $postId . '&return_to=' . rawurlencode($returnTo))));
+            exit();
+        }
+
+        $bodyClass = 'forum-page';
+        include VIEW_ROOT . "/layout/header.php";
+        include VIEW_ROOT . "/forum/edit.php";
+        include VIEW_ROOT . "/layout/footer.php";
         break;
 
     case 'posts_delete':
@@ -485,7 +545,7 @@ switch($action) {
         $postId = (int) ($_GET['id'] ?? 0);
         if($postId <= 0) {
             $_SESSION['error'] = "Invalid post ID.";
-            header("Location: index.php?action=posts");
+            header("Location: " . appUrl('forum/'));
             exit();
         }
 
@@ -493,13 +553,13 @@ switch($action) {
         $post = $ctrl->getById($postId);
         if(!$post) {
             $_SESSION['error'] = "Post not found.";
-            header("Location: index.php?action=posts");
+            header("Location: " . appUrl('forum/'));
             exit();
         }
 
         if((int) ($_SESSION['user_id'] ?? 0) !== (int) $post['user_id'] && !isAdminRole()) {
             $_SESSION['error'] = "You are not allowed to delete this post.";
-            header("Location: index.php?action=posts");
+            header("Location: " . appUrl('forum/'));
             exit();
         }
 
@@ -507,14 +567,14 @@ switch($action) {
         $_SESSION[$deleted ? 'message' : 'error'] = $deleted
             ? "Post deleted successfully."
             : "Failed to delete post.";
-        header("Location: index.php?action=posts");
+        header("Location: " . appUrl('forum/'));
         exit();
 
     case 'posts_view':
         $postId = (int) ($_GET['id'] ?? 0);
         if($postId <= 0) {
             $_SESSION['error'] = "Invalid post ID.";
-            header("Location: index.php?action=posts");
+            header("Location: " . appUrl('forum/'));
             exit();
         }
 
@@ -522,7 +582,7 @@ switch($action) {
         $post = $ctrl->getById($postId);
         if(!$post) {
             $_SESSION['error'] = "Post not found.";
-            header("Location: index.php?action=posts");
+            header("Location: " . appUrl('forum/'));
             exit();
         }
 
@@ -531,9 +591,9 @@ switch($action) {
         $comments = $stmt->fetchAll(PDO::FETCH_ASSOC);
         $bodyClass = 'forum-page';
 
-        include SCR_ROOT . "/views/layout/header.php";
-        include SCR_ROOT . "/views/posts/view.php";
-        include SCR_ROOT . "/views/layout/footer.php";
+        include VIEW_ROOT . "/layout/header.php";
+        include VIEW_ROOT . "/forum/view.php";
+        include VIEW_ROOT . "/layout/footer.php";
         break;
 
     case 'comments_add':
@@ -595,13 +655,13 @@ switch($action) {
         requireAuth();
         $mCtrl = new MessageController($db);
         $conversations = $mCtrl->conversations($_SESSION['user_id'] ?? 0);
-        $userModel = new User($db);
+        $userModel = new LegacyUser($db);
         $users = $userModel->readAll($_SESSION['user_id'] ?? 0)->fetchAll(PDO::FETCH_ASSOC);
         $hideGlobalNav = true;
         $fullWidthContainer = true;
-        include SCR_ROOT . "/views/layout/header.php";
-        include SCR_ROOT . "/views/messages/conversations.php";
-        include SCR_ROOT . "/views/layout/footer.php";
+        include VIEW_ROOT . "/layout/header.php";
+        include VIEW_ROOT . "/messages/conversations.php";
+        include VIEW_ROOT . "/layout/footer.php";
         break;
 
     case 'chat':
@@ -614,7 +674,7 @@ switch($action) {
         }
 
         $mCtrl = new MessageController($db);
-        $userModel = new User($db);
+        $userModel = new LegacyUser($db);
         $other_user = $userModel->readOne($withUserId);
         if(!$other_user) {
             $_SESSION['error'] = "User not found.";
@@ -623,9 +683,9 @@ switch($action) {
         }
 
         $messages = $mCtrl->chat($_SESSION['user_id'] ?? 0, $withUserId);
-        include SCR_ROOT . "/views/layout/header.php";
-        include SCR_ROOT . "/views/messages/chat.php";
-        include SCR_ROOT . "/views/layout/footer.php";
+        include VIEW_ROOT . "/layout/header.php";
+        include VIEW_ROOT . "/messages/chat.php";
+        include VIEW_ROOT . "/layout/footer.php";
         break;
 
     case 'messages_send_ajax':
@@ -657,18 +717,18 @@ switch($action) {
 
     case 'admin_dashboard':
         requireAdminRole();
-        include SCR_ROOT . "/views/layout/header.php";
-        include SCR_ROOT . "/views/admin/dashboard.php";
-        include SCR_ROOT . "/views/layout/footer.php";
+        include VIEW_ROOT . "/layout/header.php";
+        include VIEW_ROOT . "/admin/dashboard.php";
+        include VIEW_ROOT . "/layout/footer.php";
         break;
 
     case 'admin_users':
         requireAdminRole();
         $adminUserCtrl = new AdminUserController($db);
-        $managedUsers = $adminUserCtrl->listUsers();
-        include SCR_ROOT . "/views/layout/header.php";
-        include SCR_ROOT . "/views/admin/users_list.php";
-        include SCR_ROOT . "/views/layout/footer.php";
+        $managedUsers = $adminUserCtrl->listUsers((int) ($_SESSION['user_id'] ?? 0));
+        include VIEW_ROOT . "/layout/header.php";
+        include VIEW_ROOT . "/admin/utilisateur/users_list.php";
+        include VIEW_ROOT . "/layout/footer.php";
         break;
 
     case 'admin_user_delete':
@@ -691,9 +751,9 @@ switch($action) {
         requireAdminRole();
         $adminCtrl = new AdminForumController($db);
         $posts = $adminCtrl->listPosts();
-        include SCR_ROOT . "/views/layout/header.php";
-        include SCR_ROOT . "/views/admin/forum/list_posts.php";
-        include SCR_ROOT . "/views/layout/footer.php";
+        include VIEW_ROOT . "/layout/header.php";
+        include VIEW_ROOT . "/admin/forum/list_posts.php";
+        include VIEW_ROOT . "/layout/footer.php";
         break;
 
     case 'admin_forum_post_edit':
@@ -722,9 +782,9 @@ switch($action) {
             exit();
         }
 
-        include SCR_ROOT . "/views/layout/header.php";
-        include SCR_ROOT . "/views/admin/forum/edit_post.php";
-        include SCR_ROOT . "/views/layout/footer.php";
+        include VIEW_ROOT . "/layout/header.php";
+        include VIEW_ROOT . "/admin/forum/edit_post.php";
+        include VIEW_ROOT . "/layout/footer.php";
         break;
 
     case 'admin_forum_post_delete':
@@ -747,9 +807,9 @@ switch($action) {
         requireAdminRole();
         $adminCtrl = new AdminForumController($db);
         $comments = $adminCtrl->listComments();
-        include SCR_ROOT . "/views/layout/header.php";
-        include SCR_ROOT . "/views/admin/forum/list_comments.php";
-        include SCR_ROOT . "/views/layout/footer.php";
+        include VIEW_ROOT . "/layout/header.php";
+        include VIEW_ROOT . "/admin/forum/list_comments.php";
+        include VIEW_ROOT . "/layout/footer.php";
         break;
 
     case 'admin_forum_comment_delete':
@@ -772,9 +832,9 @@ switch($action) {
         requireAdminRole();
         $adminCtrl = new AdminMessageController($db);
         $messages = $adminCtrl->listMessages();
-        include SCR_ROOT . "/views/layout/header.php";
-        include SCR_ROOT . "/views/admin/messages/list_messages.php";
-        include SCR_ROOT . "/views/layout/footer.php";
+        include VIEW_ROOT . "/layout/header.php";
+        include VIEW_ROOT . "/admin/messages/list_messages.php";
+        include VIEW_ROOT . "/layout/footer.php";
         break;
 
     case 'admin_message_delete':

@@ -25,6 +25,7 @@ class TypeDestinationType extends AbstractType
     {
         $resolver->setDefaults([
             'data_class' => TypeDestination::class,
+            'attr' => ['novalidate' => 'novalidate'],
         ]);
     }
 }

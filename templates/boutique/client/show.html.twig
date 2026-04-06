@@ -1,0 +1,40 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ product.nom }} | Boutique{% endblock %}
+
+{% block body %}
+    {% set image_path = '' %}
+    {% if product.image %}
+        {% set image_path = product.image starts with 'http' or product.image starts with '/' ? product.image : asset(product.image|trim('/')) %}
+    {% endif %}
+
+    <section class="section-head">
+        <div>
+            <span class="eyebrow">Boutique</span>
+            <h1>{{ product.nom }}</h1>
+            <p>{{ product.categorie ? product.categorie.service : 'Produit' }}</p>
+        </div>
+        <div class="action-row">
+            <a class="btn btn-secondary" href="{{ path('app_boutique_client_index') }}">Retour</a>
+            <a class="btn btn-primary" href="{{ path('app_boutique_client_order', {'id': product.id}) }}">Commander</a>
+        </div>
+    </section>
+
+    <div class="panel">
+        <div class="form-grid">
+            <div>
+                {% if image_path %}
+                    <img src="{{ image_path }}" alt="{{ product.nom }}" style="width: 100%; max-width: 420px; border-radius: 22px; object-fit: cover;">
+                {% else %}
+                    <div class="trip-placeholder" style="min-height: 280px; border-radius: 22px;">Sans image</div>
+                {% endif %}
+            </div>
+            <div class="form-grid one-col">
+                <div><strong>Prix:</strong> {{ product.prixLabel }}</div>
+                <div><strong>Stock:</strong> {{ product.quantite }}</div>
+                <div><strong>Description:</strong> {{ product.description }}</div>
+                <div><strong>Statut:</strong> {{ product.disponible ? 'Disponible' : 'Indisponible' }}</div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

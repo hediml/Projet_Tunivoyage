@@ -5,6 +5,7 @@ namespace App\Entity;
 use App\Repository\UserRepository;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
+use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Validator\Constraints as Assert;
 
@@ -12,7 +13,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ORM\Table(name: 'users')]
 #[UniqueEntity(fields: ['username'], message: 'Ce nom utilisateur existe deja.')]
 #[UniqueEntity(fields: ['email'], message: 'Cet email existe deja.')]
-class User implements UserInterface
+class User implements UserInterface, PasswordAuthenticatedUserInterface
 {
     private const ADMIN_EMAIL_SUFFIX = '.tunivoyage.com@gmail.com';
 
@@ -37,11 +38,11 @@ class User implements UserInterface
     #[Assert\Length(max: 100, maxMessage: 'L email ne doit pas depasser {{ limit }} caracteres.')]
     private ?string $email = null;
 
-    #[ORM\Column(length: 100)]
+    #[ORM\Column(length: 255)]
     #[Assert\NotBlank(message: 'Le mot de passe est obligatoire.')]
     #[Assert\Length(
         min: 6,
-        max: 100,
+        max: 255,
         minMessage: 'Le mot de passe doit contenir au moins {{ limit }} caracteres.',
         maxMessage: 'Le mot de passe ne doit pas depasser {{ limit }} caracteres.'
     )]
@@ -57,8 +58,6 @@ class User implements UserInterface
     #[ORM\Column(name: 'PhotoProfil', length: 255, nullable: true)]
     #[Assert\Length(max: 255, maxMessage: 'La photo de profil ne doit pas depasser {{ limit }} caracteres.')]
     private ?string $photoProfil = null;
-
-    private ?string $motDePasse = null;
 
     public function __construct()
     {
@@ -94,15 +93,14 @@ class User implements UserInterface
         return $this;
     }
 
-    public function getPassword(): ?string
+    public function getPassword(): string
     {
-        return $this->password;
+        return (string) $this->password;
     }
 
-    public function setPassword(string $password): static
+    public function setPassword(string $hashedPassword): static
     {
-        $this->password = $password;
-        $this->motDePasse = $password;
+        $this->password = $hashedPassword;
 
         return $this;
     }
@@ -143,21 +141,6 @@ class User implements UserInterface
         return $this;
     }
 
-    public function getMotDePasse(): ?string
-    {
-        return $this->motDePasse;
-    }
-
-    public function setMotDePasse(?string $motDePasse): static
-    {
-        $this->motDePasse = $motDePasse;
-        if ($motDePasse) {
-            $this->password = $motDePasse;
-        }
-
-        return $this;
-    }
-
     public function getUserIdentifier(): string
     {
         return (string) $this->email;
@@ -165,16 +148,20 @@ class User implements UserInterface
 
     public function getRoles(): array
     {
-        return $this->isAdmin() ? ['ROLE_ADMIN', 'ROLE_USER'] : ['ROLE_USER'];
+        if ($this->isAdmin()) {
+            return ['ROLE_ADMIN', 'ROLE_USER'];
+        }
+
+        $role = strtoupper(trim((string) $this->role));
+
+        return match ($role) {
+            'ADMIN', 'ROLE_ADMIN' => ['ROLE_ADMIN', 'ROLE_USER'],
+            default => ['ROLE_USER'],
+        };
     }
 
     public function eraseCredentials(): void
     {
-    }
-
-    public function isPasswordValid(string $plainPassword): bool
-    {
-        return $plainPassword === (string) $this->password || $plainPassword === (string) $this->motDePasse;
     }
 
     public function getRoleLabel(): string

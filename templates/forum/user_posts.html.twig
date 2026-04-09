@@ -1,0 +1,121 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Publications de {{ author.username }} | TuniVoyage{% endblock %}
+
+{% block extra_stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}?v=20260409-likes-users">
+{% endblock %}
+
+{% block body %}
+<div class="legacy-shell">
+    <div class="legacy-forum-shell forum-shell">
+        <section class="section-head legacy-section-head">
+            <div>
+                <span class="eyebrow">Profil forum</span>
+                <h1>Publications de {{ author.username }}</h1>
+                <p>Retrouvez ici toutes les publications publiees par cet utilisateur.</p>
+            </div>
+            <div class="action-row">
+                <a href="{{ path('app_forum_index') }}" class="btn btn-secondary">Retour au forum</a>
+            </div>
+        </section>
+
+        <div class="legacy-forum-feed">
+            {% for post in posts %}
+                <article class="panel forum-post forum-post-card legacy-forum-post">
+                    <div class="forum-post-header">
+                        <div class="forum-post-author">
+                            {% if post.user_photo_url %}
+                                <img class="forum-post-avatar-image" src="{{ post.user_photo_url }}" alt="Photo de profil de {{ post.username }}">
+                            {% else %}
+                                <span class="forum-post-avatar">{{ post.username|slice(0,1)|upper }}</span>
+                            {% endif %}
+                            <div>
+                                <strong class="forum-post-user">
+                                    {% if post.user_id %}
+                                        <a class="forum-post-user-link" href="{{ path('app_forum_user_posts', {'id': post.user_id}) }}">{{ post.username }}</a>
+                                    {% else %}
+                                        {{ post.username }}
+                                    {% endif %}
+                                </strong>
+                                <div class="forum-post-meta">
+                                    <span>{{ post.created_at }}</span>
+                                    <span class="forum-post-dot">&middot;</span>
+                                    <span>{{ post.sentiment_label }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="forum-post-content">{{ post.content|e|nl2br }}</div>
+
+                    {% if post.image_url %}
+                        <div class="forum-post-image-wrap">
+                            <img class="forum-post-image" src="{{ post.image_url }}" alt="Image du post">
+                        </div>
+                    {% endif %}
+
+                    <div class="forum-post-stats">
+                        <div class="forum-post-stats-main">
+                            <span class="forum-post-reactions-total">
+                                <span class="forum-post-stats-icon">&#128077;</span>
+                                <span>{{ post.reactions_total }}</span>
+                            </span>
+                            <div class="forum-post-reactions-breakdown">
+                                {% if post.reactions_total > 0 %}
+                                    {% for reaction_key, reaction in reaction_definitions %}
+                                        {% set reaction_count = post.reaction_counts[reaction_key]|default(0) %}
+                                        {% if reaction_count > 0 %}
+                                            <span class="forum-post-reaction-pill" title="{{ reaction.label }}">
+                                                <span class="forum-post-reaction-pill-emoji">{{ reaction.emoji }}</span>
+                                                <span class="forum-post-reaction-pill-count">{{ reaction_count }}</span>
+                                            </span>
+                                        {% endif %}
+                                    {% endfor %}
+                                {% else %}
+                                    <span class="forum-post-reaction-empty">Aucun like</span>
+                                {% endif %}
+                            </div>
+                            {% set displayed_reactors = post.reactors|default([]) %}
+                            {% if displayed_reactors is not empty %}
+                                <div class="forum-post-reactors-list">
+                                    {% for reactor in displayed_reactors %}
+                                        <span class="forum-post-reactor" title="{{ reactor.reaction_label }}">
+                                            {% if reactor.photo_url %}
+                                                <img class="forum-post-reactor-avatar-image" src="{{ reactor.photo_url }}" alt="Photo de profil de {{ reactor.username }}">
+                                            {% else %}
+                                                <span class="forum-post-reactor-avatar">{{ reactor.username|slice(0,1)|upper }}</span>
+                                            {% endif %}
+                                            <span class="forum-post-reactor-name">{{ reactor.username }}</span>
+                                            {% if reactor.reaction_emoji %}
+                                                <span class="forum-post-reactor-emoji">{{ reactor.reaction_emoji }}</span>
+                                            {% endif %}
+                                        </span>
+                                    {% endfor %}
+                                    {% set hidden_reactors = post.reactions_total - (displayed_reactors|length) %}
+                                    {% if hidden_reactors > 0 %}
+                                        <span class="forum-post-reactor-more">+{{ hidden_reactors }} autres</span>
+                                    {% endif %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        <a class="forum-post-comments-total" href="{{ path('app_forum_show', {'id': post.id}) }}#forum-comments-{{ post.id }}">
+                            {{ post.comments_count|default(0) }} commentaire{{ post.comments_count|default(0) > 1 ? 's' : '' }}
+                        </a>
+                    </div>
+
+                    <div class="forum-post-owner-row">
+                    </div>
+                </article>
+            {% else %}
+                <article class="empty-state">
+                    <h3>Aucune publication</h3>
+                    <p>{{ author.username }} n a pas encore publie de post.</p>
+                </article>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+

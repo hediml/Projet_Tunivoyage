@@ -1,0 +1,42 @@
+<div class="forum-share-panel" id="share-panel-{{ post.id }}" hidden>
+    <div class="forum-share-tools">
+        <button
+            type="button"
+            class="forum-share-copy-btn"
+            data-post-link="{{ path('app_forum_show', {'id': post.id}) }}"
+            aria-label="Copier le lien du post"
+            title="Copier le lien du post"
+        >
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+                <path d="M8 3h9a2 2 0 0 1 2 2v11h-2V5H8V3Zm-3 4h9a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Zm0 2v11h9V9H5Z"/>
+            </svg>
+            <span data-copy-label>Copier le lien</span>
+        </button>
+    </div>
+
+    {% if share_users is not empty %}
+        <form class="forum-share-form" action="{{ path('app_forum_share', {'id': post.id}) }}" method="post" data-share-form>
+            <input type="hidden" name="return_to" value="{{ return_to }}">
+
+            <div class="forum-share-search-row">
+                <input
+                    type="text"
+                    class="forum-share-search"
+                    placeholder="Rechercher un ou plusieurs utilisateurs..."
+                    autocomplete="off"
+                    data-share-search
+                >
+                <button type="submit" class="forum-share-send-btn" data-share-submit disabled>Partager</button>
+            </div>
+
+            <div class="forum-share-selected-list" data-share-selected-list hidden></div>
+            <div class="forum-share-hidden-fields" data-share-hidden-fields></div>
+            <div class="forum-share-results" data-share-results hidden></div>
+            <div class="forum-share-feedback" data-share-feedback aria-live="polite">
+                Recherchez puis choisissez un ou plusieurs utilisateurs.
+            </div>
+        </form>
+    {% else %}
+        <div class="forum-empty-note">Aucun utilisateur disponible pour le partage.</div>
+    {% endif %}
+</div>

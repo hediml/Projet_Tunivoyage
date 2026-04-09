@@ -1,6 +1,11 @@
 security:
     password_hashers:
-        Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface: 'auto'
+        legacy_plaintext:
+            algorithm: plaintext
+        App\Entity\User:
+            algorithm: auto
+            migrate_from:
+                - legacy_plaintext
 
     providers:
         app_user_provider:
@@ -10,7 +15,7 @@ security:
 
     firewalls:
         dev:
-            pattern: ^/(_profiler|_wdt|assets|build)/
+            pattern: ^/(_(profiler|wdt)|css|images|js)/
             security: false
         main:
             lazy: true
@@ -18,9 +23,13 @@ security:
             custom_authenticator: App\Security\LoginFormAuthenticator
             logout:
                 path: app_logout
-                target: app_home
+                target: app_login
 
-    access_control: []
+    role_hierarchy:
+        ROLE_ADMIN: ROLE_USER
+
+    access_control:
+        - { path: ^/(forum|messages), roles: ROLE_USER }
 
 when@test:
     security:

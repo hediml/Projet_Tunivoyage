@@ -1,0 +1,593 @@
+<script>
+    (() => {
+        const shell = document.querySelector('[data-chat-shell]');
+        if (!shell) return;
+
+        const chatBox             = document.getElementById('chat-box');
+        const chatForm            = document.getElementById('chat-form');
+        const chatInput           = document.getElementById('chat-input');
+        const attachmentInput     = document.getElementById('chat-attachment-input');
+        const attachmentLabel     = document.getElementById('attachment-label');
+        const attachmentMeta      = document.getElementById('attachment-meta');
+        const clearAttachmentBtn  = document.getElementById('clear-attachment-btn');
+        const sendUrl             = shell.dataset.sendUrl;
+        const syncUrl             = shell.dataset.syncUrl;
+        const reactUrlTemplate    = shell.dataset.reactUrlTemplate;
+        const postUrlTemplate     = shell.dataset.postUrlTemplate;
+        const currentUserId       = Number(shell.dataset.currentUserId || 0);
+        const searchInput         = document.getElementById('conversation-search');
+        const layout              = document.querySelector('.tv-messenger-layout');
+        const conversationRows    = Array.from(document.querySelectorAll('.tv-conv-row[data-name]'));
+        const userRows            = Array.from(document.querySelectorAll('.tv-conv-row[data-user-name]'));
+        const openUserPickerBtns  = Array.from(document.querySelectorAll('[data-open-user-picker]'));
+        const userPicker          = document.getElementById('user-picker');
+        const threadHead          = shell.querySelector('.tv-thread-head');
+        const threadSearchToggle  = shell.querySelector('.tv-thread-actions .tv-icon-btn[title^="Rechercher"]');
+        const threadSearchPanel   = buildThreadSearchPanel();
+        const threadSearchInput   = threadSearchPanel ? threadSearchPanel.querySelector('#thread-message-search-input') : null;
+        const threadSearchMeta    = threadSearchPanel ? threadSearchPanel.querySelector('#thread-message-search-meta') : null;
+        const threadSearchNextBtn = threadSearchPanel ? threadSearchPanel.querySelector('#thread-message-search-next') : null;
+        const threadSearchCloseBtn = threadSearchPanel ? threadSearchPanel.querySelector('#thread-message-search-close') : null;
+
+        if (!chatBox || !chatForm || !chatInput || !attachmentInput || !attachmentLabel) {
+            console.warn('Chat UI incomplet: certains elements sont introuvables.');
+            return;
+        }
+
+        let reactionDefinitions = {};
+        try {
+            reactionDefinitions = JSON.parse(shell.dataset.reactionDefinitions || '{}');
+        } catch (error) {
+            console.warn('Reaction definitions invalides.', error);
+            reactionDefinitions = {};
+        }
+
+        const lastMessageRow = chatBox.querySelector('.tv-msg-row:last-child');
+        let lastId = Number((lastMessageRow && lastMessageRow.dataset ? lastMessageRow.dataset.id : 0) || 0);
+        let threadSearchMatches = [];
+        let threadSearchIndex = -1;
+
+        // Scroll to bottom on load
+        chatBox.scrollTop = chatBox.scrollHeight;
+
+        /* ── Helpers ─────────────────────────────────────── */
+        function syncComposerHeight() {
+            if (!chatInput) return;
+            chatInput.style.height = 'auto';
+            chatInput.style.height = Math.min(chatInput.scrollHeight, 180) + 'px';
+        }
+
+        function escapeHtml(value) {
+            return String(value || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function renderAttachment(message) {
+            if (!message.file_url) return '';
+            if (message.file_is_image) {
+                return '<div class="tv-attachment"><img src="' + escapeHtml(message.file_url) + '" alt="Piece jointe" class="tv-attachment-img"></div>';
+            }
+            const filename = String(message.file_name || '').trim();
+            return '' +
+                '<div class="tv-attachment">' +
+                    '<a href="' + escapeHtml(message.file_url) + '" target="_blank" rel="noopener" class="tv-attachment-link">' +
+                        '<span class="tv-attachment-file-icon">Fichier</span>' +
+                        '<span class="tv-attachment-file-name">' + escapeHtml(filename || 'Ouvrir la piece jointe') + '</span>' +
+                    '</a>' +
+                '</div>';
+        }
+
+        function renderSharedPost(message) {
+            if (!Number(message.shared_post_id || 0)) return '';
+            const postUrl = postUrlTemplate.replace('__ID__', String(message.shared_post_id));
+            let content = String(message.shared_post_content || '').trim();
+            if (content.length > 160) content = content.slice(0, 157) + '…';
+            return '' +
+                '<a href="' + escapeHtml(postUrl) + '" class="tv-shared-post">' +
+                    '<span class="tv-shared-post-kicker">📌 Post partagé</span>' +
+                    '<strong class="tv-shared-post-author">' + escapeHtml(message.shared_post_username || 'Utilisateur') + '</strong>' +
+                    (content ? '<span class="tv-shared-post-body">' + escapeHtml(content) + '</span>' : '') +
+                    (message.shared_post_image_url ? '<img src="' + escapeHtml(message.shared_post_image_url) + '" alt="Image du post" class="tv-shared-post-img">' : '') +
+                '</a>';
+        }
+
+        function renderReactionBar(message) {
+            const counts          = message.reaction_counts || {};
+            const currentReaction = String(message.current_reaction || '');
+            const buttons = Object.entries(reactionDefinitions).map(([key, value]) =>
+                '<button type="button"' +
+                    ' class="tv-reaction-chip' + (currentReaction === key ? ' is-active' : '') + '"' +
+                    ' data-message-reaction-button="' + Number(message.id_message) + '"' +
+                    ' data-reaction="' + escapeHtml(key) + '"' +
+                    ' title="' + escapeHtml(value.label) + '">' +
+                    '<span class="tv-reaction-emoji">' + escapeHtml(value.emoji) + '</span>' +
+                    '<span class="tv-reaction-count">' + Number(counts[key] || 0) + '</span>' +
+                '</button>'
+            ).join('');
+            return '<div class="tv-reaction-bar" data-message-reaction-bar="' + Number(message.id_message) + '">' + buttons + '</div>';
+        }
+
+        function updateAttachmentState() {
+            if (!attachmentInput || !attachmentLabel) return;
+            const hasFile = attachmentInput.files && attachmentInput.files.length > 0;
+            if (!hasFile) {
+                attachmentLabel.textContent = '';
+                if (attachmentMeta) attachmentMeta.hidden = true;
+                return;
+            }
+
+            const file = attachmentInput.files[0];
+            const sizeInKb = Math.max(1, Math.round((Number(file.size) || 0) / 1024));
+            attachmentLabel.textContent = 'Piece jointe: ' + file.name + ' (' + sizeInKb + ' Ko)';
+            if (attachmentMeta) attachmentMeta.hidden = false;
+        }
+
+        function setUserPickerOpen(open) {
+            if (!userPicker) return;
+
+            if (open) {
+                userPicker.removeAttribute('hidden');
+                if (layout) {
+                    layout.classList.add('is-sidebar-open');
+                }
+                openUserPickerBtns.forEach(function (btn) {
+                    btn.classList.add('is-open');
+                });
+
+                if (searchInput) {
+                    searchInput.focus();
+                }
+                return;
+            }
+
+            userPicker.setAttribute('hidden', 'hidden');
+            if (layout) {
+                layout.classList.remove('is-sidebar-open');
+            }
+            openUserPickerBtns.forEach(function (btn) {
+                btn.classList.remove('is-open');
+            });
+        }
+
+        function toggleUserPicker() {
+            if (!userPicker) return;
+            setUserPickerOpen(userPicker.hasAttribute('hidden'));
+        }
+
+        /* ── Append new message ──────────────────────────── */
+        function buildThreadSearchPanel() {
+            const existingPanel = document.getElementById('thread-message-search');
+            if (existingPanel) {
+                return existingPanel;
+            }
+
+            if (!threadHead || !threadHead.parentNode) {
+                return null;
+            }
+
+            const panel = document.createElement('div');
+            panel.className = 'tv-thread-search';
+            panel.id = 'thread-message-search';
+            panel.setAttribute('hidden', 'hidden');
+            panel.innerHTML = '' +
+                '<input type="text" id="thread-message-search-input" class="tv-thread-search-input" placeholder="Rechercher un message dans cette discussion..." autocomplete="off">' +
+                '<span class="tv-thread-search-meta" id="thread-message-search-meta"></span>' +
+                '<button type="button" class="tv-thread-search-btn" id="thread-message-search-next">Suivant</button>' +
+                '<button type="button" class="tv-thread-search-btn" id="thread-message-search-close">Fermer</button>';
+
+            threadHead.insertAdjacentElement('afterend', panel);
+
+            return panel;
+        }
+
+        function normalizeText(value) {
+            return String(value || '').trim().toLowerCase();
+        }
+
+        function clearMessageSearchMarks() {
+            chatBox.querySelectorAll('.tv-msg-row.tv-msg-search-match, .tv-msg-row.tv-msg-search-current').forEach(function (row) {
+                row.classList.remove('tv-msg-search-match', 'tv-msg-search-current');
+            });
+        }
+
+        function getMessageSearchText(row) {
+            const chunks = [];
+            row.querySelectorAll('.tv-bubble-text, .tv-shared-post-body, .tv-attachment-file-name').forEach(function (node) {
+                const text = normalizeText(node.textContent);
+                if (text !== '') {
+                    chunks.push(text);
+                }
+            });
+
+            return chunks.join(' ');
+        }
+
+        function updateMessageSearchMeta() {
+            if (!threadSearchMeta) {
+                return;
+            }
+
+            if (!threadSearchInput || normalizeText(threadSearchInput.value) === '') {
+                threadSearchMeta.textContent = '';
+                return;
+            }
+
+            if (threadSearchMatches.length === 0) {
+                threadSearchMeta.textContent = 'Aucun resultat';
+                return;
+            }
+
+            threadSearchMeta.textContent = (threadSearchIndex + 1) + '/' + threadSearchMatches.length;
+        }
+
+        function focusMessageSearchResult(index) {
+            if (threadSearchMatches.length === 0) {
+                threadSearchIndex = -1;
+                updateMessageSearchMeta();
+                return;
+            }
+
+            if (index < 0) {
+                index = 0;
+            }
+
+            if (index >= threadSearchMatches.length) {
+                index = 0;
+            }
+
+            threadSearchIndex = index;
+            chatBox.querySelectorAll('.tv-msg-row.tv-msg-search-current').forEach(function (row) {
+                row.classList.remove('tv-msg-search-current');
+            });
+
+            const currentRow = threadSearchMatches[threadSearchIndex];
+            if (currentRow) {
+                currentRow.classList.add('tv-msg-search-current');
+                currentRow.scrollIntoView({ block: 'center', behavior: 'smooth' });
+            }
+
+            updateMessageSearchMeta();
+        }
+
+        function runMessageSearch() {
+            if (!threadSearchInput) {
+                return;
+            }
+
+            const query = normalizeText(threadSearchInput.value);
+            clearMessageSearchMarks();
+            threadSearchMatches = [];
+            threadSearchIndex = -1;
+
+            if (query === '') {
+                updateMessageSearchMeta();
+                if (threadSearchNextBtn) {
+                    threadSearchNextBtn.disabled = true;
+                }
+                return;
+            }
+
+            chatBox.querySelectorAll('.tv-msg-row').forEach(function (row) {
+                if (getMessageSearchText(row).includes(query)) {
+                    row.classList.add('tv-msg-search-match');
+                    threadSearchMatches.push(row);
+                }
+            });
+
+            if (threadSearchNextBtn) {
+                threadSearchNextBtn.disabled = threadSearchMatches.length <= 1;
+            }
+
+            if (threadSearchMatches.length > 0) {
+                focusMessageSearchResult(0);
+            } else {
+                updateMessageSearchMeta();
+            }
+        }
+
+        function openMessageSearch() {
+            if (!threadSearchPanel || !threadSearchToggle) {
+                return;
+            }
+
+            threadSearchPanel.removeAttribute('hidden');
+            threadSearchToggle.classList.add('is-open');
+            threadSearchToggle.setAttribute('aria-expanded', 'true');
+
+            if (threadSearchInput) {
+                threadSearchInput.focus();
+                if (normalizeText(threadSearchInput.value) !== '') {
+                    runMessageSearch();
+                }
+            }
+        }
+
+        function closeMessageSearch(resetInput) {
+            if (!threadSearchPanel || !threadSearchToggle) {
+                return;
+            }
+
+            threadSearchPanel.setAttribute('hidden', 'hidden');
+            threadSearchToggle.classList.remove('is-open');
+            threadSearchToggle.setAttribute('aria-expanded', 'false');
+
+            if (resetInput && threadSearchInput) {
+                threadSearchInput.value = '';
+            }
+
+            threadSearchMatches = [];
+            threadSearchIndex = -1;
+            clearMessageSearchMarks();
+            updateMessageSearchMeta();
+            if (threadSearchNextBtn) {
+                threadSearchNextBtn.disabled = true;
+            }
+        }
+
+        function toggleMessageSearch() {
+            if (!threadSearchPanel) {
+                return;
+            }
+
+            const isClosed = threadSearchPanel.hasAttribute('hidden');
+            if (isClosed) {
+                openMessageSearch();
+            } else {
+                closeMessageSearch(false);
+            }
+        }
+
+        function focusNextMessageSearchResult() {
+            if (threadSearchMatches.length === 0) {
+                return;
+            }
+
+            focusMessageSearchResult(threadSearchIndex + 1);
+        }
+
+        function appendMessage(message) {
+            // Remove empty state if present
+            const emptyState = chatBox.querySelector('.tv-empty-chat');
+            if (emptyState) {
+                emptyState.remove();
+            }
+
+            const isMe = Number(message.sender_id) === currentUserId;
+
+            const row = document.createElement('div');
+            row.dataset.id  = String(message.id_message);
+            row.className   = 'tv-msg-row ' + (isMe ? 'tv-msg-me' : 'tv-msg-other');
+
+            // Avatar for other user
+            let avatarHtml = '';
+            if (!isMe) {
+                const initial = escapeHtml((message.sender_username || '?').slice(0, 1).toUpperCase());
+                avatarHtml = '<div class="tv-msg-avatar">' + initial + '</div>';
+            }
+
+            const bubble = document.createElement('article');
+            bubble.className = 'tv-bubble ' + (isMe ? 'tv-bubble-me' : 'tv-bubble-other');
+            bubble.innerHTML =
+                (message.content
+                    ? '<div class="tv-bubble-text">' + escapeHtml(message.content).replace(/\n/g, '<br>') + '</div>'
+                    : '') +
+                renderSharedPost(message) +
+                renderAttachment(message) +
+                renderReactionBar(message) +
+                '<time class="tv-bubble-time">' + escapeHtml(message.created_at) + '</time>';
+
+            row.innerHTML = avatarHtml;
+            row.appendChild(bubble);
+            chatBox.appendChild(row);
+
+            lastId = Number(message.id_message);
+
+            if (threadSearchPanel && !threadSearchPanel.hasAttribute('hidden') && threadSearchInput && normalizeText(threadSearchInput.value) !== '') {
+                runMessageSearch();
+            }
+        }
+
+        /* ── Polling ─────────────────────────────────────── */
+        function syncMessages() {
+            fetch(syncUrl + '?last_id=' + lastId, {
+                credentials: 'same-origin',
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            })
+                .then(r => r.json())
+                .then(messages => {
+                    if (!Array.isArray(messages) || messages.length === 0) return;
+                    messages.forEach(appendMessage);
+                    chatBox.scrollTop = chatBox.scrollHeight;
+                })
+                .catch(err => {
+                    // Make sync issues visible during debugging
+                    console.warn('sync failed', err);
+                });
+        }
+
+        async function parseJsonResponse(response) {
+            const text = await response.text();
+            try {
+                return JSON.parse(text);
+            } catch (e) {
+                const snippet = text.slice(0, 500);
+                throw new Error('Réponse non-JSON (' + response.status + '): ' + snippet);
+            }
+        }
+
+        /* ── Events ──────────────────────────────────────── */
+        if (attachmentInput) {
+            attachmentInput.addEventListener('change', updateAttachmentState);
+        }
+
+        if (clearAttachmentBtn && attachmentInput) {
+            clearAttachmentBtn.addEventListener('click', () => {
+                attachmentInput.value = '';
+                updateAttachmentState();
+                if (chatInput) {
+                    chatInput.focus();
+                }
+            });
+        }
+
+        openUserPickerBtns.forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                toggleUserPicker();
+            });
+        });
+
+        if (searchInput) {
+            searchInput.addEventListener('input', function () {
+                const query = searchInput.value.trim().toLowerCase();
+
+                conversationRows.forEach(function (row) {
+                    const byName = String(row.dataset.name || '').includes(query);
+                    const byPreview = String(row.dataset.preview || '').includes(query);
+                    row.style.display = query === '' || byName || byPreview ? '' : 'none';
+                });
+
+                userRows.forEach(function (row) {
+                    const byUserName = String(row.dataset.userName || '').includes(query);
+                    row.style.display = query === '' || byUserName ? '' : 'none';
+                });
+            });
+        }
+
+        if (threadSearchToggle) {
+            threadSearchToggle.addEventListener('click', function () {
+                toggleMessageSearch();
+            });
+        }
+
+        if (threadSearchCloseBtn) {
+            threadSearchCloseBtn.addEventListener('click', function () {
+                closeMessageSearch(true);
+            });
+        }
+
+        if (threadSearchNextBtn) {
+            threadSearchNextBtn.addEventListener('click', function () {
+                focusNextMessageSearchResult();
+            });
+        }
+
+        if (threadSearchInput) {
+            threadSearchInput.addEventListener('input', function () {
+                runMessageSearch();
+            });
+
+            threadSearchInput.addEventListener('keydown', function (event) {
+                if (event.key === 'Enter') {
+                    event.preventDefault();
+                    focusNextMessageSearchResult();
+                } else if (event.key === 'Escape') {
+                    event.preventDefault();
+                    closeMessageSearch(false);
+                }
+            });
+        }
+
+        chatInput.addEventListener('input', syncComposerHeight);
+        chatInput.addEventListener('keydown', event => {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                chatForm.requestSubmit();
+            }
+        });
+        syncComposerHeight();
+
+        chatForm.addEventListener('submit', event => {
+            event.preventDefault();
+            const formData = new FormData(chatForm);
+            const hasAttachment = !!(attachmentInput && attachmentInput.files && attachmentInput.files.length > 0);
+            if (!String(formData.get('content') || '').trim() && !hasAttachment) return;
+
+            // Optimistic disable send button
+            const sendBtn = chatForm.querySelector('.tv-send-btn');
+            if (sendBtn) sendBtn.disabled = true;
+
+            fetch(sendUrl, {
+                method: 'POST',
+                body: formData,
+                credentials: 'same-origin',
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            })
+                .then(parseJsonResponse)
+                .then(data => {
+                    if (!data.success) {
+                        const details = Array.isArray(data.form_errors) && data.form_errors.length
+                            ? '\n\n' + data.form_errors.join('\n')
+                            : '';
+                        alert((data.error || 'Impossible d envoyer le message.') + details);
+                        return;
+                    }
+                    chatInput.value = '';
+                    if (attachmentInput) {
+                        attachmentInput.value = '';
+                    }
+                    updateAttachmentState();
+                    syncComposerHeight();
+                    if (Array.isArray(data.messages) && data.messages.length) {
+                        data.messages.forEach(appendMessage);
+                        chatBox.scrollTop = chatBox.scrollHeight;
+                    } else {
+                        syncMessages();
+                    }
+                })
+                .catch(err => {
+                    alert((err && err.message) ? err.message : 'Erreur lors de l envoi du message.');
+                })
+                .finally(() => {
+                    if (sendBtn) sendBtn.disabled = false;
+                });
+        });
+
+        updateAttachmentState();
+        closeMessageSearch(true);
+
+        // Reaction clicks (delegated)
+        chatBox.addEventListener('click', event => {
+            const button = event.target.closest('[data-message-reaction-button]');
+            if (!button) return;
+
+            const messageId = Number(button.dataset.messageReactionButton || 0);
+            const reaction  = button.dataset.reaction || '';
+            if (!messageId || !reaction) return;
+
+            fetch(reactUrlTemplate.replace('__ID__', String(messageId)), {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: new URLSearchParams({ reaction }),
+                credentials: 'same-origin'
+            })
+                .then(parseJsonResponse)
+                .then(data => {
+                    if (!data.success) {
+                        alert(data.error || 'Impossible de react.');
+                        return;
+                    }
+                    const bar = chatBox.querySelector('[data-message-reaction-bar="' + messageId + '"]');
+                    if (bar) {
+                        bar.outerHTML = renderReactionBar({
+                            id_message:       messageId,
+                            reaction_counts:  data.stats.reaction_counts  || {},
+                            current_reaction: data.stats.current_reaction || null
+                        });
+                    }
+                })
+                .catch(err => {
+                    alert((err && err.message) ? err.message : 'Erreur lors du react.');
+                });
+        });
+
+        // Poll every 3 s
+        setInterval(syncMessages, 3000);
+    })();
+</script>

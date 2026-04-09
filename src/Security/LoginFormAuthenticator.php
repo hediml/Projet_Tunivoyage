@@ -2,22 +2,19 @@
 
 namespace App\Security;
 
-use App\Repository\UserRepository;
-use App\Validation\Legacy\LegacyAttributeValidator;
-use App\Validation\Legacy\Utilisateur\LoginInput;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
-use Symfony\Component\Security\Core\Exception\CustomUserMessageAuthenticationException;
+use Symfony\Component\Security\Core\Security;
 use Symfony\Component\Security\Http\Authenticator\AbstractLoginFormAuthenticator;
 use Symfony\Component\Security\Http\Authenticator\Passport\Badge\CsrfTokenBadge;
 use Symfony\Component\Security\Http\Authenticator\Passport\Badge\UserBadge;
-use Symfony\Component\Security\Http\Authenticator\Passport\Credentials\CustomCredentials;
+use Symfony\Component\Security\Http\Authenticator\Passport\Credentials\PasswordCredentials;
 use Symfony\Component\Security\Http\Authenticator\Passport\Passport;
 use Symfony\Component\Security\Http\Util\TargetPathTrait;
 
-class LoginFormAuthenticator extends AbstractLoginFormAuthenticator
+final class LoginFormAuthenticator extends AbstractLoginFormAuthenticator
 {
     use TargetPathTrait;
 
@@ -25,34 +22,23 @@ class LoginFormAuthenticator extends AbstractLoginFormAuthenticator
 
     public function __construct(
         private readonly UrlGeneratorInterface $urlGenerator,
-        private readonly UserRepository $userRepository
     ) {
     }
 
     public function authenticate(Request $request): Passport
     {
-        $input = new LoginInput(
-            (string) $request->request->get('email', ''),
-            (string) $request->request->get('password', '')
-        );
-        $csrfToken = (string) $request->request->get('_csrf_token');
-        $validationError = LegacyAttributeValidator::firstError($input);
+        $email = strtolower(trim((string) $request->request->get('email', '')));
+        $password = (string) $request->request->get('password', '');
+        $csrfToken = (string) $request->request->get('_csrf_token', '');
 
-        if (null !== $validationError) {
-            throw new CustomUserMessageAuthenticationException($validationError);
-        }
-
-        $request->getSession()->set('_last_username', $input->email);
+        $request->getSession()->set(Security::LAST_USERNAME, $email);
 
         return new Passport(
-            new UserBadge($input->email, fn (string $userEmail) => $this->userRepository->findOneByEmailAddress($userEmail)),
-            new CustomCredentials(
-                static fn (string $plainPassword, $user): bool => $user->isPasswordValid($plainPassword),
-                $input->password
-            ),
+            new UserBadge($email),
+            new PasswordCredentials($password),
             [
                 new CsrfTokenBadge('authenticate', $csrfToken),
-            ]
+            ],
         );
     }
 
@@ -62,11 +48,7 @@ class LoginFormAuthenticator extends AbstractLoginFormAuthenticator
             return new RedirectResponse($targetPath);
         }
 
-        if (in_array('ROLE_ADMIN', $token->getRoleNames(), true)) {
-            return new RedirectResponse($this->urlGenerator->generate('app_admin_dashboard'));
-        }
-
-        return new RedirectResponse($this->urlGenerator->generate('app_home'));
+        return new RedirectResponse($this->urlGenerator->generate('app_forum_index'));
     }
 
     protected function getLoginUrl(Request $request): string
@@ -74,3 +56,4 @@ class LoginFormAuthenticator extends AbstractLoginFormAuthenticator
         return $this->urlGenerator->generate(self::LOGIN_ROUTE);
     }
 }
+

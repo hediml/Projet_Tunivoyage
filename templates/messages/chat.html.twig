@@ -1,0 +1,229 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Chat — {{ other_user.username }} | TuniVoyage{% endblock %}
+
+{% block extra_stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}?v=20260409-chat-message-search">
+    <link rel="stylesheet" href="{{ asset('assets/css/messenger.css') }}?v=20260409-chat-message-search">
+{% endblock %}
+
+{% block body %}
+<div class="tv-messenger-shell">
+    <div
+        class="tv-messenger-layout"
+        data-chat-shell
+        data-send-url="{{ path('app_messages_send_ajax', {'id': other_user.id}) }}"
+        data-sync-url="{{ path('app_messages_sync', {'id': other_user.id}) }}"
+        data-react-url-template="{{ path('app_messages_react_ajax', {'id': 999999})|replace({'999999': '__ID__'}) }}"
+        data-post-url-template="{{ path('app_forum_show', {'id': 999999})|replace({'999999': '__ID__'}) }}"
+        data-current-user-id="{{ current_user.id }}"
+        data-reaction-definitions="{{ reaction_definitions|json_encode|e('html_attr') }}"
+    >
+        {# ── Sidebar ── #}
+        {% include 'messages/_sidebar.html.twig' with {'active_chat_id': other_user.id} %}
+
+        {# ── Thread panel ── #}
+        <section class="tv-thread-panel">
+
+            {# Header #}
+            <header class="tv-thread-head">
+                <div class="tv-thread-profile">
+                    <div class="tv-avatar-wrap">
+                        <div class="tv-avatar">{{ other_user.username|slice(0,1)|upper }}</div>
+                        <span class="tv-status-dot is-online"></span>
+                    </div>
+                    <div class="tv-thread-profile-info">
+                        <a class="tv-thread-username tv-thread-username-link" href="{{ path('app_forum_user_posts', {'id': other_user.id}) }}">{{ other_user.username }}</a>
+                        <span class="tv-thread-status">En ligne</span>
+                    </div>
+                </div>
+
+                <div class="tv-thread-actions">
+                    <button type="button" class="tv-icon-btn" title="Appel vidéo">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                            <path d="M17 10.5V7a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h12a1 1 0 001-1v-3.5l4 4v-11l-4 4z"/>
+                        </svg>
+                    </button>
+                    <button type="button" class="tv-icon-btn" title="Rechercher">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                            <path d="M10 2a8 8 0 105.293 14.707l4.707 4.707 1.414-1.414-4.707-4.707A8 8 0 0010 2zm0 2a6 6 0 110 12 6 6 0 010-12z"/>
+                        </svg>
+                    </button>
+                    <button type="button" class="tv-icon-btn" title="Plus d'informations">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                            <path d="M12 10a2 2 0 100 4 2 2 0 000-4zM5 10a2 2 0 100 4 2 2 0 000-4zM19 10a2 2 0 100 4 2 2 0 000-4z"/>
+                        </svg>
+                    </button>
+                    <a href="{{ path('app_messages_index') }}" class="tv-btn tv-btn-ghost tv-btn-sm">Retour</a>
+                </div>
+            </header>
+
+            {# Feed #}
+            <div class="tv-feed-wrap">
+                <div id="chat-box" class="tv-feed">
+
+                    <div class="tv-date-divider"><span>Aujourd'hui</span></div>
+
+                    {% for message in messages %}
+                        <div
+                            data-id="{{ message.id_message }}"
+                            class="tv-msg-row {{ message.sender_id == current_user.id ? 'tv-msg-me' : 'tv-msg-other' }}"
+                        >
+                            {# Avatar for other user #}
+                            {% if message.sender_id != current_user.id %}
+                                <div class="tv-msg-avatar">{{ other_user.username|slice(0,1)|upper }}</div>
+                            {% endif %}
+
+                            <article class="tv-bubble {{ message.sender_id == current_user.id ? 'tv-bubble-me' : 'tv-bubble-other' }}">
+
+                                {# Text content #}
+                                {% if message.content %}
+                                    <div class="tv-bubble-text">{{ message.content|e|nl2br }}</div>
+                                {% endif %}
+
+                                {# Shared forum post #}
+                                {% if message.shared_post_id > 0 %}
+                                    <a href="{{ path('app_forum_show', {'id': message.shared_post_id}) }}" class="tv-shared-post">
+                                        <span class="tv-shared-post-kicker">📌 Post partagé</span>
+                                        <strong class="tv-shared-post-author">{{ message.shared_post_username }}</strong>
+                                        {% if message.shared_post_content %}
+                                            <span class="tv-shared-post-body">
+                                                {{ message.shared_post_content|length > 160
+                                                    ? message.shared_post_content|slice(0,157) ~ '…'
+                                                    : message.shared_post_content }}
+                                            </span>
+                                        {% endif %}
+                                        {% if message.shared_post_image_url %}
+                                            <img src="{{ message.shared_post_image_url }}" alt="Image du post" class="tv-shared-post-img">
+                                        {% endif %}
+                                    </a>
+                                {% endif %}
+
+                                {# File attachment #}
+                                {% if (message.file_url ?? '') %}
+                                    <div class="tv-attachment">
+                                        {% if (message.file_is_image ?? false) %}
+                                            <img src="{{ message.file_url }}" alt="Piece jointe" class="tv-attachment-img">
+                                        {% else %}
+                                            <a href="{{ message.file_url }}" target="_blank" rel="noopener" class="tv-attachment-link">
+                                                <span class="tv-attachment-file-icon">Fichier</span>
+                                                <span class="tv-attachment-file-name">
+                                                    {{ (message.file_name ?? '') is not empty ? message.file_name : 'Ouvrir la piece jointe' }}
+                                                </span>
+                                            </a>
+                                        {% endif %}
+                                    </div>
+                                {% endif %}
+
+                                {# Reactions #}
+                                <div class="tv-reaction-bar" data-message-reaction-bar="{{ message.id_message }}">
+                                    {% for reaction_key, reaction in reaction_definitions %}
+                                        <form
+                                            action="{{ path('app_messages_react_ajax', {'id': message.id_message}) }}"
+                                            method="post"
+                                            class="tv-reaction-form"
+                                            style="display:inline;"
+                                        >
+                                            <input type="hidden" name="reaction" value="{{ reaction_key }}">
+                                            <button
+                                                type="submit"
+                                                class="tv-reaction-chip{{ message.current_reaction == reaction_key ? ' is-active' : '' }}"
+                                                data-message-reaction-button="{{ message.id_message }}"
+                                                data-reaction="{{ reaction_key }}"
+                                                title="{{ reaction.label }}"
+                                            >
+                                                <span class="tv-reaction-emoji">{{ reaction.emoji }}</span>
+                                                <span class="tv-reaction-count">{{ message.reaction_counts[reaction_key]|default(0) }}</span>
+                                            </button>
+                                        </form>
+                                    {% endfor %}
+                                </div>
+
+                                {% if message.sender_id == current_user.id %}
+                                    <form action="{{ path('app_messages_delete', {'id': message.id_message}) }}" method="post" class="tv-message-delete-form">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('delete_message_' ~ message.id_message) }}">
+                                        <button type="submit" class="tv-icon-btn" title="Supprimer le message" style="width:32px;height:32px;padding:0;">
+                                            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                                                <path d="M9 3h6v2H9V3zm-3 4h12v14a2 2 0 01-2 2H8a2 2 0 01-2-2V7zm3 2v10h2V9H9zm4 0v10h2V9h-2z"/>
+                                            </svg>
+                                        </button>
+                                    </form>
+                                {% endif %}
+
+                                <time class="tv-bubble-time">{{ message.created_at }}</time>
+                            </article>
+                        </div>
+                    {% else %}
+                        <div class="tv-empty-chat">
+                            <div class="tv-empty-chat-icon">💬</div>
+                            <h3>Aucun message pour le moment</h3>
+                            <p>Envoyez le premier message pour démarrer la conversation avec <strong>{{ other_user.username }}</strong>.</p>
+                        </div>
+                    {% endfor %}
+
+                </div>{# /#chat-box #}
+            </div>{# /.tv-feed-wrap #}
+
+            {# Composer #}
+            <footer class="tv-composer">
+                {{ form_start(message_form, {
+                    action: path('app_messages_send_ajax', {'id': other_user.id}),
+                    method: 'POST',
+                    attr: {
+                        id: 'chat-form',
+                        class: 'tv-composer-form',
+                        enctype: 'multipart/form-data'
+                    }
+                }) }}
+
+                    <div class="tv-composer-left">
+                        <button type="button" class="tv-icon-btn" title="Émojis">
+                            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                                <path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zM8.5 9.5a1.5 1.5 0 110 3 1.5 1.5 0 010-3zm7 3a1.5 1.5 0 110-3 1.5 1.5 0 010 3zM12 18c-2.28 0-4.22-1.46-4.9-3.5h9.8c-.68 2.04-2.62 3.5-4.9 3.5z"/>
+                            </svg>
+                        </button>
+                        <label for="chat-attachment-input" id="attach-btn" class="tv-icon-btn" title="Joindre un fichier" aria-label="Joindre un fichier">
+                            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                                <path d="M16.5 6a4.5 4.5 0 00-6.364 0l-7.071 7.071a6 6 0 108.485 8.486L18.621 15a4.5 4.5 0 10-6.364-6.364l-7.071 7.071a1 1 0 001.414 1.414l7.071-7.071a2.5 2.5 0 013.536 3.536L10.121 21a4 4 0 11-5.657-5.657l7.071-7.071a1 1 0 001.414 1.414l7.071-7.071a2.5 2.5 0 013.536 0 2.5 2.5 0 010 3.536L9.657 17.222a1 1 0 001.414 1.414l5.429-5.428A4.5 4.5 0 0016.5 6z"/>
+                            </svg>
+                        </label>
+                        {# Visually hidden but still clickable programmatically #}
+                        {{ form_widget(message_form.attachment, { id: 'chat-attachment-input', attr: { style: 'position:absolute;left:-9999px;width:1px;height:1px;opacity:0;', accept: 'image/*,audio/*,video/*,.pdf,.txt,.csv,.rtf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.odt,.ods,.odp,.zip,.rar,.7z' } }) }}
+                    </div>
+
+                    <div class="tv-composer-field-wrap">
+                        {{ form_widget(message_form.content, {
+                            id: 'chat-input',
+                            attr: {
+                                class: 'tv-composer-field',
+                                placeholder: 'Aa — Écrivez un message…',
+                                rows: 1
+                            }
+                        }) }}
+                    </div>
+
+                    <button type="submit" class="tv-send-btn" title="Envoyer">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                            <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+                        </svg>
+                    </button>
+
+                    {# Required for CSRF + any hidden fields #}
+                    {{ form_widget(message_form.sharedPostId) }}
+                    {{ form_rest(message_form) }}
+                {{ form_end(message_form, { render_rest: false }) }}
+                <div id="attachment-meta" class="tv-attachment-meta" hidden>
+                    <div id="attachment-label" class="tv-attachment-label"></div>
+                    <button type="button" id="clear-attachment-btn" class="tv-attachment-clear">Retirer</button>
+                </div>
+            </footer>
+
+        </section>{# /.tv-thread-panel #}
+    </div>{# /.tv-messenger-layout #}
+</div>{# /.tv-messenger-shell #}
+{% endblock %}
+
+{% block javascripts %}
+    {% include 'messages/_chat_scripts.html.twig' %}
+{% endblock %}

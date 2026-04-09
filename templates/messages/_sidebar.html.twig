@@ -1,0 +1,99 @@
+{% set active_chat_id = active_chat_id|default(0) %}
+
+<aside class="tv-sidebar">
+
+    {# ── Header ── #}
+    <header class="tv-sidebar-head">
+        <span class="tv-sidebar-brand">
+            <span class="tv-brand-dot"></span>
+            TuniVoyage
+        </span>
+        <div class="tv-sidebar-actions">
+            <button type="button" class="tv-icon-btn" data-open-user-picker title="Nouveau message">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                    <path d="M19 11h-6V5a1 1 0 00-2 0v6H5a1 1 0 000 2h6v6a1 1 0 002 0v-6h6a1 1 0 000-2z"/>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    {# ── Search ── #}
+    <div class="tv-search-wrap">
+        <div class="tv-search-box">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" class="tv-search-icon">
+                <path d="M10 2a8 8 0 105.293 14.707l4.707 4.707 1.414-1.414-4.707-4.707A8 8 0 0010 2zm0 2a6 6 0 110 12 6 6 0 010-12z"/>
+            </svg>
+            <input
+                type="text"
+                id="conversation-search"
+                class="tv-search-input"
+                placeholder="Rechercher…"
+                autocomplete="off"
+            >
+        </div>
+    </div>
+
+    {# ── User picker (new conversation) ── #}
+    <div class="tv-user-picker" id="user-picker" hidden>
+        <div class="tv-user-picker-head">Nouvelle discussion</div>
+        <div id="users-list">
+            {% for user in available_users %}
+                <a
+                    href="{{ path('app_messages_chat', {'id': user.id}) }}"
+                    class="tv-conv-row"
+                    data-user-name="{{ user.username|lower }}"
+                >
+                    <div class="tv-avatar">{{ user.username|slice(0,1)|upper }}</div>
+                    <div class="tv-conv-info">
+                        <span class="tv-conv-name">{{ user.username }}</span>
+                        <span class="tv-conv-sub">{{ user.email ?: 'Démarrer une conversation' }}</span>
+                    </div>
+                </a>
+            {% else %}
+                <div class="tv-conv-empty">Aucun utilisateur disponible.</div>
+            {% endfor %}
+        </div>
+    </div>
+
+    {# ── Conversations list ── #}
+    <nav class="tv-conv-list" id="conversations-list">
+        {% for conversation in conversations %}
+            <a
+                href="{{ path('app_messages_chat', {'id': conversation.other_user_id}) }}"
+                class="tv-conv-row{{ active_chat_id == conversation.other_user_id ? ' is-active' : '' }}"
+                data-name="{{ conversation.other_user_name|lower }}"
+                data-preview="{{ conversation.preview|lower }}"
+            >
+                {# Avatar with online dot #}
+                <div class="tv-avatar-wrap">
+                    <div class="tv-avatar">{{ conversation.other_user_name|slice(0,1)|upper }}</div>
+                    <span class="tv-status-dot"></span>
+                </div>
+
+                <div class="tv-conv-info">
+                    <div class="tv-conv-name-row">
+                        <span class="tv-conv-name{{ conversation.unread_count > 0 ? ' is-unread' : '' }}">
+                            {{ conversation.other_user_name }}
+                        </span>
+                        <span class="tv-conv-time">{{ conversation.time_label }}</span>
+                    </div>
+                    <span class="tv-conv-preview{{ conversation.unread_count > 0 ? ' is-unread' : '' }}">
+                        {{ conversation.preview }}
+                    </span>
+                </div>
+
+                {% if conversation.unread_count > 0 %}
+                    <span class="tv-unread-badge">{{ conversation.unread_count }}</span>
+                {% endif %}
+            </a>
+        {% else %}
+            <div class="tv-conv-empty">
+                <p>Aucune conversation.</p>
+                <button type="button" class="tv-btn tv-btn-primary tv-btn-sm" data-open-user-picker>
+                    Nouvelle discussion
+                </button>
+            </div>
+        {% endfor %}
+    </nav>
+
+</aside>

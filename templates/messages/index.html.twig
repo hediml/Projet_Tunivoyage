@@ -1,0 +1,65 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Messages | TuniVoyage{% endblock %}
+
+{% block extra_stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}?v={{ "now"|date("U") }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/messenger.css') }}?v={{ "now"|date("U") }}">
+{% endblock %}
+
+{% block body %}
+<div class="tv-messenger-shell">
+    <div
+        class="tv-messenger-layout"
+        data-react-url-template="{{ path('app_messages_react_ajax', {'id': 999999})|replace({'999999': '__ID__'}) }}"
+        data-post-url-template="{{ path('app_forum_show', {'id': 999999})|replace({'999999': '__ID__'}) }}"
+    >
+        {# ── Sidebar ── #}
+        {% include 'messages/_sidebar.html.twig' with {
+            conversations: conversations,
+            available_users: available_users,
+            active_chat_id: 0
+        } %}
+
+        {# ── Empty welcome panel ── #}
+        <section class="tv-thread-panel tv-welcome-panel">
+            <div class="tv-welcome-card">
+                <div class="tv-welcome-illustration">
+                    <svg viewBox="0 0 120 120" width="100" height="100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="60" cy="60" r="56" fill="url(#wg)" opacity=".15"/>
+                        <path d="M20 45c0-8.284 6.716-15 15-15h50c8.284 0 15 6.716 15 15v25c0 8.284-6.716 15-15 15H55l-15 12v-12H35c-8.284 0-15-6.716-15-15V45z" fill="url(#wg)" opacity=".6"/>
+                        <circle cx="45" cy="57" r="4" fill="#1e5c52"/>
+                        <circle cx="60" cy="57" r="4" fill="#1e5c52"/>
+                        <circle cx="75" cy="57" r="4" fill="#1e5c52"/>
+                        <defs>
+                            <linearGradient id="wg" x1="20" y1="30" x2="100" y2="100" gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#1e5c52"/>
+                                <stop offset="1" stop-color="#4a9e8e"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <h2 class="tv-welcome-title">Vos Messages</h2>
+                <p class="tv-welcome-sub">
+                    Sélectionnez une conversation dans la liste ou démarrez une nouvelle discussion.
+                </p>
+                <div class="tv-welcome-actions">
+                    <button type="button" class="tv-btn tv-btn-primary" data-open-user-picker>
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" style="margin-right:6px">
+                            <path d="M19 11h-6V5a1 1 0 00-2 0v6H5a1 1 0 000 2h6v6a1 1 0 002 0v-6h6a1 1 0 000-2z"/>
+                        </svg>
+                        Nouvelle discussion
+                    </button>
+                    <a href="{{ path('app_forum_index') }}" class="tv-btn tv-btn-ghost">Aller au Forum</a>
+                </div>
+            </div>
+        </section>
+
+    </div>{# /.tv-messenger-layout #}
+</div>{# /.tv-messenger-shell #}
+{% endblock %}
+
+{% block javascripts %}
+    {% include 'messages/_list_scripts.html.twig' %}
+{% endblock %}

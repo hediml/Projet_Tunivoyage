@@ -1,0 +1,390 @@
+<script>
+    (() => {
+        const forumShell = document.querySelector('[data-forum-shell]');
+        if (!forumShell) {
+            return;
+        }
+
+        function escapeHtml(value) {
+            return String(value ?? '').replace(/[&<>"']/g, function (char) {
+                return ({
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    '"': '&quot;',
+                    "'": '&#039;'
+                })[char] || char;
+            });
+        }
+
+        function normalizeText(value) {
+            return String(value || '').trim().toLowerCase();
+        }
+
+        function getInitial(value) {
+            const text = String(value || '').trim();
+            return text ? text.charAt(0).toUpperCase() : 'U';
+        }
+
+        const shareUsers = JSON.parse(forumShell.dataset.shareUsers || '[]').map(function (user) {
+            const username = String(user.username || 'Utilisateur').trim() || 'Utilisateur';
+            const email = String(user.email || '').trim();
+
+            return {
+                id: Number(user.id || 0),
+                username: username,
+                email: email,
+                searchText: normalizeText(username + ' ' + email)
+            };
+        }).filter(function (user) {
+            return user.id > 0;
+        });
+
+        function setSharePanelState(panel, open) {
+            if (!panel) {
+                return;
+            }
+
+            if (open) {
+                panel.classList.add('is-open');
+                panel.removeAttribute('hidden');
+            } else {
+                panel.classList.remove('is-open');
+                panel.setAttribute('hidden', 'hidden');
+            }
+        }
+
+        function closePanels(selector, exceptId) {
+            document.querySelectorAll(selector).forEach(function (item) {
+                if (exceptId && item.id === exceptId) {
+                    return;
+                }
+                if (item.classList.contains('forum-share-panel')) {
+                    setSharePanelState(item, false);
+                } else {
+                    item.setAttribute('hidden', 'hidden');
+                }
+            });
+        }
+
+        document.querySelectorAll('.forum-share-panel').forEach(function (panel) {
+            setSharePanelState(panel, false);
+        });
+
+        document.addEventListener('click', function (event) {
+            const replyButton = event.target.closest('[data-reply-toggle]');
+            if (replyButton) {
+                const targetId = replyButton.dataset.target || '';
+                const focusId = replyButton.dataset.focus || '';
+                const form = document.getElementById(targetId);
+                if (form) {
+                    const isHidden = form.style.display === 'none' || form.style.display === '';
+                    form.style.display = isHidden ? 'flex' : 'none';
+                    if (isHidden && focusId) {
+                        const field = document.getElementById(focusId);
+                        if (field) {
+                            field.focus();
+                        }
+                    }
+                }
+            }
+
+            const reactionToggle = event.target.closest('[data-reaction-toggle]');
+            if (reactionToggle) {
+                const panelId = reactionToggle.dataset.reactionToggle || '';
+                const panel = document.getElementById(panelId);
+                if (panel) {
+                    const isHidden = panel.hasAttribute('hidden');
+                    closePanels('.forum-reaction-panel', panelId);
+                    closePanels('.forum-share-panel');
+                    closePanels('.forum-reactors-popover');
+
+                    if (isHidden) {
+                        panel.removeAttribute('hidden');
+                    } else {
+                        panel.setAttribute('hidden', 'hidden');
+                    }
+                }
+                return;
+            }
+
+            const reactorsToggle = event.target.closest('[data-reactors-toggle]');
+            if (reactorsToggle) {
+                const panelId = reactorsToggle.dataset.reactorsToggle || '';
+                const panel = document.getElementById(panelId);
+                if (panel) {
+                    const isHidden = panel.hasAttribute('hidden');
+                    closePanels('.forum-reactors-popover', panelId);
+                    closePanels('.forum-reaction-panel');
+                    closePanels('.forum-share-panel');
+
+                    if (isHidden) {
+                        panel.removeAttribute('hidden');
+                    } else {
+                        panel.setAttribute('hidden', 'hidden');
+                    }
+                }
+                return;
+            }
+
+            const commentToggle = event.target.closest('[data-comment-toggle]');
+            if (commentToggle) {
+                const panelId = commentToggle.dataset.commentToggle || '';
+                const panel = document.getElementById(panelId);
+                if (panel) {
+                    const isHidden = panel.hasAttribute('hidden');
+                    if (isHidden) {
+                        panel.removeAttribute('hidden');
+                        const field = panel.querySelector('textarea');
+                        if (field) {
+                            field.focus();
+                        }
+                    } else {
+                        panel.setAttribute('hidden', 'hidden');
+                    }
+                }
+                return;
+            }
+
+            const shareToggle = event.target.closest('[data-share-toggle]');
+            if (shareToggle) {
+                const panelId = shareToggle.dataset.shareToggle || '';
+                const panel = document.getElementById(panelId);
+                if (panel) {
+                    const isHidden = panel.hasAttribute('hidden');
+                    closePanels('.forum-share-panel', panelId);
+                    closePanels('.forum-reaction-panel');
+                    closePanels('.forum-reactors-popover');
+
+                    if (isHidden) {
+                        setSharePanelState(panel, true);
+                        const input = panel.querySelector('[data-share-search]');
+                        if (input) {
+                            input.focus();
+                        }
+                    } else {
+                        setSharePanelState(panel, false);
+                    }
+                }
+                return;
+            }
+
+            if (!event.target.closest('.forum-reaction-panel')) {
+                closePanels('.forum-reaction-panel');
+            }
+
+            if (!event.target.closest('.forum-share-panel')) {
+                closePanels('.forum-share-panel');
+            }
+
+            if (!event.target.closest('.forum-reactors-wrap')) {
+                closePanels('.forum-reactors-popover');
+            }
+        });
+
+        document.querySelectorAll('.forum-share-copy-btn').forEach(function (button) {
+            button.addEventListener('click', function () {
+                const relativeLink = button.dataset.postLink || '';
+                const absoluteLink = relativeLink.startsWith('http')
+                    ? relativeLink
+                    : window.location.origin + relativeLink;
+                const copyLabel = button.querySelector('[data-copy-label]');
+
+                if (!navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') {
+                    if (copyLabel) {
+                        copyLabel.textContent = 'Indisponible';
+                    }
+                    return;
+                }
+
+                navigator.clipboard.writeText(absoluteLink).then(function () {
+                    if (copyLabel) {
+                        copyLabel.textContent = 'Copie';
+                    }
+                    setTimeout(function () {
+                        if (copyLabel) {
+                            copyLabel.textContent = 'Copier le lien';
+                        }
+                    }, 1600);
+                }).catch(function () {
+                    if (copyLabel) {
+                        copyLabel.textContent = 'Erreur';
+                        setTimeout(function () {
+                            copyLabel.textContent = 'Copier le lien';
+                        }, 1600);
+                    }
+                });
+            });
+        });
+
+        document.querySelectorAll('[data-share-form]').forEach(function (form) {
+            const searchInput = form.querySelector('[data-share-search]');
+            const resultsBox = form.querySelector('[data-share-results]');
+            const selectedBox = form.querySelector('[data-share-selected-list]');
+            const hiddenFields = form.querySelector('[data-share-hidden-fields]');
+            const submitButton = form.querySelector('[data-share-submit]');
+            const feedback = form.querySelector('[data-share-feedback]');
+            const selectedIds = new Set();
+
+            if (!searchInput || !resultsBox || !selectedBox || !hiddenFields || !submitButton || !feedback) {
+                return;
+            }
+
+            function setFeedback(message, tone) {
+                feedback.textContent = message;
+                feedback.classList.remove('is-error', 'is-success');
+                if (tone) {
+                    feedback.classList.add('is-' + tone);
+                }
+            }
+
+            function renderSelections() {
+                const users = shareUsers.filter(function (user) {
+                    return selectedIds.has(user.id);
+                });
+
+                hiddenFields.innerHTML = users.map(function (user) {
+                    return '<input type="hidden" name="receiver_ids[]" value="' + user.id + '">';
+                }).join('');
+
+                selectedBox.hidden = users.length === 0;
+                selectedBox.innerHTML = users.map(function (user) {
+                    return '' +
+                        '<span class="forum-share-chip">' +
+                            '<span class="forum-share-avatar">' + escapeHtml(getInitial(user.username)) + '</span>' +
+                            '<span class="forum-share-chip-label">' + escapeHtml(user.username) + '</span>' +
+                            '<button type="button" class="forum-share-chip-remove" data-share-remove="' + user.id + '" aria-label="Retirer ' + escapeHtml(user.username) + '">x</button>' +
+                        '</span>';
+                }).join('');
+
+                submitButton.disabled = users.length === 0;
+            }
+
+            function renderResults() {
+                const query = normalizeText(searchInput.value);
+                const matches = shareUsers.filter(function (user) {
+                    return !selectedIds.has(user.id) && (!query || user.searchText.includes(query));
+                }).slice(0, 8);
+
+                if (matches.length === 0) {
+                    resultsBox.hidden = false;
+                    resultsBox.innerHTML = query
+                        ? '<div class="forum-share-empty">Aucun utilisateur correspondant.</div>'
+                        : '<div class="forum-share-empty">Aucune suggestion disponible.</div>';
+                    setFeedback(query ? 'Aucun resultat pour cette recherche.' : 'Aucune suggestion disponible.', query ? 'error' : '');
+                    return;
+                }
+
+                resultsBox.hidden = false;
+                resultsBox.innerHTML = matches.map(function (user) {
+                    return '' +
+                        '<button type="button" class="forum-share-result" data-share-result="' + user.id + '">' +
+                            '<div class="forum-share-user-main">' +
+                                '<span class="forum-share-avatar">' + escapeHtml(getInitial(user.username)) + '</span>' +
+                                '<span class="forum-share-user-copy">' +
+                                    '<span class="forum-share-username">' + escapeHtml(user.username) + '</span>' +
+                                    (user.email ? '<span class="forum-share-user-email">' + escapeHtml(user.email) + '</span>' : '') +
+                                '</span>' +
+                            '</div>' +
+                            '<span class="forum-share-result-action">Ajouter</span>' +
+                        '</button>';
+                }).join('');
+                setFeedback(query
+                    ? 'Choisissez un ou plusieurs utilisateurs.'
+                    : 'Suggestions de destinataires. Vous pouvez aussi rechercher par nom.');
+            }
+
+            form.addEventListener('click', function (event) {
+                const resultButton = event.target.closest('[data-share-result]');
+                if (resultButton) {
+                    selectedIds.add(Number(resultButton.dataset.shareResult || 0));
+                    searchInput.value = '';
+                    renderSelections();
+                    renderResults();
+                    searchInput.focus();
+                }
+
+                const removeButton = event.target.closest('[data-share-remove]');
+                if (removeButton) {
+                    selectedIds.delete(Number(removeButton.dataset.shareRemove || 0));
+                    renderSelections();
+                    renderResults();
+                    searchInput.focus();
+                }
+            });
+
+            searchInput.addEventListener('input', renderResults);
+
+            form.addEventListener('submit', function (event) {
+                if (selectedIds.size === 0) {
+                    event.preventDefault();
+                    setFeedback('Selectionnez au moins un utilisateur avant de partager.', 'error');
+                    searchInput.focus();
+                    return;
+                }
+
+                setFeedback('Partage en cours...');
+                submitButton.disabled = true;
+            });
+
+            renderSelections();
+            renderResults();
+        });
+
+        const imageInput = document.getElementById('forum-image-input');
+        const imageButton = document.getElementById('forum-image-btn');
+        const imageLabel = document.getElementById('forum-image-label');
+        const imagePreviewWrap = document.getElementById('forum-image-preview-wrap');
+        const imagePreview = document.getElementById('forum-image-preview');
+
+        if (imageButton && imageInput) {
+            imageButton.addEventListener('click', function () {
+                imageInput.click();
+            });
+        }
+
+        if (imageInput && imageLabel) {
+            imageInput.addEventListener('change', function () {
+                const selectedFile = imageInput.files && imageInput.files.length > 0 ? imageInput.files[0] : null;
+
+                if (!selectedFile) {
+                    imageLabel.textContent = 'Aucun fichier selectionne';
+                    if (imagePreviewWrap && imagePreview) {
+                        imagePreviewWrap.setAttribute('hidden', 'hidden');
+                        imagePreview.setAttribute('hidden', 'hidden');
+                        imagePreview.removeAttribute('src');
+                    }
+                    return;
+                }
+
+                imageLabel.textContent = selectedFile.name;
+
+                if (!imagePreviewWrap || !imagePreview || !selectedFile.type || selectedFile.type.indexOf('image/') !== 0) {
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = function (event) {
+                    imagePreview.src = String(event.target && event.target.result ? event.target.result : '');
+                    imagePreviewWrap.removeAttribute('hidden');
+                    imagePreview.removeAttribute('hidden');
+                };
+                reader.readAsDataURL(selectedFile);
+            });
+        }
+
+        function openCommentsFromHash() {
+            if (!window.location.hash) {
+                return;
+            }
+
+            const hashTarget = document.querySelector(window.location.hash);
+            if (hashTarget && (hashTarget.classList.contains('forum-comment-card') || hashTarget.classList.contains('forum-comment-panel'))) {
+                hashTarget.removeAttribute('hidden');
+            }
+        }
+
+        openCommentsFromHash();
+        window.addEventListener('hashchange', openCommentsFromHash);
+    })();
+</script>

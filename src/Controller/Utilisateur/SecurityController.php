@@ -18,7 +18,7 @@ final class SecurityController extends AbstractController
     ): Response
     {
         if ($this->getUser()) {
-            return $this->redirectToRoute($this->isGranted('ROLE_ADMIN') ? 'app_admin_dashboard' : 'app_home');
+            return $this->redirectToRoute('app_forum_index');
         }
 
         $lastUsername = $authenticationUtils->getLastUsername();

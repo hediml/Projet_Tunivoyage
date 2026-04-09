@@ -1,0 +1,49 @@
+<script>
+    (() => {
+        const searchInput          = document.getElementById('conversation-search');
+        const layout              = document.querySelector('.tv-messenger-layout');
+        const conversationRows     = Array.from(document.querySelectorAll('.tv-conv-row[data-name]'));
+        const userRows             = Array.from(document.querySelectorAll('.tv-conv-row[data-user-name]'));
+        const openUserPickerBtns   = Array.from(document.querySelectorAll('[data-open-user-picker]'));
+        const userPicker           = document.getElementById('user-picker');
+
+        /* ── User picker toggle ──────────────────────────── */
+        function toggleUserPicker() {
+            if (!userPicker) return;
+
+            const isHidden = userPicker.hasAttribute('hidden');
+            if (isHidden) {
+                userPicker.removeAttribute('hidden');
+                openUserPickerBtns.forEach(btn => btn.classList.add('is-open'));
+                layout?.classList.add('is-sidebar-open');
+            } else {
+                userPicker.setAttribute('hidden', 'hidden');
+                openUserPickerBtns.forEach(btn => btn.classList.remove('is-open'));
+                layout?.classList.remove('is-sidebar-open');
+            }
+        }
+
+        openUserPickerBtns.forEach(btn => btn.addEventListener('click', toggleUserPicker));
+
+        /* ── Search / filter ─────────────────────────────── */
+        if (searchInput) {
+            searchInput.addEventListener('input', () => {
+                const query = searchInput.value.trim().toLowerCase();
+
+                // Filter conversation rows
+                conversationRows.forEach(row => {
+                    const match = query === ''
+                        || (row.dataset.name    || '').includes(query)
+                        || (row.dataset.preview || '').includes(query);
+                    row.style.display = match ? '' : 'none';
+                });
+
+                // Filter user rows in picker
+                userRows.forEach(row => {
+                    const match = query === '' || (row.dataset.userName || '').includes(query);
+                    row.style.display = match ? '' : 'none';
+                });
+            });
+        }
+    })();
+</script>

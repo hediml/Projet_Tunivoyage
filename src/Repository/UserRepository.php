@@ -2,7 +2,11 @@
 
 namespace App\Repository;
 
+<<<<<<< HEAD
 use App\Entity\Utilisateur\User;
+=======
+use App\Entity\User;
+>>>>>>> origin/HEDI_WEB1
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;

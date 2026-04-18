@@ -8,6 +8,7 @@
         {% set image_path = product.image starts with 'http' or product.image starts with '/' ? product.image : asset(product.image|trim('/')) %}
     {% endif %}
 
+<<<<<<< HEAD
     <div class="module-harmony module-boutique">
         <section class="section-head">
             <div>
@@ -36,6 +37,44 @@
                     <div class="module-info-item"><strong>Description</strong><span>{{ product.description }}</span></div>
                     <div class="module-info-item"><strong>Statut</strong><span>{{ product.disponible ? 'Disponible' : 'Indisponible' }}</span></div>
                 </div>
+=======
+    <section class="section-head">
+        <div>
+            <span class="eyebrow">Boutique</span>
+            <h1>{{ product.nom }}</h1>
+            <p>{{ product.categorie ? product.categorie.service : 'Produit' }}</p>
+        </div>
+        <div class="action-row">
+            <a class="btn btn-soft" href="{{ path('app_boutique_client_cart') }}">Panier ({{ cart_count|default(0) }})</a>
+            <a class="btn btn-secondary" href="{{ path('app_boutique_client_index') }}">Retour</a>
+            <a class="btn btn-primary" href="{{ path('app_boutique_client_order', {'id': product.id}) }}">Commander</a>
+        </div>
+    </section>
+
+    <div class="panel">
+        <div class="form-grid">
+            <div>
+                {% if image_path %}
+                    <img src="{{ image_path }}" alt="{{ product.nom }}" style="width: 100%; max-width: 420px; border-radius: 22px; object-fit: cover;">
+                {% else %}
+                    <div class="trip-placeholder" style="min-height: 280px; border-radius: 22px;">Sans image</div>
+                {% endif %}
+            </div>
+            <div class="form-grid one-col">
+                <div><strong>Prix:</strong> {{ product.prixLabel }}</div>
+                <div><strong>Stock:</strong> {{ product.quantite }}</div>
+                <div><strong>Description:</strong> {{ product.description }}</div>
+                <div><strong>Statut:</strong> {{ product.disponible ? 'Disponible' : 'Indisponible' }}</div>
+                {% if product.disponible %}
+                    <form method="post" action="{{ path('app_boutique_client_cart_add', {'id': product.id}) }}" class="action-row">
+                        <input type="hidden" name="_token" value="{{ csrf_token('cart_add_' ~ product.id) }}">
+                        <input type="hidden" name="_redirect" value="{{ app.request.requestUri }}">
+                        <input type="hidden" name="quantity" value="1">
+                        <button class="btn btn-soft" type="submit">Ajouter au panier</button>
+                        <a class="btn btn-primary" href="{{ path('app_boutique_client_order', {'id': product.id}) }}">Commande rapide</a>
+                    </form>
+                {% endif %}
+>>>>>>> origin/HEDI_WEB1
             </div>
         </div>
     </div>

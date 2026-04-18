@@ -16,7 +16,10 @@
         "symfony/flex": "^2",
         "symfony/form": "6.4.*",
         "symfony/framework-bundle": "6.4.*",
+<<<<<<< HEAD
         "symfony/http-client": "6.4.*",
+=======
+>>>>>>> origin/HEDI_WEB1
         "symfony/mailer": "6.4.*",
         "symfony/password-hasher": "6.4.*",
         "symfony/property-access": "6.4.*",

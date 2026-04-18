@@ -17,10 +17,18 @@ class LigneCommande
 
     #[ORM\ManyToOne(inversedBy: 'lignes')]
     #[ORM\JoinColumn(name: 'idCommande', referencedColumnName: 'idCommande', nullable: false)]
+<<<<<<< HEAD
+=======
+    #[Assert\NotNull(message: 'La commande est obligatoire.')]
+>>>>>>> origin/HEDI_WEB1
     private ?Commande $commande = null;
 
     #[ORM\ManyToOne(inversedBy: 'lignesCommande')]
     #[ORM\JoinColumn(name: 'idMateriel', referencedColumnName: 'idMateriel', nullable: false)]
+<<<<<<< HEAD
+=======
+    #[Assert\NotNull(message: 'Le materiel est obligatoire.')]
+>>>>>>> origin/HEDI_WEB1
     private ?Materiel $materiel = null;
 
     #[ORM\Column]

@@ -15,12 +15,20 @@
         data-react-url-template="{{ path('app_messages_react_ajax', {'id': 999999})|replace({'999999': '__ID__'}) }}"
         data-post-url-template="{{ path('app_forum_show', {'id': 999999})|replace({'999999': '__ID__'}) }}"
     >
+<<<<<<< HEAD
+=======
+        {# ── Sidebar ── #}
+>>>>>>> origin/HEDI_WEB1
         {% include 'messages/_sidebar.html.twig' with {
             conversations: conversations,
             available_users: available_users,
             active_chat_id: 0
         } %}
 
+<<<<<<< HEAD
+=======
+        {# ── Empty welcome panel ── #}
+>>>>>>> origin/HEDI_WEB1
         <section class="tv-thread-panel tv-welcome-panel">
             <div class="tv-welcome-card">
                 <div class="tv-welcome-illustration">
@@ -40,7 +48,11 @@
                 </div>
                 <h2 class="tv-welcome-title">Vos Messages</h2>
                 <p class="tv-welcome-sub">
+<<<<<<< HEAD
                     Selectionnez une conversation ou demarrez une nouvelle discussion.
+=======
+                    Sélectionnez une conversation dans la liste ou démarrez une nouvelle discussion.
+>>>>>>> origin/HEDI_WEB1
                 </p>
                 <div class="tv-welcome-actions">
                     <button type="button" class="tv-btn tv-btn-primary" data-open-user-picker>
@@ -53,8 +65,14 @@
                 </div>
             </div>
         </section>
+<<<<<<< HEAD
     </div>
 </div>
+=======
+
+    </div>{# /.tv-messenger-layout #}
+</div>{# /.tv-messenger-shell #}
+>>>>>>> origin/HEDI_WEB1
 {% endblock %}
 
 {% block javascripts %}

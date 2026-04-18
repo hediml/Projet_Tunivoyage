@@ -2,7 +2,11 @@
 
 namespace App\Entity\Reclamation;
 
+<<<<<<< HEAD
 use App\Entity\Utilisateur\User;
+=======
+use App\Entity\User;
+>>>>>>> origin/HEDI_WEB1
 use App\Repository\Reclamation\ReclamationRepository;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
@@ -33,16 +37,36 @@ class Reclamation
 
     #[ORM\Column(type: 'text')]
     #[Assert\NotBlank(message: 'Le message est obligatoire.')]
+<<<<<<< HEAD
     #[Assert\Length(min: 10, minMessage: 'Le message doit contenir au moins 10 caracteres.')]
+=======
+    #[Assert\Length(
+        min: 10,
+        minMessage: 'Le message doit contenir au moins 10 caracteres.'
+    )]
+>>>>>>> origin/HEDI_WEB1
     private ?string $message = null;
 
     #[ORM\Column(name: 'nom_client', length: 100)]
     #[Assert\NotBlank(message: 'Le nom client est obligatoire.')]
+<<<<<<< HEAD
+=======
+    #[Assert\Length(
+        min: 3,
+        max: 100,
+        minMessage: 'Le nom client doit contenir au moins 3 caracteres.',
+        maxMessage: 'Le nom client ne doit pas depasser 100 caracteres.'
+    )]
+>>>>>>> origin/HEDI_WEB1
     private ?string $nomClient = null;
 
     #[ORM\Column(name: 'email_client', length: 150)]
     #[Assert\NotBlank(message: 'L email client est obligatoire.')]
     #[Assert\Email(message: 'Veuillez saisir un email valide.')]
+<<<<<<< HEAD
+=======
+    #[Assert\Length(max: 150, maxMessage: "L'email client ne doit pas depasser 150 caracteres.")]
+>>>>>>> origin/HEDI_WEB1
     private ?string $emailClient = null;
 
     #[ORM\Column(name: 'date_envoi', type: 'datetime', nullable: true)]
@@ -53,6 +77,10 @@ class Reclamation
     private ?string $statut = 'non_lu';
 
     #[ORM\Column(name: 'reponse_admin', type: 'text', nullable: true)]
+<<<<<<< HEAD
+=======
+    #[Assert\Length(max: 5000, maxMessage: 'La reponse admin ne doit pas depasser 5000 caracteres.')]
+>>>>>>> origin/HEDI_WEB1
     private ?string $reponseAdmin = null;
 
     #[ORM\ManyToOne(targetEntity: User::class)]
@@ -60,6 +88,10 @@ class Reclamation
     private ?User $user = null;
 
     #[ORM\Column(name: 'piece_jointe', length: 255, nullable: true)]
+<<<<<<< HEAD
+=======
+    #[Assert\Length(max: 255, maxMessage: 'La piece jointe ne doit pas depasser 255 caracteres.')]
+>>>>>>> origin/HEDI_WEB1
     private ?string $pieceJointe = null;
 
     public function __construct()

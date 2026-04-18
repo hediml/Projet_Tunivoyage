@@ -2,10 +2,18 @@
 
 namespace App\Controller\Boutique\Admin;
 
+<<<<<<< HEAD
 use App\Controller\Shared\SessionAccessControllerTrait;
 use App\Entity\Boutique\Commande;
 use App\Form\Boutique\CommandeType;
 use App\Repository\Boutique\CommandeRepository;
+=======
+use App\Controller\Shared\LegacySessionControllerTrait;
+use App\Entity\Boutique\Commande;
+use App\Form\Boutique\CommandeType;
+use App\Repository\Boutique\CommandeRepository;
+use App\Security\LegacySessionAuth;
+>>>>>>> origin/HEDI_WEB1
 use App\Service\Boutique\CommandeStockManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -17,6 +25,7 @@ use Symfony\Component\Routing\Attribute\Route;
 #[Route('/admin/boutique/commandes')]
 final class CommandeController extends AbstractController
 {
+<<<<<<< HEAD
     use SessionAccessControllerTrait;
 
     #[Route('', name: 'app_boutique_admin_order_index', methods: ['GET'])]
@@ -26,6 +35,14 @@ final class CommandeController extends AbstractController
     ): Response
     {
         if ($response = $this->requireAdmin($request)) {
+=======
+    use LegacySessionControllerTrait;
+
+    #[Route('', name: 'app_boutique_admin_order_index', methods: ['GET'])]
+    public function index(Request $request, CommandeRepository $commandeRepository, LegacySessionAuth $legacyAuth): Response
+    {
+        if ($response = $this->requireLegacyAdmin($legacyAuth, $request)) {
+>>>>>>> origin/HEDI_WEB1
             return $response;
         }
 
@@ -43,12 +60,18 @@ final class CommandeController extends AbstractController
     }
 
     #[Route('/{id}', name: 'app_boutique_admin_order_show', methods: ['GET'])]
+<<<<<<< HEAD
     public function show(
         Request $request,
         Commande $commande
     ): Response
     {
         if ($response = $this->requireAdmin($request)) {
+=======
+    public function show(Request $request, Commande $commande, LegacySessionAuth $legacyAuth): Response
+    {
+        if ($response = $this->requireLegacyAdmin($legacyAuth, $request)) {
+>>>>>>> origin/HEDI_WEB1
             return $response;
         }
 
@@ -62,9 +85,16 @@ final class CommandeController extends AbstractController
         Request $request,
         Commande $commande,
         EntityManagerInterface $entityManager,
+<<<<<<< HEAD
         CommandeStockManager $commandeStockManager,
     ): Response {
         if ($response = $this->requireAdmin($request)) {
+=======
+        LegacySessionAuth $legacyAuth,
+        CommandeStockManager $commandeStockManager,
+    ): Response {
+        if ($response = $this->requireLegacyAdmin($legacyAuth, $request)) {
+>>>>>>> origin/HEDI_WEB1
             return $response;
         }
 
@@ -99,9 +129,16 @@ final class CommandeController extends AbstractController
         Request $request,
         Commande $commande,
         EntityManagerInterface $entityManager,
+<<<<<<< HEAD
         CommandeStockManager $commandeStockManager,
     ): Response {
         if ($response = $this->requireAdmin($request)) {
+=======
+        LegacySessionAuth $legacyAuth,
+        CommandeStockManager $commandeStockManager,
+    ): Response {
+        if ($response = $this->requireLegacyAdmin($legacyAuth, $request)) {
+>>>>>>> origin/HEDI_WEB1
             return $response;
         }
 

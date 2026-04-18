@@ -17,7 +17,10 @@
     {% if share_users is not empty %}
         <form class="forum-share-form" action="{{ path('app_forum_share', {'id': post.id}) }}" method="post" data-share-form>
             <input type="hidden" name="return_to" value="{{ return_to }}">
+<<<<<<< HEAD
             <input type="hidden" name="_token" value="{{ csrf_token('share_forum_post_' ~ post.id) }}">
+=======
+>>>>>>> origin/HEDI_WEB1
 
             <div class="forum-share-search-row">
                 <input
@@ -33,6 +36,7 @@
             <div class="forum-share-selected-list" data-share-selected-list hidden></div>
             <div class="forum-share-hidden-fields" data-share-hidden-fields></div>
             <div class="forum-share-results" data-share-results hidden></div>
+<<<<<<< HEAD
             <label class="forum-share-note-label" for="share-note-{{ post.id }}">Ajouter un message</label>
             <textarea
                 id="share-note-{{ post.id }}"
@@ -42,6 +46,8 @@
                 maxlength="1000"
                 placeholder="Ajoutez un petit message pour accompagner ce partage..."
             ></textarea>
+=======
+>>>>>>> origin/HEDI_WEB1
             <div class="forum-share-feedback" data-share-feedback aria-live="polite">
                 Recherchez puis choisissez un ou plusieurs utilisateurs.
             </div>

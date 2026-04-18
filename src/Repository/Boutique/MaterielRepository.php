@@ -12,8 +12,11 @@ use Doctrine\Persistence\ManagerRegistry;
  */
 class MaterielRepository extends ServiceEntityRepository
 {
+<<<<<<< HEAD
     private const MIN_ASSISTANT_TOKEN_LENGTH = 3;
 
+=======
+>>>>>>> origin/HEDI_WEB1
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, Materiel::class);
@@ -45,6 +48,7 @@ class MaterielRepository extends ServiceEntityRepository
 
         return $qb->getQuery()->getResult();
     }
+<<<<<<< HEAD
 
     /**
      * @return Materiel[]
@@ -176,4 +180,6 @@ class MaterielRepository extends ServiceEntityRepository
 
         return $matches > 0;
     }
+=======
+>>>>>>> origin/HEDI_WEB1
 }

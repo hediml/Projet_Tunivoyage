@@ -1,0 +1,37 @@
+<div class="card-grid">
+    {% for destination in destinations %}
+        <article class="trip-card">
+            <div class="trip-image">
+                {% if destination.image %}
+                    <img src="{{ destination.image starts with 'http' ? destination.image : asset(destination.image|trim('/')) }}" alt="{{ destination.nom }}">
+                {% else %}
+                    <div class="trip-placeholder">Destination</div>
+                {% endif %}
+            </div>
+            <div class="trip-body">
+                <div class="pill-row">
+                    <span class="pill">{{ destination.typeDestination ? destination.typeDestination.nom : 'Sans type' }}</span>
+                    <span class="pill pill-soft">{{ destination.region }}</span>
+                </div>
+                <h3>{{ destination.nom }}</h3>
+                <p>{{ destination.description|slice(0, 130) }}{% if destination.description|length > 130 %}...{% endif %}</p>
+                <div class="meta-line">
+                    <span>{{ destination.ville }}</span>
+                    <span>{{ destination.dateVoyage ? destination.dateVoyage|date('d/m/Y H:i') : 'A definir' }}</span>
+                    <span class="rating-stars">{{ destination.note is not null ? destination.note ~ '/5' : 'Sans avis' }}</span>
+                </div>
+                <div class="action-row">
+                    <a class="btn btn-secondary btn-small" href="{{ path('app_destination_show', {'id': destination.id}) }}">Detail</a>
+                    <a class="btn btn-secondary btn-small" href="{{ path('app_destination_edit', {'id': destination.id}) }}">Modifier</a>
+                    {{ include('destination/admin/_delete_form.html.twig') }}
+                </div>
+            </div>
+        </article>
+    {% else %}
+        <article class="empty-state">
+            <h3>Aucune destination trouvee</h3>
+            <p>Ajoutez une destination ou changez les filtres de recherche.</p>
+        </article>
+    {% endfor %}
+</div>
+

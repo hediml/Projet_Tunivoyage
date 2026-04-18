@@ -3,13 +3,17 @@
 namespace App\Service\Shared;
 
 use Symfony\Component\HttpFoundation\File\UploadedFile;
+<<<<<<< HEAD
 use Symfony\Component\HttpKernel\KernelInterface;
+=======
+>>>>>>> origin/HEDI_WEB1
 use Symfony\Component\String\Slugger\SluggerInterface;
 
 final class UploadStorage
 {
     private string $uploadRoot;
 
+<<<<<<< HEAD
     public function __construct(
         KernelInterface $kernel,
     )
@@ -32,6 +36,15 @@ final class UploadStorage
         return $this->uploadRoot;
     }
 
+=======
+    public function __construct()
+    {
+        $configured = $_ENV['TUNIVOYAGE_UPLOAD_DIR'] ?? $_SERVER['TUNIVOYAGE_UPLOAD_DIR'] ?? getenv('TUNIVOYAGE_UPLOAD_DIR');
+        $root = trim((string) ($configured ?: 'C:/xampp/htdocs/tunivoyage_uploads'));
+        $this->uploadRoot = rtrim(str_replace('\\', '/', $root), '/');
+    }
+
+>>>>>>> origin/HEDI_WEB1
     public function storeUploadedFile(UploadedFile $uploadedFile, string $folder, SluggerInterface $slugger): string
     {
         $normalizedFolder = trim(str_replace('\\', '/', $folder), '/');
@@ -49,6 +62,10 @@ final class UploadStorage
 
         $uploadedFile->move($targetDirectory, $newFilename);
 
+<<<<<<< HEAD
         return sprintf('tunivoyages_uploads/%s/%s', $normalizedFolder, $newFilename);
+=======
+        return sprintf('tunivoyage_uploads/%s/%s', $normalizedFolder, $newFilename);
+>>>>>>> origin/HEDI_WEB1
     }
 }

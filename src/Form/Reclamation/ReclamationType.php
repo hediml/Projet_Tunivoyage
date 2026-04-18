@@ -57,6 +57,10 @@ class ReclamationType extends AbstractType
         $resolver->setDefaults([
             'data_class' => Reclamation::class,
             'admin_mode' => false,
+<<<<<<< HEAD
+=======
+            'attr' => ['novalidate' => 'novalidate'],
+>>>>>>> origin/HEDI_WEB1
         ]);
 
         $resolver->setAllowedTypes('admin_mode', 'bool');

@@ -2,8 +2,11 @@
 
 namespace App\Controller;
 
+<<<<<<< HEAD
 use App\Repository\Messages\MessageRepository;
 use App\Repository\ReservationRepository;
+=======
+>>>>>>> origin/HEDI_WEB1
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -11,6 +14,7 @@ use Symfony\Component\Routing\Attribute\Route;
 final class HomeController extends AbstractController
 {
     #[Route('/', name: 'app_home', methods: ['GET'])]
+<<<<<<< HEAD
     public function index(ReservationRepository $reservationRepository, MessageRepository $messageRepository): Response
     {
         if ($this->isGranted('ROLE_ADMIN')) {
@@ -37,6 +41,10 @@ final class HomeController extends AbstractController
             ]);
         }
 
+=======
+    public function index(): Response
+    {
+>>>>>>> origin/HEDI_WEB1
         return $this->redirectToRoute('app_forum_index');
     }
 }

@@ -8,9 +8,12 @@
 /var/
 /vendor/
 ###< symfony/framework-bundle ###
+<<<<<<< HEAD
 
 # IDE
 /.idea/
 /.sixth/
 *.swp
 *.swo
+=======
+>>>>>>> origin/HEDI_WEB1

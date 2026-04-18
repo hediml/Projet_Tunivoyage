@@ -2,7 +2,11 @@
 
 namespace App\Entity\Boutique;
 
+<<<<<<< HEAD
 use App\Entity\Utilisateur\User;
+=======
+use App\Entity\User;
+>>>>>>> origin/HEDI_WEB1
 use App\Repository\Boutique\CommandeRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -33,10 +37,28 @@ class Commande
 
     #[ORM\Column(length: 200)]
     #[Assert\NotBlank(message: 'Le nom est obligatoire.')]
+<<<<<<< HEAD
+=======
+    #[Assert\Length(
+        min: 2,
+        max: 200,
+        minMessage: 'Le nom doit contenir au moins 2 caracteres.',
+        maxMessage: 'Le nom ne doit pas depasser 200 caracteres.'
+    )]
+>>>>>>> origin/HEDI_WEB1
     private ?string $nom = null;
 
     #[ORM\Column(length: 200)]
     #[Assert\NotBlank(message: 'Le prenom est obligatoire.')]
+<<<<<<< HEAD
+=======
+    #[Assert\Length(
+        min: 2,
+        max: 200,
+        minMessage: 'Le prenom doit contenir au moins 2 caracteres.',
+        maxMessage: 'Le prenom ne doit pas depasser 200 caracteres.'
+    )]
+>>>>>>> origin/HEDI_WEB1
     private ?string $prenom = null;
 
     #[ORM\Column(name: 'CIN')]
@@ -50,9 +72,22 @@ class Commande
 
     #[ORM\Column(length: 200)]
     #[Assert\NotBlank(message: 'La localisation est obligatoire.')]
+<<<<<<< HEAD
     private ?string $localisation = null;
 
     #[ORM\Column(length: 20, nullable: true)]
+=======
+    #[Assert\Length(
+        min: 3,
+        max: 200,
+        minMessage: 'La localisation doit contenir au moins 3 caracteres.',
+        maxMessage: 'La localisation ne doit pas depasser 200 caracteres.'
+    )]
+    private ?string $localisation = null;
+
+    #[ORM\Column(length: 20, nullable: true)]
+    #[Assert\Length(max: 20, maxMessage: 'Le telephone ne doit pas depasser 20 caracteres.')]
+>>>>>>> origin/HEDI_WEB1
     #[Assert\Regex(
         pattern: '/^(?:\\+216\\s?)?[0-9]{8}$/',
         message: 'Le telephone doit contenir 8 chiffres, avec +216 optionnel.'
@@ -60,6 +95,10 @@ class Commande
     private ?string $telephone = null;
 
     #[ORM\Column(length: 100, nullable: true)]
+<<<<<<< HEAD
+=======
+    #[Assert\Length(max: 100, maxMessage: "L'email ne doit pas depasser 100 caracteres.")]
+>>>>>>> origin/HEDI_WEB1
     #[Assert\Email(message: 'Veuillez saisir un email valide.')]
     private ?string $email = null;
 

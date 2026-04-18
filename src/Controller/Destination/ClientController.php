@@ -2,6 +2,7 @@
 
 namespace App\Controller\Destination;
 
+<<<<<<< HEAD
 use App\Entity\Destination\Avis;
 use App\Entity\Destination\Destination;
 use App\Entity\Utilisateur\User;
@@ -14,17 +15,42 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
+=======
+use App\Entity\Avis;
+use App\Entity\Destination;
+use App\Entity\User;
+use App\Controller\Shared\LegacySessionControllerTrait;
+use App\Form\AvisType;
+use App\Repository\AvisRepository;
+use App\Repository\DestinationRepository;
+use App\Repository\ReservationRepository;
+use App\Repository\UserRepository;
+use App\Security\LegacySessionAuth;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+>>>>>>> origin/HEDI_WEB1
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
 final class ClientController extends AbstractController
 {
+<<<<<<< HEAD
+=======
+    use LegacySessionControllerTrait;
+
+>>>>>>> origin/HEDI_WEB1
     #[Route('/destinations', name: 'app_client_destination_index', methods: ['GET'])]
     public function destinations(
         Request $request,
         DestinationRepository $destinationRepository,
         \App\Repository\TypeDestinationRepository $typeDestinationRepository
+<<<<<<< HEAD
     ): Response {
+=======
+    ): Response
+    {
+>>>>>>> origin/HEDI_WEB1
         $search = trim((string) $request->query->get('search', ''));
         $region = trim((string) $request->query->get('region', ''));
         $difficulte = trim((string) $request->query->get('difficulte', ''));
@@ -47,6 +73,7 @@ final class ClientController extends AbstractController
         );
 
         if ($request->isXmlHttpRequest()) {
+<<<<<<< HEAD
             return $this->render('client/_destination_results.html.twig', [
                 'destinations' => $destinations,
                 'favorite_ids' => $this->getFavoriteDestinationIds(),
@@ -56,6 +83,15 @@ final class ClientController extends AbstractController
         return $this->render('client/destination_index.html.twig', [
             'destinations' => $destinations,
             'favorite_ids' => $this->getFavoriteDestinationIds(),
+=======
+            return $this->render('destination/client/_results.html.twig', [
+                'destinations' => $destinations,
+            ]);
+        }
+
+        return $this->render('destination/client/index.html.twig', [
+            'destinations' => $destinations,
+>>>>>>> origin/HEDI_WEB1
             'filters' => [
                 'search' => $search,
                 'region' => $region,
@@ -77,25 +113,42 @@ final class ClientController extends AbstractController
         Request $request,
         Destination $destination,
         AvisRepository $avisRepository,
+<<<<<<< HEAD
         ReservationRepository $reservationRepository,
         EntityManagerInterface $entityManager
     ): Response {
+=======
+        UserRepository $userRepository,
+        LegacySessionAuth $legacyAuth,
+        EntityManagerInterface $entityManager
+    ): Response
+    {
+>>>>>>> origin/HEDI_WEB1
         if ($destination->getStatut() === 'Archive') {
             throw $this->createNotFoundException();
         }
 
+<<<<<<< HEAD
         /** @var User|null $user */
         $user = $this->getUser();
         $canReview = false;
         $avis = null;
         $isFavorite = false;
+=======
+        $user = $this->getLegacyAuthenticatedUser($legacyAuth, $userRepository);
+        $canReview = false;
+        $avis = null;
+>>>>>>> origin/HEDI_WEB1
 
         if ($user instanceof User) {
             $canReview = true;
             $avis = $avisRepository->findOneByDestinationAndUser($destination, $user) ?? new Avis();
             $avis->setDestination($destination);
             $avis->setUser($user);
+<<<<<<< HEAD
             $isFavorite = $user->hasFavoriteDestination($destination);
+=======
+>>>>>>> origin/HEDI_WEB1
         }
 
         $form = null;
@@ -118,11 +171,16 @@ final class ClientController extends AbstractController
             return $this->redirectToRoute('app_client_destination_show', ['id' => $destination->getId()]);
         }
 
+<<<<<<< HEAD
         return $this->render('client/destination_show.html.twig', [
+=======
+        return $this->render('destination/client/show.html.twig', [
+>>>>>>> origin/HEDI_WEB1
             'destination' => $destination,
             'avis_list' => $avisRepository->findByDestination($destination),
             'avis_form' => $form,
             'can_review' => $canReview,
+<<<<<<< HEAD
             'is_favorite' => $isFavorite,
         ]);
     }
@@ -206,10 +264,35 @@ final class ClientController extends AbstractController
 
         return $this->render('client/my_reservations.html.twig', [
             'reservations' => $user ? $reservationRepository->findByUserId((int) $user->getId()) : [],
+=======
+        ]);
+    }
+
+    #[Route('/mes-reservations', name: 'app_client_my_reservations', methods: ['GET'])]
+    public function myReservations(
+        Request $request,
+        ReservationRepository $reservationRepository,
+        UserRepository $userRepository,
+        LegacySessionAuth $legacyAuth
+    ): Response
+    {
+        if ($response = $this->requireLegacyLogin($legacyAuth, $request)) {
+            return $response;
+        }
+
+        $user = $this->getLegacyAuthenticatedUser($legacyAuth, $userRepository);
+        if (!$user instanceof User) {
+            return $this->redirect($legacyAuth->getLoginUrl($request->getRequestUri()));
+        }
+
+        return $this->render('reservation/client/my_reservations.html.twig', [
+            'reservations' => $reservationRepository->findByUserId((int) $user->getId()),
+>>>>>>> origin/HEDI_WEB1
         ]);
     }
 
     #[Route('/profil', name: 'app_client_profile', methods: ['GET', 'POST'])]
+<<<<<<< HEAD
     public function profile(
         Request $request,
         EntityManagerInterface $entityManager,
@@ -251,6 +334,11 @@ final class ClientController extends AbstractController
                 'average_given' => $averageGiven,
             ],
         ]);
+=======
+    public function profile(LegacySessionAuth $legacyAuth): Response
+    {
+        return $this->redirect($legacyAuth->getProfileUrl());
+>>>>>>> origin/HEDI_WEB1
     }
 
     #[Route('/calendrier-voyages', name: 'app_client_calendar', methods: ['GET'])]
@@ -274,7 +362,11 @@ final class ClientController extends AbstractController
         $prev = $current->modify('-1 month');
         $next = $current->modify('+1 month');
 
+<<<<<<< HEAD
         return $this->render('client/calendar.html.twig', [
+=======
+        return $this->render('destination/client/calendar.html.twig', [
+>>>>>>> origin/HEDI_WEB1
             'current' => $current,
             'prev' => $prev,
             'next' => $next,
@@ -282,6 +374,7 @@ final class ClientController extends AbstractController
             'destinations' => $destinations,
         ]);
     }
+<<<<<<< HEAD
 
     /**
      * @return int[]
@@ -300,4 +393,6 @@ final class ClientController extends AbstractController
             $user->getFavoriteDestinations()->toArray()
         );
     }
+=======
+>>>>>>> origin/HEDI_WEB1
 }

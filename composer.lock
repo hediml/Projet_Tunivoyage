@@ -4,7 +4,11 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
+<<<<<<< HEAD
     "content-hash": "5a6914e4a2ced087f471df5650e9a136",
+=======
+    "content-hash": "5810339240529615ff3260a6db997a8a",
+>>>>>>> origin/HEDI_WEB1
     "packages": [
         {
             "name": "doctrine/collections",
@@ -2987,6 +2991,7 @@
             "time": "2026-03-25T17:41:29+00:00"
         },
         {
+<<<<<<< HEAD
             "name": "symfony/http-client",
             "version": "v6.4.36",
             "source": {
@@ -3163,6 +3168,8 @@
             "time": "2025-04-29T11:18:49+00:00"
         },
         {
+=======
+>>>>>>> origin/HEDI_WEB1
             "name": "symfony/http-foundation",
             "version": "v6.4.35",
             "source": {

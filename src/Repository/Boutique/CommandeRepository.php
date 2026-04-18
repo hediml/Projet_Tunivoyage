@@ -3,7 +3,11 @@
 namespace App\Repository\Boutique;
 
 use App\Entity\Boutique\Commande;
+<<<<<<< HEAD
 use App\Entity\Utilisateur\User;
+=======
+use App\Entity\User;
+>>>>>>> origin/HEDI_WEB1
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -59,6 +63,7 @@ class CommandeRepository extends ServiceEntityRepository
             ->getQuery()
             ->getResult();
     }
+<<<<<<< HEAD
 
     public function countForUser(User $user): int
     {
@@ -70,4 +75,6 @@ class CommandeRepository extends ServiceEntityRepository
             ->getQuery()
             ->getSingleScalarResult();
     }
+=======
+>>>>>>> origin/HEDI_WEB1
 }

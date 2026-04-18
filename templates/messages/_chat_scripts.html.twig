@@ -10,8 +10,11 @@
         const attachmentLabel     = document.getElementById('attachment-label');
         const attachmentMeta      = document.getElementById('attachment-meta');
         const clearAttachmentBtn  = document.getElementById('clear-attachment-btn');
+<<<<<<< HEAD
         const composerError       = document.getElementById('chat-form-error');
         const composerFieldWrap   = chatInput ? chatInput.closest('.tv-composer-field-wrap') : null;
+=======
+>>>>>>> origin/HEDI_WEB1
         const sendUrl             = shell.dataset.sendUrl;
         const syncUrl             = shell.dataset.syncUrl;
         const reactUrlTemplate    = shell.dataset.reactUrlTemplate;
@@ -48,6 +51,7 @@
         let lastId = Number((lastMessageRow && lastMessageRow.dataset ? lastMessageRow.dataset.id : 0) || 0);
         let threadSearchMatches = [];
         let threadSearchIndex = -1;
+<<<<<<< HEAD
         const voiceWaveBars = [10, 18, 25, 15, 22, 28, 17, 11, 20, 30, 19, 13, 24, 16, 9];
         const initializedVoiceNotes = new WeakSet();
         const renderedMessageIds = new Set(
@@ -55,6 +59,8 @@
                 .map(row => Number(row.dataset.id || 0))
                 .filter(id => Number.isInteger(id) && id > 0)
         );
+=======
+>>>>>>> origin/HEDI_WEB1
 
         // Scroll to bottom on load
         chatBox.scrollTop = chatBox.scrollHeight;
@@ -66,6 +72,7 @@
             chatInput.style.height = Math.min(chatInput.scrollHeight, 180) + 'px';
         }
 
+<<<<<<< HEAD
         function showComposerError(message) {
             if (!composerError) {
                 alert(message);
@@ -89,6 +96,8 @@
             }
         }
 
+=======
+>>>>>>> origin/HEDI_WEB1
         function escapeHtml(value) {
             return String(value || '')
                 .replace(/&/g, '&amp;')
@@ -98,6 +107,7 @@
                 .replace(/'/g, '&#039;');
         }
 
+<<<<<<< HEAD
         function formatVoiceTime(totalSeconds) {
             const safeSeconds = Number.isFinite(totalSeconds) && totalSeconds > 0
                 ? Math.round(totalSeconds)
@@ -230,13 +240,19 @@
         }
 
         function renderAttachment(message, isMe) {
+=======
+        function renderAttachment(message) {
+>>>>>>> origin/HEDI_WEB1
             if (!message.file_url) return '';
             if (message.file_is_image) {
                 return '<div class="tv-attachment"><img src="' + escapeHtml(message.file_url) + '" alt="Piece jointe" class="tv-attachment-img"></div>';
             }
+<<<<<<< HEAD
             if (message.file_is_audio) {
                 return renderVoiceAttachment(message, isMe);
             }
+=======
+>>>>>>> origin/HEDI_WEB1
             const filename = String(message.file_name || '').trim();
             return '' +
                 '<div class="tv-attachment">' +
@@ -277,6 +293,7 @@
             return '<div class="tv-reaction-bar" data-message-reaction-bar="' + Number(message.id_message) + '">' + buttons + '</div>';
         }
 
+<<<<<<< HEAD
         function renderDeleteForm(message, isMe) {
             if (!isMe) {
                 return '';
@@ -299,6 +316,8 @@
                 '</form>';
         }
 
+=======
+>>>>>>> origin/HEDI_WEB1
         function updateAttachmentState() {
             if (!attachmentInput || !attachmentLabel) return;
             const hasFile = attachmentInput.files && attachmentInput.files.length > 0;
@@ -309,6 +328,7 @@
             }
 
             const file = attachmentInput.files[0];
+<<<<<<< HEAD
             if (isAudioFileType(file)) {
                 clearAttachmentSelection();
                 alert('Les messages vocaux ne sont plus autorises.');
@@ -338,6 +358,11 @@
 
             attachmentInput.value = '';
             updateAttachmentState();
+=======
+            const sizeInKb = Math.max(1, Math.round((Number(file.size) || 0) / 1024));
+            attachmentLabel.textContent = 'Piece jointe: ' + file.name + ' (' + sizeInKb + ' Ko)';
+            if (attachmentMeta) attachmentMeta.hidden = false;
+>>>>>>> origin/HEDI_WEB1
         }
 
         function setUserPickerOpen(open) {
@@ -410,7 +435,11 @@
 
         function getMessageSearchText(row) {
             const chunks = [];
+<<<<<<< HEAD
             row.querySelectorAll('.tv-bubble-text, .tv-shared-post-body, .tv-attachment-file-name, .tv-attachment-audio-link').forEach(function (node) {
+=======
+            row.querySelectorAll('.tv-bubble-text, .tv-shared-post-body, .tv-attachment-file-name').forEach(function (node) {
+>>>>>>> origin/HEDI_WEB1
                 const text = normalizeText(node.textContent);
                 if (text !== '') {
                     chunks.push(text);
@@ -564,6 +593,7 @@
         }
 
         function appendMessage(message) {
+<<<<<<< HEAD
             const messageId = Number(message && message.id_message ? message.id_message : 0);
             if (!Number.isInteger(messageId) || messageId <= 0) {
                 return;
@@ -577,6 +607,8 @@
                 return;
             }
 
+=======
+>>>>>>> origin/HEDI_WEB1
             // Remove empty state if present
             const emptyState = chatBox.querySelector('.tv-empty-chat');
             if (emptyState) {
@@ -586,7 +618,11 @@
             const isMe = Number(message.sender_id) === currentUserId;
 
             const row = document.createElement('div');
+<<<<<<< HEAD
             row.dataset.id  = String(messageId);
+=======
+            row.dataset.id  = String(message.id_message);
+>>>>>>> origin/HEDI_WEB1
             row.className   = 'tv-msg-row ' + (isMe ? 'tv-msg-me' : 'tv-msg-other');
 
             // Avatar for other user
@@ -603,20 +639,30 @@
                     ? '<div class="tv-bubble-text">' + escapeHtml(message.content).replace(/\n/g, '<br>') + '</div>'
                     : '') +
                 renderSharedPost(message) +
+<<<<<<< HEAD
                 renderAttachment(message, isMe) +
                 renderReactionBar(message) +
                 renderDeleteForm(message, isMe) +
+=======
+                renderAttachment(message) +
+                renderReactionBar(message) +
+>>>>>>> origin/HEDI_WEB1
                 '<time class="tv-bubble-time">' + escapeHtml(message.created_at) + '</time>';
 
             row.innerHTML = avatarHtml;
             row.appendChild(bubble);
             chatBox.appendChild(row);
+<<<<<<< HEAD
             initializeVoiceNotes(row);
 
             renderedMessageIds.add(messageId);
             if (messageId > lastId) {
                 lastId = messageId;
             }
+=======
+
+            lastId = Number(message.id_message);
+>>>>>>> origin/HEDI_WEB1
 
             if (threadSearchPanel && !threadSearchPanel.hasAttribute('hidden') && threadSearchInput && normalizeText(threadSearchInput.value) !== '') {
                 runMessageSearch();
@@ -658,7 +704,12 @@
 
         if (clearAttachmentBtn && attachmentInput) {
             clearAttachmentBtn.addEventListener('click', () => {
+<<<<<<< HEAD
                 clearAttachmentSelection();
+=======
+                attachmentInput.value = '';
+                updateAttachmentState();
+>>>>>>> origin/HEDI_WEB1
                 if (chatInput) {
                     chatInput.focus();
                 }
@@ -722,12 +773,16 @@
             });
         }
 
+<<<<<<< HEAD
         chatInput.addEventListener('input', () => {
             syncComposerHeight();
             if (String(chatInput.value || '').trim()) {
                 clearComposerError();
             }
         });
+=======
+        chatInput.addEventListener('input', syncComposerHeight);
+>>>>>>> origin/HEDI_WEB1
         chatInput.addEventListener('keydown', event => {
             if (event.key === 'Enter' && !event.shiftKey) {
                 event.preventDefault();
@@ -735,6 +790,7 @@
             }
         });
         syncComposerHeight();
+<<<<<<< HEAD
         initializeVoiceNotes(chatBox);
 
         chatForm.addEventListener('submit', event => {
@@ -751,6 +807,14 @@
             }
 
             clearComposerError();
+=======
+
+        chatForm.addEventListener('submit', event => {
+            event.preventDefault();
+            const formData = new FormData(chatForm);
+            const hasAttachment = !!(attachmentInput && attachmentInput.files && attachmentInput.files.length > 0);
+            if (!String(formData.get('content') || '').trim() && !hasAttachment) return;
+>>>>>>> origin/HEDI_WEB1
 
             // Optimistic disable send button
             const sendBtn = chatForm.querySelector('.tv-send-btn');
@@ -765,6 +829,7 @@
                 .then(parseJsonResponse)
                 .then(data => {
                     if (!data.success) {
+<<<<<<< HEAD
                         const errors = Array.isArray(data.form_errors)
                             ? data.form_errors
                                 .map(message => String(message || '').trim())
@@ -778,6 +843,14 @@
                         return;
                     }
                     clearComposerError();
+=======
+                        const details = Array.isArray(data.form_errors) && data.form_errors.length
+                            ? '\n\n' + data.form_errors.join('\n')
+                            : '';
+                        alert((data.error || 'Impossible d envoyer le message.') + details);
+                        return;
+                    }
+>>>>>>> origin/HEDI_WEB1
                     chatInput.value = '';
                     if (attachmentInput) {
                         attachmentInput.value = '';
@@ -792,7 +865,11 @@
                     }
                 })
                 .catch(err => {
+<<<<<<< HEAD
                     showComposerError((err && err.message) ? err.message : 'Erreur lors de l envoi du message.');
+=======
+                    alert((err && err.message) ? err.message : 'Erreur lors de l envoi du message.');
+>>>>>>> origin/HEDI_WEB1
                 })
                 .finally(() => {
                     if (sendBtn) sendBtn.disabled = false;
@@ -800,7 +877,10 @@
         });
 
         updateAttachmentState();
+<<<<<<< HEAD
         clearComposerError();
+=======
+>>>>>>> origin/HEDI_WEB1
         closeMessageSearch(true);
 
         // Reaction clicks (delegated)

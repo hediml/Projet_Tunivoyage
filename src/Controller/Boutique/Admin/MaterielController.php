@@ -2,11 +2,19 @@
 
 namespace App\Controller\Boutique\Admin;
 
+<<<<<<< HEAD
 use App\Controller\Shared\SessionAccessControllerTrait;
+=======
+use App\Controller\Shared\LegacySessionControllerTrait;
+>>>>>>> origin/HEDI_WEB1
 use App\Entity\Boutique\Materiel;
 use App\Form\Boutique\MaterielType;
 use App\Repository\Boutique\CategorieRepository;
 use App\Repository\Boutique\MaterielRepository;
+<<<<<<< HEAD
+=======
+use App\Security\LegacySessionAuth;
+>>>>>>> origin/HEDI_WEB1
 use App\Service\Shared\UploadStorage;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -19,15 +27,26 @@ use Symfony\Component\String\Slugger\SluggerInterface;
 #[Route('/admin/boutique/materiels')]
 final class MaterielController extends AbstractController
 {
+<<<<<<< HEAD
     use SessionAccessControllerTrait;
+=======
+    use LegacySessionControllerTrait;
+>>>>>>> origin/HEDI_WEB1
 
     #[Route('', name: 'app_boutique_admin_product_index', methods: ['GET'])]
     public function index(
         Request $request,
         MaterielRepository $materielRepository,
+<<<<<<< HEAD
         CategorieRepository $categorieRepository
     ): Response {
         if ($response = $this->requireAdmin($request)) {
+=======
+        CategorieRepository $categorieRepository,
+        LegacySessionAuth $legacyAuth,
+    ): Response {
+        if ($response = $this->requireLegacyAdmin($legacyAuth, $request)) {
+>>>>>>> origin/HEDI_WEB1
             return $response;
         }
 
@@ -49,15 +68,27 @@ final class MaterielController extends AbstractController
     public function new(
         Request $request,
         EntityManagerInterface $entityManager,
+<<<<<<< HEAD
         UploadStorage $uploadStorage,
         SluggerInterface $slugger,
     ): Response {
         if ($response = $this->requireAdmin($request)) {
+=======
+        LegacySessionAuth $legacyAuth,
+        UploadStorage $uploadStorage,
+        SluggerInterface $slugger,
+    ): Response {
+        if ($response = $this->requireLegacyAdmin($legacyAuth, $request)) {
+>>>>>>> origin/HEDI_WEB1
             return $response;
         }
 
         $materiel = new Materiel();
+<<<<<<< HEAD
         $materiel->setIdUser($this->getAuthenticatedUser()?->getId());
+=======
+        $materiel->setIdUser($legacyAuth->getUserId());
+>>>>>>> origin/HEDI_WEB1
         $form = $this->createForm(MaterielType::class, $materiel);
         $form->handleRequest($request);
 
@@ -77,12 +108,18 @@ final class MaterielController extends AbstractController
     }
 
     #[Route('/{id}', name: 'app_boutique_admin_product_show', methods: ['GET'])]
+<<<<<<< HEAD
     public function show(
         Request $request,
         Materiel $materiel
     ): Response
     {
         if ($response = $this->requireAdmin($request)) {
+=======
+    public function show(Request $request, Materiel $materiel, LegacySessionAuth $legacyAuth): Response
+    {
+        if ($response = $this->requireLegacyAdmin($legacyAuth, $request)) {
+>>>>>>> origin/HEDI_WEB1
             return $response;
         }
 
@@ -96,10 +133,18 @@ final class MaterielController extends AbstractController
         Request $request,
         Materiel $materiel,
         EntityManagerInterface $entityManager,
+<<<<<<< HEAD
         UploadStorage $uploadStorage,
         SluggerInterface $slugger,
     ): Response {
         if ($response = $this->requireAdmin($request)) {
+=======
+        LegacySessionAuth $legacyAuth,
+        UploadStorage $uploadStorage,
+        SluggerInterface $slugger,
+    ): Response {
+        if ($response = $this->requireLegacyAdmin($legacyAuth, $request)) {
+>>>>>>> origin/HEDI_WEB1
             return $response;
         }
 
@@ -109,7 +154,11 @@ final class MaterielController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $this->handleImage($form->get('imageFile')->getData(), $materiel, $uploadStorage, $slugger);
             if (!$materiel->getIdUser()) {
+<<<<<<< HEAD
                 $materiel->setIdUser($this->getAuthenticatedUser()?->getId());
+=======
+                $materiel->setIdUser($legacyAuth->getUserId());
+>>>>>>> origin/HEDI_WEB1
             }
             $entityManager->flush();
             $this->addFlash('success', 'Materiel modifie avec succes.');
@@ -127,9 +176,16 @@ final class MaterielController extends AbstractController
     public function delete(
         Request $request,
         Materiel $materiel,
+<<<<<<< HEAD
         EntityManagerInterface $entityManager
     ): Response {
         if ($response = $this->requireAdmin($request)) {
+=======
+        EntityManagerInterface $entityManager,
+        LegacySessionAuth $legacyAuth,
+    ): Response {
+        if ($response = $this->requireLegacyAdmin($legacyAuth, $request)) {
+>>>>>>> origin/HEDI_WEB1
             return $response;
         }
 

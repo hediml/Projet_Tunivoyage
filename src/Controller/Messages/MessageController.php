@@ -4,7 +4,11 @@ namespace App\Controller\Messages;
 
 use App\Entity\Forum\Reaction;
 use App\Entity\Messages\Message;
+<<<<<<< HEAD
 use App\Entity\Utilisateur\User;
+=======
+use App\Entity\User;
+>>>>>>> origin/HEDI_WEB1
 use App\Form\Messages\MessageType;
 use App\Repository\Messages\MessageRepository;
 use App\Repository\UserRepository;
@@ -12,11 +16,18 @@ use App\Service\Messages\MessagingService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
+<<<<<<< HEAD
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
+=======
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RedirectResponse;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Attribute\Route;
+>>>>>>> origin/HEDI_WEB1
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
@@ -47,7 +58,10 @@ final class MessageController extends AbstractController
         int $id,
         MessagingService $messagingService,
         UserRepository $userRepository,
+<<<<<<< HEAD
         CsrfTokenManagerInterface $csrfTokenManager,
+=======
+>>>>>>> origin/HEDI_WEB1
         #[CurrentUser] ?User $viewer,
     ): Response {
         if (!$viewer instanceof User) {
@@ -58,6 +72,7 @@ final class MessageController extends AbstractController
 
         if (!$otherUser instanceof User || (int) $otherUser->getId() === (int) $viewer->getId()) {
             $this->addFlash('error', 'Destinataire invalide.');
+<<<<<<< HEAD
             return $this->redirectToRoute('app_messages_index');
         }
 
@@ -67,6 +82,14 @@ final class MessageController extends AbstractController
 
         return $this->render('messages/chat.html.twig', [
             'messages' => $messages,
+=======
+
+            return $this->redirectToRoute('app_messages_index');
+        }
+
+        return $this->render('messages/chat.html.twig', [
+            'messages' => $messagingService->buildChat($viewer, $otherUser),
+>>>>>>> origin/HEDI_WEB1
             'other_user' => $otherUser,
             'current_user' => $viewer,
             'conversations' => $messagingService->buildConversationList($viewer),
@@ -76,19 +99,30 @@ final class MessageController extends AbstractController
         ]);
     }
 
+<<<<<<< HEAD
     #[Route('/chat/{id}/send', name: 'app_messages_send_ajax', methods: ['POST'])]
+=======
+    #[Route('/chat/{id}/send', name: 'app_messages_send_ajax', methods: ['POST'], requirements: ['id' => '\d+'])]
+>>>>>>> origin/HEDI_WEB1
     #[IsGranted('ROLE_USER')]
     public function sendAjax(
         Request $request,
         int $id,
         MessagingService $messagingService,
         UserRepository $userRepository,
+<<<<<<< HEAD
         CsrfTokenManagerInterface $csrfTokenManager,
+=======
+>>>>>>> origin/HEDI_WEB1
         #[CurrentUser] ?User $viewer,
     ): Response {
         $otherUser = $userRepository->find($id);
         if (!$viewer instanceof User || !$otherUser instanceof User) {
+<<<<<<< HEAD
             return $this->json(['success' => false, 'error' => 'Destinataire invalide.'], 422);
+=======
+            return $this->json(['success' => false, 'error' => 'Destinataire invalide.'], Response::HTTP_UNPROCESSABLE_ENTITY);
+>>>>>>> origin/HEDI_WEB1
         }
 
         $form = $this->createForm(MessageType::class);
@@ -97,12 +131,21 @@ final class MessageController extends AbstractController
         if (!$form->isSubmitted() || !$form->isValid()) {
             return $this->json([
                 'success' => false,
+<<<<<<< HEAD
                 'error' => $this->firstFormError($form, 'Impossible d\'envoyer le message.'),
             ], 422);
         }
 
         $data = (array) $form->getData();
 
+=======
+                'error' => $this->firstFormError($form, 'Impossible d envoyer le message.'),
+                'form_errors' => $this->allFormErrors($form),
+            ], Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
+        $data = (array) $form->getData();
+>>>>>>> origin/HEDI_WEB1
         try {
             $result = $messagingService->sendMessage(
                 $viewer,
@@ -111,6 +154,7 @@ final class MessageController extends AbstractController
                 $form->get('attachment')->getData()
             );
         } catch (\Throwable $e) {
+<<<<<<< HEAD
             return $this->json(['success' => false, 'error' => 'Upload impossible: ' . $e->getMessage()], 422);
         }
 
@@ -120,6 +164,23 @@ final class MessageController extends AbstractController
 
         $payloads = $messagingService->syncConversation($viewer, $otherUser, max(0, (int)$result->getId() - 1));
         $payloads = $this->enrichChatPayloads($payloads, $csrfTokenManager);
+=======
+            return $this->json([
+                'success' => false,
+                'error' => 'Upload impossible: '.$e->getMessage(),
+            ], Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
+        if (!$result instanceof Message) {
+            return $this->json(['success' => false, 'error' => $result], Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
+        if (!$request->isXmlHttpRequest()) {
+            return $this->redirectToRoute('app_messages_chat', ['id' => (int) $otherUser->getId()]);
+        }
+
+        $payloads = $messagingService->syncConversation($viewer, $otherUser, max(0, (int) $result->getId() - 1));
+>>>>>>> origin/HEDI_WEB1
 
         return $this->json([
             'success' => true,
@@ -134,7 +195,10 @@ final class MessageController extends AbstractController
         int $id,
         MessagingService $messagingService,
         UserRepository $userRepository,
+<<<<<<< HEAD
         CsrfTokenManagerInterface $csrfTokenManager,
+=======
+>>>>>>> origin/HEDI_WEB1
         #[CurrentUser] ?User $viewer,
     ): JsonResponse {
         $otherUser = $userRepository->find($id);
@@ -142,6 +206,7 @@ final class MessageController extends AbstractController
             return $this->json([], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
+<<<<<<< HEAD
         return $this->json($this->enrichChatPayloads(
             $messagingService->syncConversation($viewer, $otherUser, max(0, $request->query->getInt('last_id', 0))),
             $csrfTokenManager
@@ -149,6 +214,13 @@ final class MessageController extends AbstractController
     }
 
     // Les autres méthodes (react, deleteMessage, etc.) restent inchangées
+=======
+        return $this->json(
+            $messagingService->syncConversation($viewer, $otherUser, max(0, $request->query->getInt('last_id', 0)))
+        );
+    }
+
+>>>>>>> origin/HEDI_WEB1
     #[Route('/{id}/react', name: 'app_messages_react_ajax', methods: ['POST'], requirements: ['id' => '\d+'])]
     #[IsGranted('ROLE_USER')]
     public function react(
@@ -167,10 +239,17 @@ final class MessageController extends AbstractController
             return $this->json(['success' => false, 'error' => 'Message introuvable.'], Response::HTTP_NOT_FOUND);
         }
 
+<<<<<<< HEAD
         $senderId = (int) ($message->getSender()?->getId() ?? 0);
         $receiverId = (int) ($message->getReceiver()?->getId() ?? 0);
         $viewerId = (int) ($viewer->getId() ?? 0);
 
+=======
+        // Only allow reacting to messages in viewer's conversations
+        $senderId = (int) ($message->getSender()?->getId() ?? 0);
+        $receiverId = (int) ($message->getReceiver()?->getId() ?? 0);
+        $viewerId = (int) ($viewer->getId() ?? 0);
+>>>>>>> origin/HEDI_WEB1
         if ($viewerId <= 0 || ($viewerId !== $senderId && $viewerId !== $receiverId)) {
             return $this->json(['success' => false, 'error' => 'Action interdite.'], Response::HTTP_FORBIDDEN);
         }
@@ -187,9 +266,17 @@ final class MessageController extends AbstractController
 
         if (!$request->isXmlHttpRequest()) {
             $otherUserId = $viewerId === $senderId ? $receiverId : $senderId;
+<<<<<<< HEAD
             return $otherUserId > 0
                 ? $this->redirectToRoute('app_messages_chat', ['id' => $otherUserId])
                 : $this->redirectToRoute('app_messages_index');
+=======
+            if ($otherUserId > 0) {
+                return $this->redirectToRoute('app_messages_chat', ['id' => $otherUserId]);
+            }
+
+            return $this->redirectToRoute('app_messages_index');
+>>>>>>> origin/HEDI_WEB1
         }
 
         return $this->json([
@@ -220,6 +307,7 @@ final class MessageController extends AbstractController
 
         if ($this->isCsrfTokenValid('delete_message_'.$message->getId(), (string) $request->request->get('_token'))) {
             $messagingService->deleteMessage($message);
+<<<<<<< HEAD
             $this->addFlash('success', 'Message supprimé avec succès.');
         }
 
@@ -230,11 +318,25 @@ final class MessageController extends AbstractController
     }
 
     // Méthodes privées inchangées
+=======
+            $this->addFlash('success', 'Message supprime avec succes.');
+        }
+
+        $otherUserId = $viewerId === $senderId ? $receiverId : $senderId;
+        if ($otherUserId > 0) {
+            return $this->redirectToRoute('app_messages_chat', ['id' => $otherUserId]);
+        }
+
+        return $this->redirectToRoute('app_messages_index');
+    }
+
+>>>>>>> origin/HEDI_WEB1
     private function firstFormError(FormInterface $form, string $fallback): string
     {
         foreach ($form->getErrors(true) as $error) {
             return $error->getMessage();
         }
+<<<<<<< HEAD
         return $fallback;
     }
 
@@ -251,5 +353,25 @@ final class MessageController extends AbstractController
 
             return $payload;
         }, $payloads);
+=======
+
+        return $fallback;
+    }
+
+    /**
+     * @return string[]
+     */
+    private function allFormErrors(FormInterface $form): array
+    {
+        $errors = [];
+        foreach ($form->getErrors(true) as $error) {
+            $message = trim((string) $error->getMessage());
+            if ($message !== '') {
+                $errors[] = $message;
+            }
+        }
+
+        return array_values(array_unique($errors));
+>>>>>>> origin/HEDI_WEB1
     }
 }

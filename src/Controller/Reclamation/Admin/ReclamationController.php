@@ -2,10 +2,18 @@
 
 namespace App\Controller\Reclamation\Admin;
 
+<<<<<<< HEAD
 use App\Controller\Shared\SessionAccessControllerTrait;
 use App\Entity\Reclamation\Reclamation;
 use App\Form\Reclamation\ReclamationType;
 use App\Repository\Reclamation\ReclamationRepository;
+=======
+use App\Controller\Shared\LegacySessionControllerTrait;
+use App\Entity\Reclamation\Reclamation;
+use App\Form\Reclamation\ReclamationType;
+use App\Repository\Reclamation\ReclamationRepository;
+use App\Security\LegacySessionAuth;
+>>>>>>> origin/HEDI_WEB1
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -15,14 +23,25 @@ use Symfony\Component\Routing\Attribute\Route;
 #[Route('/admin/reclamations')]
 final class ReclamationController extends AbstractController
 {
+<<<<<<< HEAD
     use SessionAccessControllerTrait;
+=======
+    use LegacySessionControllerTrait;
+>>>>>>> origin/HEDI_WEB1
 
     #[Route('', name: 'app_reclamation_admin_index', methods: ['GET'])]
     public function index(
         Request $request,
+<<<<<<< HEAD
         ReclamationRepository $reclamationRepository
     ): Response {
         if ($response = $this->requireAdmin($request)) {
+=======
+        ReclamationRepository $reclamationRepository,
+        LegacySessionAuth $legacyAuth,
+    ): Response {
+        if ($response = $this->requireLegacyAdmin($legacyAuth, $request)) {
+>>>>>>> origin/HEDI_WEB1
             return $response;
         }
 
@@ -41,12 +60,18 @@ final class ReclamationController extends AbstractController
     }
 
     #[Route('/{id}', name: 'app_reclamation_admin_show', methods: ['GET'], requirements: ['id' => '\d+'])]
+<<<<<<< HEAD
     public function show(
         Request $request,
         Reclamation $reclamation
     ): Response
     {
         if ($response = $this->requireAdmin($request)) {
+=======
+    public function show(Request $request, Reclamation $reclamation, LegacySessionAuth $legacyAuth): Response
+    {
+        if ($response = $this->requireLegacyAdmin($legacyAuth, $request)) {
+>>>>>>> origin/HEDI_WEB1
             return $response;
         }
 
@@ -59,9 +84,16 @@ final class ReclamationController extends AbstractController
     public function edit(
         Request $request,
         Reclamation $reclamation,
+<<<<<<< HEAD
         EntityManagerInterface $entityManager
     ): Response {
         if ($response = $this->requireAdmin($request)) {
+=======
+        EntityManagerInterface $entityManager,
+        LegacySessionAuth $legacyAuth,
+    ): Response {
+        if ($response = $this->requireLegacyAdmin($legacyAuth, $request)) {
+>>>>>>> origin/HEDI_WEB1
             return $response;
         }
 
@@ -87,9 +119,16 @@ final class ReclamationController extends AbstractController
     public function delete(
         Request $request,
         Reclamation $reclamation,
+<<<<<<< HEAD
         EntityManagerInterface $entityManager
     ): Response {
         if ($response = $this->requireAdmin($request)) {
+=======
+        EntityManagerInterface $entityManager,
+        LegacySessionAuth $legacyAuth,
+    ): Response {
+        if ($response = $this->requireLegacyAdmin($legacyAuth, $request)) {
+>>>>>>> origin/HEDI_WEB1
             return $response;
         }
 

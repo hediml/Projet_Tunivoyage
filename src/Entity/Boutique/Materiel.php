@@ -19,12 +19,20 @@ class Materiel
 
     #[ORM\Column(length: 100)]
     #[Assert\NotBlank(message: 'Le nom du materiel est obligatoire.')]
+<<<<<<< HEAD
     #[Assert\Length(max: 100)]
+=======
+    #[Assert\Length(max: 100, maxMessage: 'Le nom du materiel ne doit pas depasser 100 caracteres.')]
+>>>>>>> origin/HEDI_WEB1
     private ?string $nom = null;
 
     #[ORM\Column(length: 100)]
     #[Assert\NotBlank(message: 'La description est obligatoire.')]
+<<<<<<< HEAD
     #[Assert\Length(max: 100)]
+=======
+    #[Assert\Length(max: 100, maxMessage: 'La description ne doit pas depasser 100 caracteres.')]
+>>>>>>> origin/HEDI_WEB1
     private ?string $description = null;
 
     #[ORM\Column(type: 'float')]
@@ -33,7 +41,11 @@ class Materiel
     private ?float $prix = null;
 
     #[ORM\Column(length: 200)]
+<<<<<<< HEAD
     #[Assert\Length(max: 200)]
+=======
+    #[Assert\Length(max: 200, maxMessage: "L'image ne doit pas depasser 200 caracteres.")]
+>>>>>>> origin/HEDI_WEB1
     private ?string $image = null;
 
     #[ORM\Column]

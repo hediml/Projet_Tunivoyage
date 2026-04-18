@@ -3,7 +3,11 @@ services:
 ###> doctrine/doctrine-bundle ###
   database:
     ports:
+<<<<<<< HEAD
       - "3306:3306"
+=======
+      - "5432"
+>>>>>>> origin/HEDI_WEB1
 ###< doctrine/doctrine-bundle ###
 
 ###> symfony/mailer ###

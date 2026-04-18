@@ -19,7 +19,16 @@ class Categorie
 
     #[ORM\Column(length: 20)]
     #[Assert\NotBlank(message: 'Le service de categorie est obligatoire.')]
+<<<<<<< HEAD
     #[Assert\Length(max: 20, maxMessage: 'Le service ne doit pas depasser 20 caracteres.')]
+=======
+    #[Assert\Length(
+        min: 2,
+        max: 20,
+        minMessage: 'Le service doit contenir au moins 2 caracteres.',
+        maxMessage: 'Le service ne doit pas depasser 20 caracteres.'
+    )]
+>>>>>>> origin/HEDI_WEB1
     #[Assert\Regex(
         pattern: "/^[\\p{L}0-9\\s\\-']+$/u",
         message: 'Utilisez uniquement des lettres, chiffres, espaces, apostrophes ou tirets.'

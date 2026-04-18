@@ -2,10 +2,18 @@
 
 namespace App\Controller\Boutique\Admin;
 
+<<<<<<< HEAD
 use App\Controller\Shared\SessionAccessControllerTrait;
 use App\Entity\Boutique\Categorie;
 use App\Form\Boutique\CategorieType;
 use App\Repository\Boutique\CategorieRepository;
+=======
+use App\Controller\Shared\LegacySessionControllerTrait;
+use App\Entity\Boutique\Categorie;
+use App\Form\Boutique\CategorieType;
+use App\Repository\Boutique\CategorieRepository;
+use App\Security\LegacySessionAuth;
+>>>>>>> origin/HEDI_WEB1
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -15,6 +23,7 @@ use Symfony\Component\Routing\Attribute\Route;
 #[Route('/admin/boutique/categories')]
 final class CategorieController extends AbstractController
 {
+<<<<<<< HEAD
     use SessionAccessControllerTrait;
 
     #[Route('', name: 'app_boutique_admin_category_index', methods: ['GET'])]
@@ -24,6 +33,14 @@ final class CategorieController extends AbstractController
     ): Response
     {
         if ($response = $this->requireAdmin($request)) {
+=======
+    use LegacySessionControllerTrait;
+
+    #[Route('', name: 'app_boutique_admin_category_index', methods: ['GET'])]
+    public function index(Request $request, CategorieRepository $categorieRepository, LegacySessionAuth $legacyAuth): Response
+    {
+        if ($response = $this->requireLegacyAdmin($legacyAuth, $request)) {
+>>>>>>> origin/HEDI_WEB1
             return $response;
         }
 
@@ -35,9 +52,16 @@ final class CategorieController extends AbstractController
     #[Route('/new', name: 'app_boutique_admin_category_new', methods: ['GET', 'POST'])]
     public function new(
         Request $request,
+<<<<<<< HEAD
         EntityManagerInterface $entityManager
     ): Response {
         if ($response = $this->requireAdmin($request)) {
+=======
+        EntityManagerInterface $entityManager,
+        LegacySessionAuth $legacyAuth,
+    ): Response {
+        if ($response = $this->requireLegacyAdmin($legacyAuth, $request)) {
+>>>>>>> origin/HEDI_WEB1
             return $response;
         }
 
@@ -60,12 +84,18 @@ final class CategorieController extends AbstractController
     }
 
     #[Route('/{id}', name: 'app_boutique_admin_category_show', methods: ['GET'])]
+<<<<<<< HEAD
     public function show(
         Request $request,
         Categorie $categorie
     ): Response
     {
         if ($response = $this->requireAdmin($request)) {
+=======
+    public function show(Request $request, Categorie $categorie, LegacySessionAuth $legacyAuth): Response
+    {
+        if ($response = $this->requireLegacyAdmin($legacyAuth, $request)) {
+>>>>>>> origin/HEDI_WEB1
             return $response;
         }
 
@@ -78,9 +108,16 @@ final class CategorieController extends AbstractController
     public function edit(
         Request $request,
         Categorie $categorie,
+<<<<<<< HEAD
         EntityManagerInterface $entityManager
     ): Response {
         if ($response = $this->requireAdmin($request)) {
+=======
+        EntityManagerInterface $entityManager,
+        LegacySessionAuth $legacyAuth,
+    ): Response {
+        if ($response = $this->requireLegacyAdmin($legacyAuth, $request)) {
+>>>>>>> origin/HEDI_WEB1
             return $response;
         }
 
@@ -104,9 +141,16 @@ final class CategorieController extends AbstractController
     public function delete(
         Request $request,
         Categorie $categorie,
+<<<<<<< HEAD
         EntityManagerInterface $entityManager
     ): Response {
         if ($response = $this->requireAdmin($request)) {
+=======
+        EntityManagerInterface $entityManager,
+        LegacySessionAuth $legacyAuth,
+    ): Response {
+        if ($response = $this->requireLegacyAdmin($legacyAuth, $request)) {
+>>>>>>> origin/HEDI_WEB1
             return $response;
         }
 

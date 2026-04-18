@@ -32,10 +32,15 @@ SELECT
     u.id_user AS other_user_id,
     u.username AS other_user_name,
     lm.content AS last_message,
+<<<<<<< HEAD
     lm.sender_id AS last_message_sender_id,
     lm.file_path AS last_message_file_path,
     lm.file_type AS last_message_file_type,
     lm.metadata AS last_message_metadata,
+=======
+    lm.file_path AS last_message_file_path,
+    lm.file_type AS last_message_file_type,
+>>>>>>> origin/HEDI_WEB1
     lm.shared_post_id AS last_shared_post_id,
     lm.created_at AS last_created_at,
     COALESCE(uc.unread_count, 0) AS unread_count
@@ -151,6 +156,7 @@ SQL;
         return $this->connection()->fetchAllAssociative($sql);
     }
 
+<<<<<<< HEAD
     /**
      * @return array<int, array<string, mixed>>
      */
@@ -231,6 +237,8 @@ SQL;
         ]);
     }
 
+=======
+>>>>>>> origin/HEDI_WEB1
     public function markConversationAsRead(int $currentUserId, int $otherUserId): void
     {
         if ($currentUserId <= 0 || $otherUserId <= 0) {

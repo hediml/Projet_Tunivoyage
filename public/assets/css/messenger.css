@@ -234,12 +234,15 @@
 .tv-conv-name { font-size: .88rem; font-weight: 500; color: var(--tv-text); }
 .tv-conv-name.is-unread { font-weight: 700; }
 .tv-conv-time { font-size: .7rem; color: var(--tv-gray-400); white-space: nowrap; flex-shrink: 0; }
+<<<<<<< HEAD
 .tv-conv-preview-row {
     display: flex;
     align-items: center;
     gap: 6px;
     min-width: 0;
 }
+=======
+>>>>>>> origin/HEDI_WEB1
 .tv-conv-sub,
 .tv-conv-preview {
     font-size: .78rem;
@@ -252,6 +255,7 @@
     display: block;
 }
 .tv-conv-preview.is-unread { color: var(--tv-teal); font-weight: 600; }
+<<<<<<< HEAD
 .tv-conv-preview-row .tv-conv-preview {
     flex: 1;
     min-width: 0;
@@ -283,6 +287,8 @@
     background: rgba(30, 92, 82, 0.14);
     color: var(--tv-teal);
 }
+=======
+>>>>>>> origin/HEDI_WEB1
 
 /* Unread badge */
 .tv-unread-badge {
@@ -342,6 +348,14 @@
 .tv-thread-status   { font-size: .74rem; color: var(--tv-teal-light); font-weight: 500; }
 .tv-thread-actions  { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
 
+<<<<<<< HEAD
+=======
+.tv-thread-actions .tv-icon-btn:nth-of-type(1),
+.tv-thread-actions .tv-icon-btn:nth-of-type(3) {
+    display: none !important;
+}
+
+>>>>>>> origin/HEDI_WEB1
 .tv-thread-search {
     display: flex;
     align-items: center;
@@ -506,6 +520,7 @@
     word-break: break-word;
 }
 
+<<<<<<< HEAD
 .tv-bubble-translation {
     max-width: 100%;
     padding: 8px 12px;
@@ -527,6 +542,8 @@
     margin-bottom: 4px;
 }
 
+=======
+>>>>>>> origin/HEDI_WEB1
 .tv-bubble-time {
     font-size: .68rem;
     color: var(--tv-gray-400);
@@ -588,6 +605,7 @@
     background: #ffffff;
     border-color: var(--tv-teal-light);
 }
+<<<<<<< HEAD
 .tv-attachment-audio-wrap {
     display: flex;
     flex-direction: column;
@@ -795,6 +813,8 @@
     }
 }
 
+=======
+>>>>>>> origin/HEDI_WEB1
 .tv-attachment-file-icon {
     display: inline-flex;
     align-items: center;
@@ -914,23 +934,37 @@
 .tv-composer-form {
     display: flex;
     align-items: flex-end;
+<<<<<<< HEAD
     gap: 10px;
+=======
+    gap: 6px;
+>>>>>>> origin/HEDI_WEB1
 }
 
 .tv-composer-left {
     display: flex;
+<<<<<<< HEAD
     align-items: center;
     gap: 8px;
     flex-shrink: 0;
     padding-bottom: 2px;
+=======
+    align-items: flex-end;
+    gap: 2px;
+    flex-shrink: 0;
+>>>>>>> origin/HEDI_WEB1
 }
 
 .tv-composer-field-wrap {
     flex: 1;
     background: var(--tv-gray-100);
     border-radius: var(--tv-radius-pill);
+<<<<<<< HEAD
     min-height: 50px;
     padding: 3px 8px;
+=======
+    padding: 1px 6px;
+>>>>>>> origin/HEDI_WEB1
     display: flex;
     align-items: flex-end;
     border: 1.5px solid transparent;
@@ -941,11 +975,14 @@
     background: var(--tv-white);
 }
 
+<<<<<<< HEAD
 .tv-composer-field-wrap.is-invalid {
     border-color: #cc4b37;
     background: #fff4f1;
 }
 
+=======
+>>>>>>> origin/HEDI_WEB1
 .tv-composer-field {
     flex: 1;
     border: none;
@@ -955,22 +992,36 @@
     font-size: .9rem;
     color: var(--tv-text);
     line-height: 1.45;
+<<<<<<< HEAD
     padding: 10px 12px;
     outline: none;
     min-height: 44px;
+=======
+    padding: 8px 10px;
+    outline: none;
+    min-height: 38px;
+>>>>>>> origin/HEDI_WEB1
     max-height: 180px;
     overflow-y: auto;
 }
 .tv-composer-field::placeholder { color: var(--tv-gray-400); }
 
 .tv-send-btn {
+<<<<<<< HEAD
     width: 46px;
     height: 46px;
+=======
+    width: 38px;
+    height: 38px;
+>>>>>>> origin/HEDI_WEB1
     border-radius: 50%;
     border: none;
     background: linear-gradient(135deg, var(--tv-teal), var(--tv-teal-mid));
     color: var(--tv-white);
+<<<<<<< HEAD
     font-size: 1.08rem;
+=======
+>>>>>>> origin/HEDI_WEB1
     cursor: pointer;
     display: flex;
     align-items: center;
@@ -983,6 +1034,7 @@
 .tv-send-btn:active { transform: scale(.94); }
 .tv-send-btn:disabled { opacity: .5; cursor: default; transform: none; }
 
+<<<<<<< HEAD
 .tv-composer-error {
     margin-top: 8px;
     padding: 0 6px;
@@ -997,6 +1049,8 @@
 }
 
 
+=======
+>>>>>>> origin/HEDI_WEB1
 /* ══════════════════════════════════════════════════════════
    WELCOME / INDEX PANEL
    ══════════════════════════════════════════════════════════ */
@@ -1065,6 +1119,7 @@
 .tv-icon-btn:hover  { background: var(--tv-gray-100); }
 .tv-icon-btn.is-open { background: var(--tv-teal-pale); color: var(--tv-teal); }
 
+<<<<<<< HEAD
 .tv-composer-tool-btn {
     width: 46px;
     height: 46px;
@@ -1087,6 +1142,8 @@
     border-color: rgba(31, 90, 78, .25);
 }
 
+=======
+>>>>>>> origin/HEDI_WEB1
 .tv-message-delete-form {
     display: inline-flex;
     margin-top: 2px;

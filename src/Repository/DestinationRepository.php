@@ -2,8 +2,12 @@
 
 namespace App\Repository;
 
+<<<<<<< HEAD
 use App\Entity\Destination\Destination;
 use App\Entity\Utilisateur\User;
+=======
+use App\Entity\Destination;
+>>>>>>> origin/HEDI_WEB1
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -12,8 +16,11 @@ use Doctrine\Persistence\ManagerRegistry;
  */
 class DestinationRepository extends ServiceEntityRepository
 {
+<<<<<<< HEAD
     private const MIN_ASSISTANT_TOKEN_LENGTH = 3;
 
+=======
+>>>>>>> origin/HEDI_WEB1
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, Destination::class);
@@ -215,6 +222,7 @@ class DestinationRepository extends ServiceEntityRepository
             ->getQuery()
             ->getResult();
     }
+<<<<<<< HEAD
 
     /**
      * @return Destination[]
@@ -357,4 +365,6 @@ class DestinationRepository extends ServiceEntityRepository
 
         return $matches > 0;
     }
+=======
+>>>>>>> origin/HEDI_WEB1
 }

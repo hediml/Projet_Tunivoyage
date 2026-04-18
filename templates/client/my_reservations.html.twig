@@ -1,0 +1,49 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes reservations{% endblock %}
+
+{% block body %}
+    <header style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 32px; padding: 0 10px;">
+        <div>
+            <span class="pill-harmony" style="padding: 6px 16px; margin-bottom: 12px; display: inline-block; font-size: 0.75rem; letter-spacing: 1.5px; text-transform: uppercase;">Espace Client</span>
+            <h1 style="color: #0a5d73; font-size: 3rem; margin: 0; letter-spacing: -1.5px;">Mes reservations</h1>
+        </div>
+        <a class="btn-primary-harmony" href="{{ path('app_client_reservation_new') }}" style="padding: 12px 32px; border-radius: 20px;">Nouvelle reservation</a>
+    </header>
+
+    <div class="panel-table-harmony">
+        <table class="data-table-harmony" style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr>
+                    <th style="text-align: left; padding: 20px;">ID</th>
+                    <th style="text-align: left; padding: 20px;">Destination</th>
+                    <th style="text-align: left; padding: 20px;">Date</th>
+                    <th style="text-align: left; padding: 20px;">Participants</th>
+                    <th style="text-align: left; padding: 20px;">Terrain</th>
+                    <th style="text-align: left; padding: 20px;">Statut</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for reservation in reservations %}
+                <tr style="border-bottom: 1px solid #f1f5f9;">
+                    <td style="padding: 20px; color: #64748b;">{{ reservation.id }}</td>
+                    <td style="padding: 20px; font-weight: 500; color: #1e293b;">{{ reservation.destination ? reservation.destination.nom : 'N/A' }}</td>
+                    <td style="padding: 20px; color: #64748b;">{{ reservation.dateReservation ? reservation.dateReservation|date('d/m/Y') : '-' }}</td>
+                    <td style="padding: 20px; color: #64748b;">{{ reservation.participants }}</td>
+                    <td style="padding: 20px; color: #64748b;">{{ reservation.terrain|default('--') }}</td>
+                    <td style="padding: 20px;">
+                        <span class="status-pill-harmony">{{ reservation.statutLabel }}</span>
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="6" style="text-align: center; padding: 80px; color: #94a3b8;">
+                        <div style="font-size: 1.1rem; font-weight: 500;">Aucune reservation pour le moment.</div>
+                        <p style="margin-top: 8px;">Explorez nos destinations pour planifier votre prochain voyage.</p>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

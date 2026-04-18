@@ -1,0 +1,27 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes destinations favorites{% endblock %}
+
+{% block body %}
+    <header class="hero-greeting" style="margin-bottom: 32px;">
+        <span class="espace-label">Espace Client</span>
+        <h1>Mes destinations favorites</h1>
+        <div style="margin-top: 16px; display: flex; gap: 12px;">
+            <a class="btn-secondary-harmony btn-harmony" href="{{ path('app_client_destination_index') }}">Explorer les destinations</a>
+            <a class="btn-primary-harmony btn-harmony" href="{{ path('app_client_my_reservations') }}">Mes réservations</a>
+        </div>
+    </header>
+
+    <div class="panel-harmony" style="display: flex; justify-content: space-between; align-items: center; background: var(--glass-bg);">
+        <div>
+            <h3 style="color: var(--primary-teal); margin-bottom: 4px; font-weight: 800;">Votre collection personnelle</h3>
+            <p style="color: var(--text-muted); margin: 0;">Retrouvez ici toutes les destinations que vous avez aimées.</p>
+        </div>
+        <span class="pill-harmony" style="padding: 12px 24px; font-size: 1rem;">{{ destinations|length }} favori{{ destinations|length > 1 ? 's' : '' }}</span>
+    </div>
+
+    {% include 'client/_destination_results.html.twig' with {
+        destinations: destinations,
+        favorite_ids: favorite_ids
+    } %}
+{% endblock %}

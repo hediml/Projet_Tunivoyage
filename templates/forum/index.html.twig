@@ -1,0 +1,307 @@
+{% extends 'base.html.twig' %}
+
+{% import 'forum/_comments.html.twig' as comments_thread %}
+
+{% block title %}Forum | TuniVoyage{% endblock %}
+
+{% block extra_stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}?v=20260409-composer-modern">
+{% endblock %}
+
+{% block body %}
+<div class="legacy-shell">
+    <div class="legacy-forum-shell forum-shell" data-forum-shell data-share-users="{{ share_users|json_encode|e('html_attr') }}">
+        <div class="panel forum-composer-modern" id="forum-create-panel">
+            <div class="forum-composer-head">
+                <div class="forum-composer-user">
+                    <span class="forum-composer-avatar">{{ current_user.username|slice(0,1)|upper }}</span>
+                    <div class="forum-composer-user-copy">
+                        <strong>{{ current_user.username }}</strong>
+                        <small>Pret a partager une nouvelle experience</small>
+                    </div>
+                </div>
+                <span class="forum-composer-chip">Nouveau post</span>
+            </div>
+
+            {{ form_start(post_form, {'action': path('app_forum_create'), 'attr': {'class': 'entity-form forum-composer-form', 'novalidate': 'novalidate'}}) }}
+                {{ form_errors(post_form) }}
+
+            <div class="forum-composer-field">
+                <label for="forum-content">
+                    Votre publication
+                    <button type="button" class="btn-ai-correct" onclick="correctContent()" title="Corriger avec l'IA">
+                        ✨ Corriger
+                    </button>
+                </label>
+                {{ form_widget(post_form.content, {'id': 'forum-content', 'attr': {'class': 'forum-composer-textarea'}}) }}
+
+                {# Preview correction #}
+                <div id="correction-preview" style="display:none; margin-top:10px; padding:10px; background:#e3f2fd; border-left:4px solid #2196f3; border-radius:4px;">
+                    <strong>Correction suggérée :</strong>
+                    <p id="corrected-text" style="margin:5px 0;"></p>
+                    <button type="button" class="btn btn-sm btn-primary" onclick="applyCorrection()">Appliquer</button>
+                    <button type="button" class="btn btn-sm btn-secondary" onclick="ignoreCorrection()">Ignorer</button>
+                </div><small class="forum-composer-hint">Exprimez votre idee en quelques lignes claires.</small>
+                    {{ form_errors(post_form.content) }}
+                </div>
+
+                {% if post_form.sentiment is defined %}
+                    <div class="forum-composer-sentiment">
+                        <label class="forum-sentiment-title">Votre sentiment</label>
+                        <div class="forum-sentiment-modern">
+                            {{ form_widget(post_form.sentiment) }}
+                        </div>
+                        {{ form_errors(post_form.sentiment) }}
+                    </div>
+                {% endif %}
+
+                <div class="forum-composer-upload-row">
+                    {{ form_widget(post_form.imageFile, {'id': 'forum-image-input', 'attr': {'class': 'visually-hidden-input', 'accept': 'image/*'}}) }}
+                    <button type="button" class="btn btn-secondary forum-upload-btn" id="forum-image-btn">Ajouter une image</button>
+                    <span class="forum-upload-name" id="forum-image-label">Aucun fichier selectionne</span>
+                </div>
+
+                <div class="forum-composer-preview" id="forum-image-preview-wrap" hidden>
+                    <img id="forum-image-preview" alt="Apercu de l image selectionnee" hidden>
+                </div>
+                {{ form_errors(post_form.imageFile) }}
+
+                <div class="form-actions forum-form-actions forum-composer-actions">
+                    <button type="submit" class="btn btn-primary">Publier</button>
+                </div>
+            {{ form_end(post_form) }}
+        </div>
+
+        <div class="legacy-forum-feed">
+            {% for post in posts %}
+                <article class="panel forum-post forum-post-card legacy-forum-post">
+                    <div class="forum-post-header">
+                        <div class="forum-post-author">
+                            {% if post.user_photo_url %}
+                                <img class="forum-post-avatar-image" src="{{ post.user_photo_url }}" alt="Photo de profil de {{ post.username }}">
+                            {% else %}
+                                <span class="forum-post-avatar">{{ post.username|slice(0,1)|upper }}</span>
+                            {% endif %}
+                            <div>
+                                <strong class="forum-post-user">
+                                    {% if post.user_id %}
+                                        <a class="forum-post-user-link" href="{{ path('app_forum_user_posts', {'id': post.user_id}) }}">{{ post.username }}</a>
+                                    {% else %}
+                                        {{ post.username }}
+                                    {% endif %}
+                                </strong>
+                                <div class="forum-post-meta">
+                                    <span>{{ post.created_at }}</span>
+                                    <span class="forum-post-dot">&middot;</span>
+                                    <span>{{ post.sentiment_label }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        {% if post.emotion_label %}
+                            <span class="pill pill-soft">{{ post.emotion_emoji ?: '🙂' }} {{ post.emotion_label }}</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="forum-post-content">{{ post.content|e|nl2br }}</div>
+
+                    {% if post.image_url %}
+                        <div class="forum-post-image-wrap">
+                            <img class="forum-post-image" src="{{ post.image_url }}" alt="Image du post">
+                        </div>
+                    {% endif %}
+
+                    {% set comments_total = comments_by_post[post.id]|default([])|length %}
+                    {% set current_reaction_key = post.current_reaction %}
+                    {% set current_reaction = current_reaction_key and reaction_definitions[current_reaction_key] is defined ? reaction_definitions[current_reaction_key] : null %}
+                    {% set displayed_reactors = post.reactors|default([]) %}
+                    {% set hidden_reactors = post.reactions_total - (displayed_reactors|length) %}
+                    {% include 'forum/_rating.html.twig' with {post: post, current_user: current_user} %}
+                    <div class="forum-post-stats">
+                        <div class="forum-post-stats-main">
+                            {% if post.reactions_total > 0 %}
+                                <div class="forum-reactors-wrap">
+                                    <button type="button" class="forum-reactors-trigger" data-reactors-toggle="reactors-panel-{{ post.id }}">
+                                        <span class="forum-reactors-icons">
+                                            {% set icon_count = 0 %}
+                                            {% for reaction_key, reaction in reaction_definitions %}
+                                                {% if icon_count < 2 and post.reaction_counts[reaction_key]|default(0) > 0 %}
+                                                    <span class="forum-reactors-icon is-{{ reaction_key }}" title="{{ reaction.label }}">{{ reaction.emoji }}</span>
+                                                    {% set icon_count = icon_count + 1 %}
+                                                {% endif %}
+                                            {% endfor %}
+                                            {% if icon_count == 0 %}
+                                                <span class="forum-reactors-icon is-like" title="Like">&#128077;</span>
+                                            {% endif %}
+                                        </span>
+                                        <span class="forum-reactors-total">{{ post.reactions_total }}</span>
+                                    </button>
+                                    <div class="forum-reactors-popover" id="reactors-panel-{{ post.id }}" hidden>
+                                        <div class="forum-reactors-popover-title">J'aime</div>
+                                        <ul class="forum-reactors-names">
+                                            {% for reactor in displayed_reactors %}
+                                                <li>
+                                                    <span>{{ reactor.username }}</span>
+                                                    {% if reactor.reaction_emoji %}
+                                                        <span class="forum-reactors-name-emoji">{{ reactor.reaction_emoji }}</span>
+                                                    {% endif %}
+                                                </li>
+                                            {% endfor %}
+                                            {% if hidden_reactors > 0 %}
+                                                <li class="forum-reactors-more">et {{ hidden_reactors }} autres...</li>
+                                            {% endif %}
+                                        </ul>
+                                    </div>
+                                </div>
+                            {% else %}
+                                <span class="forum-post-reaction-empty">Aucun like</span>
+                            {% endif %}
+                        </div>
+                        <a class="forum-post-comments-total" href="{{ path('app_forum_show', {'id': post.id}) }}#forum-comments-{{ post.id }}">
+                            {{ comments_total }} commentaire{{ comments_total > 1 ? 's' : '' }}
+                        </a>
+                    </div>
+
+                    <div class="forum-post-footer forum-post-actions">
+                        <div class="forum-post-social-bar">
+                            <button type="button" class="forum-social-action forum-social-action-like{{ current_reaction ? ' is-active' : '' }}" data-reaction-toggle="reaction-panel-{{ post.id }}">
+                                <span class="forum-social-action-icon">{{ current_reaction ? current_reaction.emoji : '👍' }}</span>
+                                <span>{{ current_reaction ? current_reaction.label : 'Like' }}</span>
+                            </button>
+
+                            <button type="button" class="forum-social-action" data-comment-toggle="forum-comments-{{ post.id }}">
+                                <span class="forum-social-action-icon">&#128172;</span>
+                                <span>Commenter</span>
+                            </button>
+
+                            <button type="button" class="forum-social-action" data-share-toggle="share-panel-{{ post.id }}">
+                                <span class="forum-social-action-icon">&#10150;</span>
+                                <span>Partager</span>
+                            </button>
+                        </div>
+
+                        <div class="forum-reaction-panel" id="reaction-panel-{{ post.id }}" hidden>
+                            <div class="forum-reaction-bar forum-reaction-bar-popover">
+                                {% for reaction_key, reaction in reaction_definitions %}
+                                    <form class="forum-like-form" action="{{ path('app_forum_post_react', {'id': post.id}) }}" method="post">
+                                        <input type="hidden" name="return_to" value="{{ path('app_forum_index') }}">
+                                        <input type="hidden" name="reaction" value="{{ reaction_key }}">
+                                        <button type="submit" class="forum-reaction-choice{{ post.current_reaction == reaction_key ? ' is-active' : '' }}">
+                                            <span class="forum-reaction-emoji">{{ reaction.emoji }}</span>
+                                            <span class="forum-reaction-label">{{ reaction.label }}</span>
+                                        </button>
+                                    </form>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="forum-post-owner-row">
+                            {% if current_user.id == post.user_id or is_admin %}
+                                <a href="{{ path('app_forum_edit', {'id': post.id, 'return_to': path('app_forum_index')}) }}" class="forum-post-owner-link">Modifier</a>
+                                <form action="{{ path('app_forum_delete', {'id': post.id}) }}" method="post" onsubmit="return confirm('Supprimer ce post ?');">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('delete_forum_post_' ~ post.id) }}">
+                                    <button type="submit" class="forum-post-owner-link is-danger">Supprimer</button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    {% include 'forum/_share_panel.html.twig' with {
+                        post: post,
+                        share_users: share_users,
+                        return_to: path('app_forum_index')
+                    } %}
+
+                    <div class="comment-box legacy-forum-comments forum-comment-card" id="forum-comments-{{ post.id }}" hidden>
+                        <h3 class="forum-comments-title">Commentaires</h3>
+                        {{ comments_thread.render(comments_by_post[post.id]|default([]), post.id, current_user, is_admin, path('app_forum_index') ~ '#forum-comments-' ~ post.id, reaction_definitions, 0) }}
+
+                        <form class="comment-form entity-form" action="{{ path('app_forum_comment_create', {'id': post.id}) }}" method="post" novalidate>
+                            <input type="hidden" name="return_to" value="{{ path('app_forum_index') }}#forum-comments-{{ post.id }}">
+                            <textarea name="content" placeholder="Ajouter un commentaire..."></textarea>
+                            <button type="submit" class="btn btn-primary">Publier</button>
+                        </form>
+                    </div>
+                </article>
+            {% else %}
+                <article class="empty-state">
+                    <h3>Aucune publication</h3>
+                    <p>Le forum est pret. Soyez le premier a partager une experience.</p>
+                </article>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+    {% include 'forum/_scripts.html.twig' %}
+    <script>
+        async function correctContent() {
+            const textarea = document.getElementById('forum-content');
+            const preview = document.getElementById('correction-preview');
+            const correctedText = document.getElementById('corrected-text');
+            const btn = document.querySelector('.btn-ai-correct');
+
+            const originalText = textarea.value.trim();
+            if (!originalText) {
+                alert("Écris quelque chose avant de corriger !");
+                return;
+            }
+
+            // Affichage immédiat d'un aperçu local (sans consommer Groq)
+            btn.disabled = true;
+            btn.textContent = '⏳ Analyse...';
+
+            preview.style.display = 'block';
+            correctedText.textContent = "Correction en cours avec l'IA...";
+            window.originalText = originalText;   // Sauvegarde pour comparaison
+            window.suggestedCorrection = null;
+        }
+
+        async function applyCorrection() {
+            const textarea = document.getElementById('forum-content');
+            const preview = document.getElementById('correction-preview');
+            const btn = document.querySelector('.btn-ai-correct');
+
+            if (!window.originalText) return;
+
+            // === ICI on appelle vraiment Groq ===
+            try {
+                const response = await fetch('/forum/ai/correct', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: 'content=' + encodeURIComponent(window.originalText)
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    window.suggestedCorrection = data.corrected;
+                    document.getElementById('corrected-text').textContent = data.corrected;
+
+                    // Appliquer directement
+                    textarea.value = data.corrected;
+                    preview.style.display = 'none';
+
+                    alert('✅ Correction appliquée avec succès !');
+                } else {
+                    alert('Erreur : ' + (data.error || 'Impossible de corriger'));
+                }
+            } catch (e) {
+                console.error(e);
+                alert('Erreur de connexion avec l\'IA.');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '✨ Corriger';
+            }
+        }
+
+        function ignoreCorrection() {
+            document.getElementById('correction-preview').style.display = 'none';
+        }
+    </script>
+{% endblock %}

@@ -1,0 +1,43 @@
+<div class="card-grid-harmony">
+    {% for destination in destinations %}
+        {% set isFavorite = destination.id in (favorite_ids|default([])) %}
+        <article class="trip-card-harmony">
+            <div class="trip-image-harmony">
+                {% include 'client/_favorite_button.html.twig' with {
+                    destination: destination,
+                    is_favorite: isFavorite,
+                    redirect_to: app.request.uri
+                } %}
+                {% if destination.image %}
+                    <img src="{{ destination.image starts with 'http' ? destination.image : asset(destination.image|trim('/')) }}" alt="{{ destination.nom }}">
+                {% else %}
+                    <div style="height: 100%; display: flex; align-items: center; justify-content: center; background: var(--bg-creme); color: var(--primary-teal); font-weight: 800;">TuniVoyage</div>
+                {% endif %}
+            </div>
+            <div class="trip-body-harmony">
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <span class="pill-harmony">{{ destination.region }}</span>
+                    <span class="pill-harmony pill-harmony-accent">{{ destination.difficulte }}</span>
+                    <span class="pill-harmony">{{ destination.note is not null ? destination.note ~ '/5' : 'Sans avis' }}</span>
+                </div>
+                <h3>{{ destination.nom }}</h3>
+                <p>{{ destination.description|slice(0, 100) }}{% if destination.description|length > 100 %}...{% endif %}</p>
+                <div class="trip-meta-harmony">
+                    <span>📍 {{ destination.ville }}</span>
+                    <span>📅 {{ destination.dateVoyage ? destination.dateVoyage|date('d/m/Y') : 'A definir' }}</span>
+                </div>
+                <div style="margin-top: 16px; display: flex; gap: 8px;">
+                    <a class="btn-secondary-harmony btn-harmony" style="padding: 8px 16px; font-size: 0.85rem;" href="{{ path('app_client_destination_show', {'id': destination.id}) }}">Voir detail</a>
+                    {% if app.user %}
+                        <a class="btn-primary-harmony btn-harmony" style="padding: 8px 16px; font-size: 0.85rem;" href="{{ path('app_client_reservation_new', {'destination': destination.id}) }}">Reserver</a>
+                    {% endif %}
+                </div>
+            </div>
+        </article>
+    {% else %}
+        <div class="empty-state-harmony">
+            <h3 style="color: var(--primary-teal); margin-bottom: 8px;">Aucune destination disponible</h3>
+            <p style="color: var(--text-muted);">Essayez un autre mot-clé ou changez les filtres.</p>
+        </div>
+    {% endfor %}
+</div>

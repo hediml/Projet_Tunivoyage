@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Structure du Projet TuniVoyage - Manuel de Référence</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=JetBrains+Mono:wght@400;600&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --secondary: #0ea5e9;
+            --accent: #f43f5e;
+            --bg: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --text: #f1f5f9;
+            --text-muted: #94a3b8;
+            --glass: rgba(255, 255, 255, 0.05);
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            overflow-x: hidden;
+            background: radial-gradient(circle at top right, #1e1b4b, #0f172a);
+        }
+
+        header {
+            padding: 100px 20px 40px;
+            text-align: center;
+            background: linear-gradient(135deg, rgba(79, 70, 229, 0.1), rgba(14, 165, 233, 0.1));
+            border-bottom: 1px solid var(--border);
+            position: relative;
+        }
+
+        header h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            background: linear-gradient(to right, #818cf8, #38bdf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        header p {
+            font-size: 1.25rem;
+            color: var(--text-muted);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 24px;
+            margin-top: 40px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 32px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+            border-color: var(--secondary);
+            background: rgba(30, 41, 59, 0.9);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .card h3 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--secondary);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .card h3 i {
+            font-style: normal;
+            font-size: 1.25rem;
+        }
+
+        .card p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .card .detail {
+            border-top: 1px solid var(--border);
+            padding-top: 1.5rem;
+            font-size: 0.9rem;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 99px;
+            background: rgba(14, 165, 233, 0.1);
+            color: var(--secondary);
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-right: 8px;
+            margin-bottom: 8px;
+        }
+
+        .section-title {
+            margin: 80px 0 40px;
+            font-size: 2.25rem;
+            font-weight: 800;
+            text-align: center;
+            position: relative;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 4px;
+            background: var(--primary);
+            border-radius: 2px;
+        }
+
+        .infra-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-top: 40px;
+        }
+
+        @media (max-width: 900px) {
+            .infra-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .folder-tree {
+            background: #1e293b;
+            padding: 30px;
+            border-radius: 24px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            border: 1px solid var(--border);
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .folder {
+            color: #818cf8;
+            font-weight: 600;
+        }
+
+        .file {
+            color: #fbbf24;
+        }
+
+        .comment {
+            color: #64748b;
+            font-style: italic;
+            margin-left: 20px;
+        }
+
+        .highlight {
+            background: linear-gradient(90deg, transparent, rgba(14, 165, 233, 0.05));
+            border-left: 3px solid var(--secondary);
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 0 12px 12px 0;
+        }
+
+        footer {
+            text-align: center;
+            padding: 80px 20px;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            border-top: 1px solid var(--border);
+            margin-top: 80px;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card {
+            animation: fadeIn 0.6s ease-out backwards;
+        }
+
+        .card:nth-child(n) {
+            animation-delay: calc(0.1s * n);
+        }
+
+        .floating-blob {
+            position: fixed;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(79, 70, 229, 0.1), transparent);
+            border-radius: 50%;
+            filter: blur(60px);
+            z-index: -1;
+            pointer-events: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="floating-blob" style="top: -100px; left: -100px;"></div>
+    <div class="floating-blob"
+        style="bottom: -100px; right: -100px; background: radial-gradient(circle, rgba(14, 165, 233, 0.1), transparent);">
+    </div>
+
+    <header>
+        <h1>Exploration de TuniVoyage</h1>
+        <p>Une plongée immersive dans l'architecture technique de votre application Symfony 6.4.</p>
+    </header>
+
+    <div class="container">
+
+        <h2 class="section-title">Les Piliers du Code (src/)</h2>
+        <div class="grid">
+            <!-- Entity -->
+            <div class="card">
+                <h3><i>💎</i> Entity</h3>
+                <p>Les entités sont les <strong>objets métiers</strong> de votre application. Elles représentent une
+                    table dans votre base de données.</p>
+                <div class="detail">
+                    <span class="tag">SQL</span> <span class="tag">Data Model</span>
+                    <p>Exemple: <code>User</code> représente un voyageur, <code>Destination</code> représente un lieu à
+                        visiter. Chaque propriété (id, nom) correspond à une colonne.</p>
+                </div>
+            </div>
+
+            <!-- Repository -->
+            <div class="card">
+                <h3><i>🔍</i> Repository</h3>
+                <p>Le dépôt est le "cerveau" des requêtes. C'est ici que l'on écrit la logique pour <strong>récupérer
+                        les données</strong>.</p>
+                <div class="detail">
+                    <span class="tag">DQL</span> <span class="tag">Queries</span>
+                    <p>Au lieu d'écrire du SQL complexe dans le contrôleur, on demande au Repository:
+                        <code>findByFilters()</code> ou <code>findFavorites()</code>.</p>
+                </div>
+            </div>
+
+            <!-- Controller -->
+            <div class="card">
+                <h3><i>🎮</i> Controller</h3>
+                <p>C'est le chef d'orchestre. Il reçoit la requête HTTP, demande les données au Repository, et renvoie
+                    une réponse.</p>
+                <div class="detail">
+                    <span class="tag">Routes</span> <span class="tag">Business Logic</span>
+                    <p>Il fait le lien entre l'URL (<code>/destinations</code>) et ce que l'utilisateur voit à l'écran.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Form -->
+            <div class="card">
+                <h3><i>📝</i> Form</h3>
+                <p>Symfony facilite la gestion des formulaires. Ce dossier contient les schémas de validation et de
+                    rendu pour vos formulaires.</p>
+                <div class="detail">
+                    <span class="tag">Validation</span> <span class="tag">Security</span>
+                    <p>Il s'assure que les données saisies par l'utilisateur sont correctes avant de les enregistrer
+                        dans la base.</p>
+                </div>
+            </div>
+
+            <!-- Service -->
+            <div class="card">
+                <h3><i>⚙️</i> Service</h3>
+                <p>Les services sont des outils réutilisables. On y place la <strong>logique métier complexe</strong>
+                    qui ne dépend pas du contrôleur.</p>
+                <div class="detail">
+                    <span class="tag">Reusable</span> <span class="tag">Logic</span>
+                    <p>Exemple: <code>ForumService</code> gère la création d'un post et l'envoi de notifications.</p>
+                </div>
+            </div>
+
+            <!-- Security -->
+            <div class="card">
+                <h3><i>🛡️</i> Security</h3>
+                <p>Gère l'authentification et les droits d'accès. Qui a le droit de voir quoi ?</p>
+                <div class="detail">
+                    <span class="tag">Auth</span> <span class="tag">Voters</span>
+                    <p>C'est ici que l'on définit si un utilisateur est un simple Client ou un Administrateur.</p>
+                </div>
+            </div>
+        </div>
+
+        <h2 class="section-title">L'Infrastructure du Projet</h2>
+        <div class="infra-grid">
+
+            <div class="folder-tree">
+                <div class="folder">/bin <span class="comment">// Exécutables console</span></div>
+                <div class="folder">/config <span class="comment">// Configuration globale (YAML)</span></div>
+                <div class="folder">/migrations <span class="comment">// Historique de la base de données</span></div>
+                <div class="folder">/public <span class="comment">// Point d'entrée web</span></div>
+                <div class="file"> +-- index.php <span class="comment">// Le premier fichier lancé</span></div>
+                <div class="folder">/src <span class="comment">// Votre code source PHP</span></div>
+                <div class="folder">/templates <span class="comment">// Fichiers TWIG (HTML)</span></div>
+                <div class="folder">/vendor <span class="comment">// Librairies externes (ne pas toucher!)</span></div>
+                <br>
+                <div class="file">.env <span class="comment">// Variables d'environnement (Database URL)</span></div>
+                <div class="file">composer.json <span class="comment">// Liste des dépendances</span></div>
+            </div>
+
+            <div class="card" style="margin:0">
+                <h3>Comprendre les fondamentaux</h3>
+                <div class="highlight">
+                    <strong>Compositeur (Composer) & Vendor :</strong><br>
+                    Imaginer Composer comme une liste de courses (<code>composer.json</code>). Quand on fait
+                    <code>composer install</code>, Symfony télécharge tous les ingrédients et les met dans le placard
+                    <code>/vendor</code>.
+                </div>
+                <div class="highlight">
+                    <strong>Les Migrations :</strong><br>
+                    C'est la chronologie de votre base de données. Au lieu de modifier la base manuellement sur
+                    PHPMyAdmin, on crée des scripts de migration. Cela permet à tout le monde d'avoir EXACTEMENT la même
+                    structure de tables.
+                </div>
+                <div class="highlight">
+                    <strong>Fichiers .env :</strong><br>
+                    Contiennent les "secrets" (identifiants SQL, clé API). Ils permettent de configurer l'app sans
+                    changer une seule ligne de code.
+                </div>
+                <div class="highlight">
+                    <strong>Public/index.php :</strong><br>
+                    C'est la porte d'entrée. Chaque fois que vous cliquez sur un lien, le serveur passe par ce fichier,
+                    qui réveille Symfony pour qu'il traite votre demande.
+                </div>
+            </div>
+        </div>
+
+        <h2 class="section-title">Templates (Twig)</h2>
+        <div class="card">
+            <p>Le dossier <code>/templates</code> contient l'aspect visuel de votre site. Contrairement au HTML
+                classique, Symfony utilise <strong>Twig</strong>, un moteur qui permet :</p>
+            <ul>
+                <li>L'<strong>héritage</strong> : On a un <code>base.html.twig</code> et les autres pages ne font que
+                    remplir des blocs <code>{% block body %}</code>.</li>
+                <li>La <strong>dynamique</strong> : Afficher des variables PHP directement avec
+                    <code>{{ variable }}</code>.</li>
+                <li>La <strong>sécurité</strong> : Twig nettoie automatiquement les données pour éviter les failles XSS.
+                </li>
+            </ul>
+        </div>
+
+    </div>
+
+    <footer>
+        <p>&copy; 2026 TuniVoyage Documentation - Généré par Antigravity</p>
+    </footer>
+
+    <script>
+        // Micro-interaction simple pour les cartes
+        document.querySelectorAll('.card').forEach(card => {
+            card.addEventListener('mouseenter', () => {
+                const icon = card.querySelector('i');
+                if (icon) icon.style.transition = 'transform 0.3s';
+                if (icon) icon.style.transform = 'scale(1.2) rotate(5deg)';
+            });
+            card.addEventListener('mouseleave', () => {
+                const icon = card.querySelector('i');
+                if (icon) icon.style.transform = 'scale(1) rotate(0deg)';
+            });
+        });
+    </script>
+</body>
+
+</html>

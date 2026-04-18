@@ -1,0 +1,97 @@
+{% macro render(comments, post_id, current_user, is_admin, return_to, reaction_definitions, depth) %}
+    {% import _self as thread %}
+    {% set return_to_with_anchor = return_to matches '/#forum-comments-\\d+$/' ? return_to : return_to ~ '#forum-comments-' ~ post_id %}
+
+    {% if comments is empty and depth == 0 %}
+        <div class="forum-empty-note">Aucun commentaire.</div>
+    {% endif %}
+
+    {% for comment in comments %}
+        {% set can_manage_comment = current_user and (current_user.id == comment.user_id or is_admin) %}
+        <div class="thread-comment" style="--thread-offset: {{ depth * 22 > 120 ? 120 : depth * 22 }}px;">
+            <div class="thread-comment-head">
+                <span class="comment-author">{{ comment.username }}</span>
+                <span class="comment-date">{{ comment.created_at }}</span>
+                {% if can_manage_comment %}
+                    {# Bouton Supprimer déplacé vers thread-comment-actions #}
+                {% endif %}
+            </div>
+
+            <div class="thread-comment-body">{{ comment.content|e|nl2br }}</div>
+
+            <div class="thread-comment-actions" style="display: flex !important; flex-direction: row !important; align-items: center !important; gap: 15px !important; flex-wrap: wrap !important;">
+                {% set current_comment_reaction = comment.current_reaction and reaction_definitions[comment.current_reaction] is defined ? reaction_definitions[comment.current_reaction] : null %}
+                <button type="button" class="thread-reply-btn" data-reaction-toggle="reaction-panel-comment-{{ comment.id }}">
+                    <span>{{ current_comment_reaction ? current_comment_reaction.emoji : '👍' }}</span>
+                    <span>{{ current_comment_reaction ? current_comment_reaction.label : 'Like' }}</span>
+                </button>
+
+                {% if current_user %}
+                    <button
+                        type="button"
+                        class="thread-reply-btn"
+                        data-reply-toggle
+                        data-target="reply-form-{{ comment.id }}"
+                        data-focus="reply-text-{{ comment.id }}"
+                    >
+                        Repondre
+                    </button>
+
+                    {% if can_manage_comment %}
+                        <button
+                            type="button"
+                            class="thread-reply-btn"
+                            data-reply-toggle
+                            data-target="edit-form-{{ comment.id }}"
+                            data-focus="edit-text-{{ comment.id }}"
+                        >
+                            Modifier
+                        </button>
+                        <form action="{{ path('app_forum_comment_delete', {'id': comment.id}) }}" method="post" style="display:inline-block; margin:0;">
+                            <input type="hidden" name="return_to" value="{{ return_to_with_anchor }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token('delete_forum_comment_' ~ comment.id) }}">
+                            <button type="submit" class="thread-reply-btn is-danger" onclick="return confirm('Supprimer ce commentaire ?');">Supprimer</button>
+                        </form>
+                    {% endif %}
+                {% endif %}
+
+                <div class="forum-reaction-panel forum-reaction-panel-comment" id="reaction-panel-comment-{{ comment.id }}" hidden>
+                    <div class="forum-reaction-bar forum-reaction-bar-popover">
+                        {% for reaction_key, reaction in reaction_definitions %}
+                            <form class="forum-like-form" action="{{ path('app_forum_comment_react', {'id': comment.id}) }}" method="post">
+                                <input type="hidden" name="return_to" value="{{ return_to_with_anchor }}">
+                                <input type="hidden" name="reaction" value="{{ reaction_key }}">
+                                <button type="submit" class="forum-reaction-choice{{ comment.current_reaction == reaction_key ? ' is-active' : '' }}" {{ current_user ? '' : 'disabled' }}>
+                                    <span class="forum-reaction-emoji">{{ reaction.emoji }}</span>
+                                    <span class="forum-reaction-label">{{ reaction.label }}</span>
+                                    <span class="forum-reaction-count">{{ comment.reaction_counts[reaction_key]|default(0) }}</span>
+                                </button>
+                            </form>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            {% if current_user %}
+                <form id="reply-form-{{ comment.id }}" class="thread-reply-form" action="{{ path('app_forum_comment_create', {'id': post_id}) }}" method="post" novalidate style="display:none;">
+                    <input type="hidden" name="return_to" value="{{ return_to_with_anchor }}">
+                    <input type="hidden" name="parentCommentId" value="{{ comment.id }}">
+                    <textarea id="reply-text-{{ comment.id }}" name="content" placeholder="Repondre a ce commentaire..."></textarea>
+                    <button type="submit" class="btn btn-primary">Publier</button>
+                </form>
+            {% endif %}
+
+            {% if can_manage_comment %}
+                <form id="edit-form-{{ comment.id }}" class="thread-reply-form" action="{{ path('app_forum_comment_edit', {'id': comment.id}) }}" method="post" novalidate style="display:none;">
+                    <input type="hidden" name="return_to" value="{{ return_to_with_anchor }}">
+                    <textarea id="edit-text-{{ comment.id }}" name="content" placeholder="Modifier le commentaire...">{{ comment.content }}</textarea>
+                    <button type="submit" class="btn btn-primary">Enregistrer</button>
+                </form>
+            {% endif %}
+
+            {% if comment.children is not empty %}
+                {{ thread.render(comment.children, post_id, current_user, is_admin, return_to_with_anchor, reaction_definitions, depth + 1) }}
+            {% endif %}
+        </div>
+    {% endfor %}
+{% endmacro %}

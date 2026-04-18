@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>{% block title %}Welcome!{% endblock %}</title>
+        {% set route_name = app.request.attributes.get('_route')|default('') %}
+        {% set is_admin_route = app.request.pathInfo starts with '/admin' %}
+        {% set is_destination_theme =
+            route_name starts with 'app_client_'
+            or route_name starts with 'app_destination_'
+            or route_name starts with 'app_reservation_'
+            or route_name starts with 'app_type_destination_'
+            or route_name starts with 'app_admin_'
+        %}
+        {% block stylesheets %}
+            <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}?v={{ "now"|date("U") }}">
+            <link rel="stylesheet" href="{{ asset('assets/css/harmony.css') }}?v={{ "now"|date("U") }}">
+            {% if is_admin_route %}
+                <link rel="stylesheet" href="{{ asset('styles/app.css') }}?v={{ "now"|date("U") }}">
+            {% endif %}
+            {% block extra_stylesheets %}{% endblock %}
+        {% endblock %}
+
+        {% set frankenphpHotReload = app.request.server.get('FRANKENPHP_HOT_RELOAD') %}
+        {% if frankenphpHotReload %}
+        <meta name="frankenphp-hot-reload:url" content="{{ frankenphpHotReload }}">
+        <script src="https://cdn.jsdelivr.net/npm/idiomorph"></script>
+        <script src="https://cdn.jsdelivr.net/npm/frankenphp-hot-reload/+esm" type="module"></script>
+        {% endif %}
+
+        {% if not is_admin_route %}
+            <script>
+                // Apply client theme before paint to avoid flicker.
+                (function () {
+                    try {
+                        var stored = localStorage.getItem('client-theme-mode') || localStorage.getItem('theme-mode');
+                        if (stored === 'dark') {
+                            document.documentElement.classList.add('dark-theme');
+                        }
+                    } catch (e) {
+                        // Ignore storage errors silently.
+                    }
+                })();
+            </script>
+        {% endif %}
+
+    </head>
+    <body class="{% block body_class %}{{ is_admin_route ? 'admin-body' : 'client-body' }}{% endblock %}">
+        {% if is_admin_route %}
+            {% include 'layout/_destination_navbar.html.twig' %}
+        {% else %}
+            {% include 'layout/_navbar.html.twig' %}
+        {% endif %}
+
+        {% set default_main_class = is_destination_theme ? 'container page-shell' : 'page-shell' %}
+        <main class="{% block main_class %}{{ default_main_class }}{% endblock %}">
+            {% include 'layout/_flashes.html.twig' %}
+            {% block body %}{% endblock %}
+        </main>
+
+        {% block javascripts %}{% endblock %}
+
+        {% if not is_admin_route %}
+            <script>
+                (function () {
+                    var toggle = document.getElementById('client-theme-toggle');
+                    if (!toggle) {
+                        return;
+                    }
+
+                    var key = 'client-theme-mode';
+                    var html = document.documentElement;
+
+                    function updateLabel() {
+                        var dark = html.classList.contains('dark-theme');
+                        toggle.textContent = dark ? 'Mode clair' : 'Mode sombre';
+                        toggle.setAttribute('aria-pressed', dark ? 'true' : 'false');
+                    }
+
+                    toggle.addEventListener('click', function () {
+                        var dark = html.classList.toggle('dark-theme');
+                        try {
+                            localStorage.setItem(key, dark ? 'dark' : 'light');
+                            localStorage.setItem('theme-mode', dark ? 'dark' : 'light');
+                        } catch (e) {
+                            // Ignore storage errors silently.
+                        }
+                        updateLabel();
+                    });
+
+                    updateLabel();
+                })();
+            </script>
+        {% endif %}
+
+    </body>
+</html>

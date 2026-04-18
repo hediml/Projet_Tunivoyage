@@ -1,0 +1,63 @@
+{{ form_start(form, {'attr': {'class': 'entity-form'}}) }}
+    <div class="form-grid">
+        <div>
+            {{ form_label(form.nom) }}
+            {{ form_widget(form.nom) }}
+            {{ form_errors(form.nom) }}
+        </div>
+        <div>
+            {{ form_label(form.prenom) }}
+            {{ form_widget(form.prenom) }}
+            {{ form_errors(form.prenom) }}
+        </div>
+        <div>
+            {{ form_label(form.cin) }}
+            {{ form_widget(form.cin) }}
+            {{ form_errors(form.cin) }}
+        </div>
+        <div>
+            {{ form_label(form.localisation) }}
+            {{ form_widget(form.localisation) }}
+            {{ form_errors(form.localisation) }}
+        </div>
+        <div>
+            {{ form_label(form.telephone) }}
+            {{ form_widget(form.telephone) }}
+            {{ form_errors(form.telephone) }}
+        </div>
+        <div>
+            {{ form_label(form.email) }}
+            {{ form_widget(form.email) }}
+            {{ form_errors(form.email) }}
+        </div>
+        <div>
+            {{ form_label(form.modePaiement) }}
+            {{ form_widget(form.modePaiement) }}
+            {{ form_errors(form.modePaiement) }}
+        </div>
+        <div>
+            {{ form_label(form.fraisLivraison) }}
+            {{ form_widget(form.fraisLivraison) }}
+            {{ form_errors(form.fraisLivraison) }}
+        </div>
+        {% if form.quantity is defined %}
+            <div>
+                {{ form_label(form.quantity) }}
+                {{ form_widget(form.quantity) }}
+                {{ form_errors(form.quantity) }}
+            </div>
+        {% endif %}
+        {% if form.statut is defined %}
+            <div>
+                {{ form_label(form.statut) }}
+                {{ form_widget(form.statut) }}
+                {{ form_errors(form.statut) }}
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="form-actions">
+        <button class="btn btn-primary">{{ button_label|default('Enregistrer') }}</button>
+        <a class="btn btn-secondary" href="{{ back_path ? path(back_path, back_parameters|default({})) : path('app_boutique_admin_order_index') }}">Retour</a>
+    </div>
+{{ form_end(form) }}

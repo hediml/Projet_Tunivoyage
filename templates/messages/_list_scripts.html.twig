@@ -1,0 +1,167 @@
+<script>
+    (() => {
+        const searchInput = document.getElementById('conversation-search');
+        const layout = document.querySelector('.tv-messenger-layout');
+        const conversationRows = Array.from(document.querySelectorAll('.tv-conv-row[data-name]'));
+        const userRows = Array.from(document.querySelectorAll('.tv-conv-row[data-user-name]'));
+        const openUserPickerBtns = Array.from(document.querySelectorAll('[data-open-user-picker]'));
+        const userPicker = document.getElementById('user-picker');
+        const translateUrl = '{{ path('app_messages_translate_text') }}';
+        const previewTranslationCache = new Map();
+
+        function toggleUserPicker() {
+            if (!userPicker) return;
+
+            const isHidden = userPicker.hasAttribute('hidden');
+            if (isHidden) {
+                userPicker.removeAttribute('hidden');
+                openUserPickerBtns.forEach(btn => btn.classList.add('is-open'));
+                layout?.classList.add('is-sidebar-open');
+            } else {
+                userPicker.setAttribute('hidden', 'hidden');
+                openUserPickerBtns.forEach(btn => btn.classList.remove('is-open'));
+                layout?.classList.remove('is-sidebar-open');
+            }
+        }
+
+        function refreshConversationFilter() {
+            if (!searchInput) {
+                return;
+            }
+
+            const query = searchInput.value.trim().toLowerCase();
+
+            conversationRows.forEach(row => {
+                const match = query === ''
+                    || (row.dataset.name || '').includes(query)
+                    || (row.dataset.preview || '').includes(query);
+                row.style.display = match ? '' : 'none';
+            });
+
+            userRows.forEach(row => {
+                const match = query === '' || (row.dataset.userName || '').includes(query);
+                row.style.display = match ? '' : 'none';
+            });
+        }
+
+        function buildPreviewSearchText(trigger, translatedPreview) {
+            return [
+                trigger.dataset.originalPreview || '',
+                trigger.dataset.sourceText || '',
+                translatedPreview || '',
+            ].join(' ').trim().toLowerCase();
+        }
+
+        function setPreviewContent(trigger, previewText, translatedPreview) {
+            const row = trigger.closest('.tv-conv-row');
+            const previewElement = row ? row.querySelector('[data-conversation-preview]') : null;
+            if (!row || !previewElement) {
+                return;
+            }
+
+            previewElement.textContent = previewText;
+            row.dataset.preview = buildPreviewSearchText(trigger, translatedPreview);
+        }
+
+        async function requestTranslation(text, lang) {
+            const response = await fetch(translateUrl, {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify({
+                    text,
+                    lang
+                })
+            });
+
+            let payload = {};
+            try {
+                payload = await response.json();
+            } catch (error) {
+                throw new Error('Reponse de traduction invalide.');
+            }
+
+            if (!response.ok || !payload.success) {
+                throw new Error(payload.error || 'Traduction indisponible.');
+            }
+
+            return String(payload.translated || '').trim();
+        }
+
+        async function togglePreviewTranslation(trigger) {
+            const sourceText = String(trigger.dataset.sourceText || '').trim();
+            if (!sourceText || trigger.classList.contains('is-loading')) {
+                return;
+            }
+
+            const originalPreview = String(trigger.dataset.originalPreview || '').trim();
+            const previewPrefix = String(trigger.dataset.previewPrefix || '');
+
+            if (trigger.dataset.translated === '1') {
+                setPreviewContent(trigger, originalPreview, String(trigger.dataset.translatedPreview || ''));
+                trigger.dataset.translated = '0';
+                trigger.classList.remove('is-active');
+                trigger.setAttribute('title', 'Traduire le dernier message');
+                trigger.setAttribute('aria-label', 'Traduire le dernier message');
+                refreshConversationFilter();
+                return;
+            }
+
+            trigger.classList.add('is-loading');
+
+            try {
+                const cacheKey = [trigger.dataset.lang || 'fr', previewPrefix, sourceText].join('||');
+                let translatedText = previewTranslationCache.get(cacheKey);
+
+                if (!translatedText) {
+                    translatedText = await requestTranslation(sourceText, trigger.dataset.lang || 'fr');
+                    previewTranslationCache.set(cacheKey, translatedText);
+                }
+
+                const translatedPreview = (previewPrefix + translatedText).trim();
+                trigger.dataset.translatedPreview = translatedPreview;
+                setPreviewContent(trigger, translatedPreview, translatedPreview);
+                trigger.dataset.translated = '1';
+                trigger.classList.add('is-active');
+                trigger.setAttribute('title', 'Afficher le texte original');
+                trigger.setAttribute('aria-label', 'Afficher le texte original');
+                refreshConversationFilter();
+            } catch (error) {
+                alert(error instanceof Error ? error.message : 'Traduction indisponible.');
+            } finally {
+                trigger.classList.remove('is-loading');
+            }
+        }
+
+        openUserPickerBtns.forEach(btn => btn.addEventListener('click', toggleUserPicker));
+
+        if (searchInput) {
+            searchInput.addEventListener('input', refreshConversationFilter);
+        }
+
+        document.addEventListener('click', event => {
+            const trigger = event.target.closest('[data-translate-preview]');
+            if (!trigger) {
+                return;
+            }
+
+            event.preventDefault();
+            event.stopPropagation();
+            togglePreviewTranslation(trigger);
+        });
+
+        document.addEventListener('keydown', event => {
+            const trigger = event.target.closest('[data-translate-preview]');
+            if (!trigger || (event.key !== 'Enter' && event.key !== ' ')) {
+                return;
+            }
+
+            event.preventDefault();
+            event.stopPropagation();
+            togglePreviewTranslation(trigger);
+        });
+    })();
+</script>

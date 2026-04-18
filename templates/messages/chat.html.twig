@@ -1,0 +1,580 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Conversation avec {{ other_user.username }} | TuniVoyage{% endblock %}
+
+{% block extra_stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}?v={{ "now"|date("U") }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/messenger.css') }}?v={{ "now"|date("U") }}">
+    <style>
+        .tv-bubble {
+            position: relative;
+            padding-bottom: 35px;
+        }
+
+        .delete-container {
+            position: absolute;
+            bottom: 6px;
+            left: 0;
+            width: 100%;
+            display: flex;
+            justify-content: flex-end;
+            padding-right: 10px;
+        }
+
+        .tv-msg-me .delete-container {
+            justify-content: flex-end;
+        }
+
+        .tv-msg-other .delete-container {
+            justify-content: flex-start;
+        }
+
+        .delete-btn {
+            background: #fff;
+            border: 1px solid #ddd;
+            color: #d32f2f;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: all 0.2s;
+        }
+
+        .delete-btn:hover {
+            background: #ffebee;
+            color: #c62828;
+            transform: scale(1.1);
+        }
+
+        /* Preview du fichier sélectionné */
+        .attachment-preview {
+            margin-top: 8px;
+            padding: 8px 12px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .tv-shared-post-card {
+            display: block;
+            margin: 0 0 10px;
+            padding: 12px;
+            border-radius: 14px;
+            background: rgba(255,255,255,0.8);
+            border: 1px solid rgba(30, 92, 82, 0.18);
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .tv-shared-post-card strong,
+        .tv-shared-post-card span {
+            display: block;
+        }
+
+        .tv-shared-post-kicker {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            opacity: 0.75;
+            margin-bottom: 4px;
+        }
+
+        .tv-shared-post-author {
+            margin-bottom: 6px;
+        }
+
+        .tv-shared-post-body {
+            line-height: 1.4;
+            white-space: normal;
+        }
+
+        .tv-shared-post-image {
+            display: block;
+            width: 100%;
+            max-width: 280px;
+            margin-top: 10px;
+            border-radius: 12px;
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+    {% set voice_wave_bars = [10, 18, 25, 15, 22, 28, 17, 11, 20, 30, 19, 13, 24, 16, 9] %}
+    <div class="tv-messenger-shell">
+        <div class="tv-messenger-layout">
+
+            {% include 'messages/_sidebar.html.twig' with {
+                conversations: conversations,
+                available_users: available_users,
+                active_chat_id: other_user.id
+            } %}
+
+            <section class="tv-thread-panel">
+
+                <header class="tv-thread-head">
+                    <div class="tv-thread-profile">
+                        <div class="tv-avatar">{{ other_user.username|slice(0,1)|upper }}</div>
+                        <div>
+                            <span class="tv-thread-username">{{ other_user.username }}</span>
+                            <span class="tv-thread-status">● En ligne</span>
+                        </div>
+                    </div>
+                    <div class="tv-thread-actions">
+                        <a href="{{ path('app_messages_index') }}" class="tv-icon-btn">←</a>
+                    </div>
+                </header>
+
+                <div class="tv-feed-wrap">
+                    <div class="tv-feed" id="chat-messages">
+                        {% for message in messages %}
+                            <div class="tv-msg-row {{ message.sender_id == current_user.id ? 'tv-msg-me' : 'tv-msg-other' }}"
+                                 data-id="{{ message.id_message }}">
+
+                                {% if message.sender_id != current_user.id %}
+                                    <div class="tv-msg-avatar">{{ message.sender_username|slice(0,1)|upper }}</div>
+                                {% endif %}
+
+                                <article class="tv-bubble {{ message.sender_id == current_user.id ? 'tv-bubble-me' : 'tv-bubble-other' }}">
+
+                                    {% if message.shared_post_id > 0 %}
+                                        <a href="{{ path('app_forum_show', {'id': message.shared_post_id}) }}" class="tv-shared-post-card">
+                                            <span class="tv-shared-post-kicker">Publication partagee</span>
+                                            <strong class="tv-shared-post-author">{{ message.shared_post_username }}</strong>
+                                            {% if message.shared_post_content is not empty %}
+                                                <span class="tv-shared-post-body">{{ message.shared_post_content|length > 220 ? message.shared_post_content|slice(0, 220) ~ '...' : message.shared_post_content }}</span>
+                                            {% endif %}
+                                            {% if message.shared_post_image_url %}
+                                                <img src="{{ message.shared_post_image_url }}" class="tv-shared-post-image" alt="Image de la publication partagee">
+                                            {% endif %}
+                                        </a>
+                                    {% endif %}
+
+                                    {% if message.is_voice or message.file_is_audio %}
+                                        <div class="tv-attachment tv-attachment--voice">
+                                            <div
+                                                class="tv-voice-note {{ message.sender_id == current_user.id ? 'is-me' : 'is-other' }}"
+                                                data-voice-note
+                                                data-voice-total="{{ message.voice_duration is not empty ? message.voice_duration : '' }}"
+                                                data-voice-label="{{ (message.is_voice ? 'Message vocal' : (message.file_name ?: 'Audio'))|e('html_attr') }}"
+                                            >
+                                                <audio preload="metadata" class="tv-voice-note-audio">
+                                                    <source src="{{ message.file_url }}" type="{{ message.file_type|default('audio/webm') }}">
+                                                </audio>
+                                                <button type="button" class="tv-voice-note-control" data-voice-toggle aria-label="Lire le message vocal">
+                                                    <span class="tv-voice-note-play-icon"></span>
+                                                    <span class="tv-voice-note-pause-icon"></span>
+                                                </button>
+                                                <div class="tv-voice-note-wave" aria-hidden="true">
+                                                    {% for height in voice_wave_bars %}
+                                                        <span class="tv-voice-note-bar" style="--voice-bar-h: {{ height }}px; --voice-bar-delay: {{ loop.index0 * 0.05 }}s;"></span>
+                                                    {% endfor %}
+                                                </div>
+                                                <span class="tv-voice-note-duration" data-voice-duration>--:--</span>
+                                            </div>
+                                        </div>
+                                    {% elseif message.file_is_image and message.file_url %}
+                                        <img src="{{ message.file_url }}" style="max-width:100%; border-radius:12px;" alt="">
+                                    {% elseif message.file_url %}
+                                        <a href="{{ message.file_url }}" target="_blank">📎 {{ message.file_name }}</a>
+                                    {% endif %}
+
+                                    {% if message.content is not empty %}
+                                        <div
+                                            class="tv-bubble-text"
+                                            {% if message.sender_id != current_user.id %}
+                                                data-translate-source-text="{{ message.content|e('html_attr') }}"
+                                                data-original-html="{{ message.content|nl2br|e('html_attr') }}"
+                                            {% endif %}
+                                        >
+                                            {{ message.content|nl2br }}
+                                        </div>
+                                    {% endif %}
+
+                                    <time class="tv-bubble-time">{{ message.created_at|date('H:i') }}</time>
+
+                                    <!-- Icône Delete sous le message -->
+                                    {% if message.sender_id == current_user.id %}
+                                        <div class="delete-container">
+                                            <button class="delete-btn"
+                                                    data-delete-url="{{ message.delete_url ?? '' }}"
+                                                    data-csrf-token="{{ message.delete_token ?? '' }}"
+                                                    title="Supprimer">
+                                                🗑️
+                                            </button>
+                                        </div>
+                                    {% endif %}
+
+                                </article>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Zone saisie avec Preview du fichier -->
+                <div class="tv-composer">
+                    <form id="message-form" action="{{ path('app_messages_send_ajax', {'id': other_user.id}) }}" method="POST" enctype="multipart/form-data" class="tv-composer-form">
+                        <input type="hidden" name="_token" value="{{ csrf_token('send_message') }}">
+
+                        <div class="tv-composer-left">
+                            <label class="tv-icon-btn tv-composer-tool-btn" id="attachment-label-wrapper" title="Joindre un fichier">
+                                <input type="file" name="attachment" id="file-input" hidden
+                                       accept="image/*,audio/*,video/*,.pdf,.doc,.docx">
+                                📎
+                            </label>
+                            <button type="button" id="voice-record-btn" class="tv-icon-btn tv-composer-tool-btn" title="Enregistrer un message vocal">🎤</button>
+                            <button
+                                class="tv-icon-btn tv-composer-tool-btn"
+                                type="button"
+                                id="translate-last-sender-message"
+                                title="Traduire le dernier message du correspondant"
+                            >🌐</button>
+                        </div>
+
+                        <div class="tv-composer-field-wrap">
+                            <textarea name="content" id="chat-input" class="tv-composer-field" placeholder="Écrivez un message..."></textarea>
+
+                            <!-- Preview du fichier sélectionné -->
+                            <div id="attachment-preview" class="attachment-preview">
+                                <span id="attachment-name" style="color:#1e5c52; font-weight:500;"></span>
+                                <button type="button" id="clear-attachment" style="color:#d32f2f; border:none; background:none; cursor:pointer; font-size:1.2rem;">×</button>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="tv-send-btn">➤</button>
+                    </form>
+                </div>
+
+            </section>
+        </div>
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    {% include 'messages/_list_scripts.html.twig' %}
+    {% include 'messages/_chat_scripts.html.twig' %}
+
+    <script>
+        // ====================== PREVIEW FICHIER ======================
+        const fileInput = document.getElementById('file-input');
+        const attachmentPreview = document.getElementById('attachment-preview');
+        const attachmentNameEl = document.getElementById('attachment-name');
+        const clearAttachmentBtn = document.getElementById('clear-attachment');
+
+        fileInput.addEventListener('change', function() {
+            if (this.files && this.files.length > 0) {
+                attachmentNameEl.textContent = this.files[0].name;
+                attachmentPreview.style.display = 'flex';
+            }
+        });
+
+        clearAttachmentBtn.addEventListener('click', function() {
+            fileInput.value = '';
+            attachmentPreview.style.display = 'none';
+        });
+
+        // ====================== VOICE RECORDING ======================
+        let mediaRecorder, audioChunks = [], isRecording = false;
+        const recordBtn = document.getElementById('voice-record-btn');
+        const form = document.getElementById('message-form');
+        const translateLastSenderBtn = document.getElementById('translate-last-sender-message');
+        const translateTextUrl = '{{ path('app_messages_translate_text') }}';
+        const initializedVoiceNotes = new WeakSet();
+
+        function formatVoiceTime(totalSeconds) {
+            const safeSeconds = Number.isFinite(totalSeconds) && totalSeconds > 0
+                ? Math.round(totalSeconds)
+                : 0;
+            const minutes = Math.floor(safeSeconds / 60);
+            const seconds = safeSeconds % 60;
+
+            return String(minutes).padStart(2, '0') + ':' + String(seconds).padStart(2, '0');
+        }
+
+        function pauseOtherVoiceNotes(currentAudio) {
+            document.querySelectorAll('.tv-voice-note-audio').forEach(function (audio) {
+                if (audio !== currentAudio) {
+                    audio.pause();
+                }
+            });
+        }
+
+        function syncVoiceNoteState(note) {
+            if (!note) {
+                return;
+            }
+
+            const audio = note.querySelector('.tv-voice-note-audio');
+            const toggle = note.querySelector('[data-voice-toggle]');
+            const durationLabel = note.querySelector('[data-voice-duration]');
+            if (!audio || !toggle || !durationLabel) {
+                return;
+            }
+
+            const knownTotal = Number(note.dataset.voiceTotal || 0);
+            const metadataDuration = Number.isFinite(audio.duration) ? audio.duration : 0;
+            const totalDuration = metadataDuration > 0 ? metadataDuration : knownTotal;
+            const isPlaying = !audio.paused && !audio.ended;
+            const displayDuration = isPlaying ? audio.currentTime : totalDuration;
+
+            note.classList.toggle('is-playing', isPlaying);
+            toggle.setAttribute('aria-label', isPlaying ? 'Mettre en pause le message vocal' : 'Lire le message vocal');
+            durationLabel.textContent = totalDuration > 0
+                ? formatVoiceTime(displayDuration)
+                : '--:--';
+        }
+
+        function initVoiceNote(note) {
+            if (!note || initializedVoiceNotes.has(note)) {
+                return;
+            }
+
+            const audio = note.querySelector('.tv-voice-note-audio');
+            const toggle = note.querySelector('[data-voice-toggle]');
+            if (!audio || !toggle) {
+                return;
+            }
+
+            initializedVoiceNotes.add(note);
+
+            toggle.addEventListener('click', async function () {
+                if (audio.paused || audio.ended) {
+                    pauseOtherVoiceNotes(audio);
+                    try {
+                        await audio.play();
+                    } catch (error) {
+                        console.warn('Lecture du message vocal impossible.', error);
+                    }
+                } else {
+                    audio.pause();
+                }
+            });
+
+            audio.addEventListener('loadedmetadata', function () {
+                if (Number.isFinite(audio.duration) && audio.duration > 0) {
+                    note.dataset.voiceTotal = String(Math.round(audio.duration));
+                }
+                syncVoiceNoteState(note);
+            });
+
+            audio.addEventListener('play', function () {
+                pauseOtherVoiceNotes(audio);
+                syncVoiceNoteState(note);
+            });
+
+            audio.addEventListener('pause', function () {
+                syncVoiceNoteState(note);
+            });
+
+            audio.addEventListener('timeupdate', function () {
+                syncVoiceNoteState(note);
+            });
+
+            audio.addEventListener('ended', function () {
+                note.classList.add('is-listened');
+                audio.currentTime = 0;
+                syncVoiceNoteState(note);
+            });
+
+            syncVoiceNoteState(note);
+        }
+
+        function initVoiceNotes(root = document) {
+            root.querySelectorAll('[data-voice-note]').forEach(initVoiceNote);
+        }
+
+        initVoiceNotes();
+
+        recordBtn?.addEventListener('click', toggleVoiceRecording);
+
+        async function toggleVoiceRecording() {
+            if (!isRecording) {
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    mediaRecorder = new MediaRecorder(stream, { mimeType: 'audio/webm' });
+                    audioChunks = [];
+                    mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+                    mediaRecorder.onstop = sendVoiceMessage;
+                    mediaRecorder.start();
+                    isRecording = true;
+                    recordBtn.textContent = '⏹';
+                    recordBtn.style.color = '#ff4444';
+                } catch (e) {
+                    alert("Impossible d'accéder au microphone");
+                }
+            } else {
+                mediaRecorder.stop();
+                isRecording = false;
+                recordBtn.textContent = '🎤';
+                recordBtn.style.color = '';
+            }
+        }
+
+        async function sendVoiceMessage() {
+            if (audioChunks.length === 0) return;
+            const blob = new Blob(audioChunks, { type: 'audio/webm' });
+            const fd = new FormData(form);
+            fd.append('attachment', blob, 'voice-' + Date.now() + '.webm');
+            const res = await fetch(form.action, { method: 'POST', body: fd });
+            if ((await res.json()).success) location.reload();
+        }
+
+        function escapeHtml(value) {
+            return String(value || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        async function requestTranslation(text, lang = 'fr') {
+            const response = await fetch(translateTextUrl, {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify({ text, lang })
+            });
+
+            const payload = await response.json();
+            if (!response.ok || !payload.success) {
+                throw new Error(payload.error || 'Traduction indisponible.');
+            }
+
+            return String(payload.translated || '').trim();
+        }
+
+        function findLastSenderMessageTextElement() {
+            const candidates = Array.from(document.querySelectorAll('.tv-msg-row.tv-msg-other .tv-bubble-text[data-translate-source-text]'));
+
+            for (let index = candidates.length - 1; index >= 0; index--) {
+                const candidate = candidates[index];
+                if (String(candidate.dataset.translateSourceText || '').trim() !== '') {
+                    return candidate;
+                }
+            }
+
+            return null;
+        }
+
+        translateLastSenderBtn?.addEventListener('click', async function () {
+            const bubbleText = findLastSenderMessageTextElement();
+            if (!bubbleText) {
+                alert('Aucun message texte du correspondant a traduire.');
+                return;
+            }
+
+            const bubble = bubbleText.closest('.tv-bubble');
+            if (!bubble) {
+                return;
+            }
+
+            const existingTranslation = bubble.querySelector('.tv-bubble-translation');
+            if (bubble.dataset.translationVisible === '1') {
+                existingTranslation?.remove();
+                bubble.dataset.translationVisible = '0';
+                this.classList.remove('is-open');
+                this.title = 'Traduire le dernier message du correspondant';
+                return;
+            }
+
+            const sourceText = String(bubbleText.dataset.translateSourceText || '').trim();
+            if (!sourceText) {
+                alert('Aucun message texte du correspondant a traduire.');
+                return;
+            }
+
+            this.disabled = true;
+
+            try {
+                let translatedText = String(bubble.dataset.translatedText || '').trim();
+                if (!translatedText) {
+                    translatedText = await requestTranslation(sourceText, 'fr');
+                    bubble.dataset.translatedText = translatedText;
+                }
+
+                const translationBlock = existingTranslation || document.createElement('div');
+                translationBlock.className = 'tv-bubble-translation';
+                translationBlock.innerHTML = '<span class="tv-bubble-translation-label">Traduction</span>' + escapeHtml(translatedText).replace(/\n/g, '<br>');
+
+                if (!existingTranslation) {
+                    bubbleText.insertAdjacentElement('afterend', translationBlock);
+                }
+
+                bubble.dataset.translationVisible = '1';
+                this.classList.add('is-open');
+                this.title = 'Masquer la traduction du dernier message';
+                translationBlock.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            } catch (error) {
+                alert(error instanceof Error ? error.message : 'Traduction indisponible.');
+            } finally {
+                this.disabled = false;
+            }
+        });
+
+        // ====================== DELETE ======================
+        document.querySelectorAll('.delete-btn').forEach(btn => {
+            btn.addEventListener('click', async function () {
+                if (!confirm('Voulez-vous vraiment supprimer ce message ?')) return;
+
+                const url = this.dataset.deleteUrl;
+                const token = this.dataset.csrfToken;
+
+                if (!url || !token) {
+                    alert("Erreur : informations de suppression manquantes.");
+                    return;
+                }
+
+                const formData = new FormData();
+                formData.append('_token', token);
+
+                try {
+                    const response = await fetch(url, { method: 'POST', body: formData });
+                    if (response.ok) {
+                        const row = this.closest('.tv-msg-row');
+                        if (row) row.remove();
+                    } else {
+                        alert('Impossible de supprimer le message.');
+                    }
+                } catch (e) {
+                    alert('Erreur de connexion.');
+                }
+            });
+        });
+
+        // ====================== ENVOI TEXTE ======================
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const fd = new FormData(form);
+
+            try {
+                const res = await fetch(form.action, { method: 'POST', body: fd });
+                const data = await res.json();
+
+                if (data.success) {
+                    // Réinitialiser preview après envoi
+                    fileInput.value = '';
+                    attachmentPreview.style.display = 'none';
+                    form.reset();
+                    location.reload(); // Pour l'instant on recharge (simple et fiable)
+                } else {
+                    alert(data.error || "Erreur lors de l'envoi");
+                }
+            } catch (e) {
+                alert("Erreur de connexion");
+            }
+        });
+    </script>
+{% endblock %}

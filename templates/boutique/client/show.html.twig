@@ -1,0 +1,42 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ product.nom }} | Boutique{% endblock %}
+
+{% block body %}
+    {% set image_path = '' %}
+    {% if product.image %}
+        {% set image_path = product.image starts with 'http' or product.image starts with '/' ? product.image : asset(product.image|trim('/')) %}
+    {% endif %}
+
+    <div class="module-harmony module-boutique">
+        <section class="section-head">
+            <div>
+                <span class="eyebrow">Boutique</span>
+                <h1>{{ product.nom }}</h1>
+                <p>{{ product.categorie ? product.categorie.service : 'Produit' }}</p>
+            </div>
+            <div class="action-row">
+                <a class="btn btn-secondary" href="{{ path('app_boutique_client_index') }}">Retour</a>
+                <a class="btn btn-primary" href="{{ path('app_boutique_client_order', {'id': product.id}) }}">Commander</a>
+            </div>
+        </section>
+
+        <div class="panel">
+            <div class="module-split">
+                <div class="module-media-frame">
+                    {% if image_path %}
+                        <img src="{{ image_path }}" alt="{{ product.nom }}">
+                    {% else %}
+                        <div class="trip-placeholder">Sans image</div>
+                    {% endif %}
+                </div>
+                <div class="module-info-list">
+                    <div class="module-info-item"><strong>Prix</strong><span>{{ product.prixLabel }}</span></div>
+                    <div class="module-info-item"><strong>Stock</strong><span>{{ product.quantite }}</span></div>
+                    <div class="module-info-item"><strong>Description</strong><span>{{ product.description }}</span></div>
+                    <div class="module-info-item"><strong>Statut</strong><span>{{ product.disponible ? 'Disponible' : 'Indisponible' }}</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

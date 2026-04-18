@@ -1,0 +1,86 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Tableau de bord | TuniVoyage{% endblock %}
+
+{% block body_class %}client-body{% endblock %}
+
+{% block body %}
+<div class="dashboard-container">
+    <header class="hero-greeting">
+        <span class="espace-label">Espace Client</span>
+        <h1>Bonjour, {{ app.user.username }}!</h1>
+        <p>Retrouvez vos destinations, boutique, reservations, reclamations, profil, forum et messages depuis cette page d'accueil.</p>
+        
+        <div style="margin-top: 32px; display: flex; gap: 16px;">
+            <a href="{{ path('app_client_destination_index') }}" class="btn-primary-harmony btn-harmony">Explorer les destinations</a>
+            <a href="{{ path('app_client_my_reservations') }}" class="btn-secondary-harmony btn-harmony">Mes reservations</a>
+        </div>
+    </header>
+
+    <div class="stat-cards-row">
+        <article class="dashboard-card glass-effect">
+            <span class="card-label">Reservations</span>
+            <div class="card-value">{{ stats.reservations|default(0) }}</div>
+            <div class="card-footer">
+                Vos reservations client suivent maintenant le meme habillage que les pages Symfony.
+            </div>
+        </article>
+
+        <article class="dashboard-card glass-effect">
+            <span class="card-label">Messages</span>
+            <div class="card-value">{{ stats.messages|default(0) }}</div>
+            <div class="card-footer">
+                Gardez un acces rapide a vos conversations depuis le meme layout unifie.
+            </div>
+        </article>
+
+        <article class="dashboard-card glass-effect">
+            <span class="card-label">Points Fidelite</span>
+            <div class="card-value">4</div>
+            <div class="card-footer">
+                Retrouvez vos indicateurs principaux dans des cartes coherentes avec reclamations et reservations.
+            </div>
+        </article>
+    </div>
+
+    <section class="services-section glass-effect">
+        <span class="espace-label">Services</span>
+        <h2 style="font-size: 2.5rem; color: var(--primary-teal); margin: 16px 0 32px; font-weight: 800;">Services disponibles</h2>
+        
+        <div class="services-grid">
+            <a href="{{ path('app_client_destination_index') }}" class="service-item">
+                <div class="service-icon">🌍</div>
+                <strong>Destinations</strong>
+            </a>
+            <a href="{{ path('app_client_my_reservations') }}" class="service-item">
+                <div class="service-icon">🗓️</div>
+                <strong>Mes reservations</strong>
+            </a>
+            <a href="{{ path('app_forum_index') }}" class="service-item">
+                <div class="service-icon">💬</div>
+                <strong>Forum</strong>
+            </a>
+            <a href="{{ path('app_messages_index') }}" class="service-item">
+                <div class="service-icon">✉️</div>
+                <strong>Messages</strong>
+            </a>
+            <a href="{{ path('app_client_profile') }}" class="service-item">
+                <div class="service-icon">👤</div>
+                <strong>Mon profil</strong>
+            </a>
+            <a href="#" class="service-item">
+                <div class="service-icon">🛍️</div>
+                <strong>Boutique</strong>
+            </a>
+            <a href="#" class="service-item">
+                <div class="service-icon">📝</div>
+                <strong>Reclamations</strong>
+            </a>
+            <a href="{{ path('app_client_calendar') }}" class="service-item">
+                <div class="service-icon">📅</div>
+                <strong>Calendrier</strong>
+            </a>
+        </div>
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,139 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Administration | TuniVoyage{% endblock %}
+
+{% block body %}
+    <section class="java-admin-shell">
+        <div class="java-admin-hero">
+            <div>
+                <span class="eyebrow">Administration Java style</span>
+                <h1>Tableau de bord TuniVoyage</h1>
+                <p>Un espace clair pour separer la gestion interne de l experience client.</p>
+            </div>
+            <div class="java-user-chip">Mode admin actif</div>
+        </div>
+
+        <div class="stats-grid admin-stats-grid">
+            <article class="stat-card">
+                <strong>{{ stats.destinations }}</strong>
+                <span>Destinations</span>
+            </article>
+            <article class="stat-card">
+                <strong>{{ stats.reservations }}</strong>
+                <span>Reservations</span>
+            </article>
+            <article class="stat-card">
+                <strong>{{ stats.types }}</strong>
+                <span>Types</span>
+            </article>
+            <article class="stat-card">
+                <strong>{{ stats.users }}</strong>
+                <span>Utilisateurs</span>
+            </article>
+            <article class="stat-card">
+                <strong>{{ stats.avis }}</strong>
+                <span>Avis clients</span>
+            </article>
+            <article class="stat-card">
+                <strong>{{ stats.reservations_month }}</strong>
+                <span>Reservations du mois</span>
+            </article>
+            <article class="stat-card">
+                <strong>{{ stats.avis_month }}</strong>
+                <span>Avis du mois</span>
+            </article>
+        </div>
+
+        <div class="card-grid">
+            <article class="trip-card">
+                <div class="trip-body">
+                    <h3>Gestion des destinations</h3>
+                    <p>Ajout, modification, suppression logique et recherche dynamique.</p>
+                    <a class="btn btn-primary" href="{{ path('app_destination_index') }}">Ouvrir</a>
+                </div>
+            </article>
+            <article class="trip-card">
+                <div class="trip-body">
+                    <h3>Gestion des reservations</h3>
+                    <p>Suivi des demandes client avec validation et refus.</p>
+                    <a class="btn btn-primary" href="{{ path('app_reservation_index') }}">Ouvrir</a>
+                </div>
+            </article>
+            <article class="trip-card">
+                <div class="trip-body">
+                    <h3>Gestion des utilisateurs</h3>
+                    <p>Voir les profils, emails, photos et informations de connexion selon les roles.</p>
+                    <a class="btn btn-primary" href="{{ path('app_admin_users_index') }}">Ouvrir</a>
+                </div>
+            </article>
+            <article class="trip-card">
+                <div class="trip-body">
+                    <h3>Moderation des posts</h3>
+                    <p>Consulter et supprimer n importe quel post du forum.</p>
+                    <a class="btn btn-primary" href="{{ path('app_admin_forum_posts') }}">Ouvrir</a>
+                </div>
+            </article>
+            <article class="trip-card">
+                <div class="trip-body">
+                    <h3>Moderation des commentaires</h3>
+                    <p>Consulter et supprimer les commentaires et leurs reponses.</p>
+                    <a class="btn btn-primary" href="{{ path('app_admin_forum_comments') }}">Ouvrir</a>
+                </div>
+            </article>
+            <article class="trip-card">
+                <div class="trip-body">
+                    <h3>Conversations globales</h3>
+                    <p>Voir toutes les conversations entre tous les utilisateurs.</p>
+                    <a class="btn btn-primary" href="{{ path('app_admin_messages') }}">Ouvrir</a>
+                </div>
+            </article>
+        </div>
+
+        <div class="dashboard-grid">
+            <article class="panel">
+                <h3>Reservations par statut</h3>
+                <div class="dashboard-list">
+                    <div><strong>En attente:</strong> {{ status_stats.en_attente }}</div>
+                    <div><strong>Validees:</strong> {{ status_stats.validee }}</div>
+                    <div><strong>Refusees:</strong> {{ status_stats.refusee }}</div>
+                </div>
+            </article>
+
+            <article class="panel">
+                <h3>Destinations les plus reservees</h3>
+                <div class="dashboard-list">
+                    {% for row in top_destinations %}
+                        <div><strong>{{ row.name }}</strong> <span>{{ row.reservations_count }} reservations</span></div>
+                    {% else %}
+                        <div>Aucune reservation pour le moment.</div>
+                    {% endfor %}
+                </div>
+            </article>
+
+            <article class="panel">
+                <h3>Destinations les mieux notees</h3>
+                <div class="dashboard-list">
+                    {% for row in top_rated %}
+                        <div><strong>{{ row.name }}</strong> <span>{{ row.average_note }}/5 sur {{ row.avis_count }} avis</span></div>
+                    {% else %}
+                        <div>Aucun avis client pour le moment.</div>
+                    {% endfor %}
+                </div>
+            </article>
+
+            <article class="panel">
+                <h3>Prochains voyages</h3>
+                <div class="dashboard-list">
+                    {% for trip in upcoming_trips %}
+                        <div>
+                            <strong>{{ trip.nom }}</strong>
+                            <span>{{ trip.dateVoyage ? trip.dateVoyage|date('d/m/Y H:i') : '-' }} | {{ trip.region }}</span>
+                        </div>
+                    {% else %}
+                        <div>Aucun voyage a venir.</div>
+                    {% endfor %}
+                </div>
+            </article>
+        </div>
+    </section>
+{% endblock %}

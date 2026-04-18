@@ -1,0 +1,48 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Admin | Conversations{% endblock %}
+
+{% block body %}
+    <section class="section-head">
+        <div>
+            <span class="eyebrow">Messagerie Admin</span>
+            <h1>Toutes les conversations</h1>
+        </div>
+        <a class="btn btn-secondary" href="{{ path('app_admin_dashboard') }}">Retour dashboard</a>
+    </section>
+
+    <div class="panel">
+        <table class="data-table">
+            <thead>
+            <tr>
+                <th>Utilisateur A</th>
+                <th>Utilisateur B</th>
+                <th>Messages</th>
+                <th>Dernier message</th>
+                <th>Derniere activite</th>
+                <th>Action</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for conversation in conversations %}
+                <tr>
+                    <td>{{ conversation.user_a_name }}</td>
+                    <td>{{ conversation.user_b_name }}</td>
+                    <td>{{ conversation.total_messages }}</td>
+                    <td>{{ conversation.preview }}</td>
+                    <td>{{ conversation.last_created_at }}</td>
+                    <td>
+                        <a class="btn btn-secondary btn-small" href="{{ path('app_admin_messages_show', {'userA': conversation.user_a_id, 'userB': conversation.user_b_id}) }}">
+                            Ouvrir
+                        </a>
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="6" class="empty-cell">Aucune conversation.</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

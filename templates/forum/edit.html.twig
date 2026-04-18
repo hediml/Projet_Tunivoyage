@@ -1,0 +1,161 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier la publication | TuniVoyage{% endblock %}
+{% block body_class %}legacy-shell forum-edit-page{% endblock %}
+{% block main_class %}page-shell legacy-page-shell forum-edit-main{% endblock %}
+
+{% block extra_stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}?v=20260409-edit-modern">
+{% endblock %}
+
+{% block body %}
+<div class="legacy-shell">
+    <div class="legacy-forum-shell forum-edit-shell">
+        <section class="forum-edit-hero">
+            <div class="forum-edit-hero-copy">
+                <span class="forum-edit-kicker">Publication</span>
+                <h1>Modifier le post</h1>
+                <p>Affinez votre texte, mettez a jour le sentiment et gerez votre visuel dans une interface plus fluide.</p>
+            </div>
+            <div class="forum-edit-hero-actions">
+                <a href="{{ return_to }}" class="btn btn-secondary">Retour</a>
+            </div>
+        </section>
+
+        <div class="panel forum-edit-card">
+            {{ form_start(post_form, {
+                'action': path('app_forum_edit', {'id': post.id, 'return_to': return_to}),
+                'attr': {
+                    'class': 'entity-form forum-edit-form',
+                    'novalidate': 'novalidate'
+                }
+            }) }}
+                {{ form_errors(post_form) }}
+
+                <div class="forum-edit-grid">
+                    <div class="forum-edit-main-col">
+                        <div class="forum-edit-field">
+                            <label for="forum-edit-content">Description du post</label>
+                            {{ form_widget(post_form.content, {
+                                'id': 'forum-edit-content',
+                                'attr': {'class': 'forum-edit-textarea'}
+                            }) }}
+                            <small class="forum-edit-hint">Restez clair et authentique. Maximum 500 caracteres.</small>
+                            {{ form_errors(post_form.content) }}
+                        </div>
+
+                        {% if post_form.sentiment is defined %}
+                            <div class="forum-edit-field">
+                                <label>Sentiment</label>
+                                <div class="forum-edit-sentiment">
+                                    {{ form_widget(post_form.sentiment) }}
+                                </div>
+                                {{ form_errors(post_form.sentiment) }}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <aside class="forum-edit-side-col">
+                        <div class="forum-edit-media-card">
+                            <h2>Image du post</h2>
+
+                            {% if post.imagePath %}
+                                <div class="forum-edit-current-media">
+                                    <img
+                                        src="{{ asset(post.imagePath|replace({'\\': '/'})|trim('/')) }}"
+                                        alt="Image actuelle du post"
+                                        class="forum-post-preview forum-edit-current-image"
+                                    >
+                                </div>
+                            {% else %}
+                                <div class="forum-edit-no-media">
+                                    <span>Aucune image actuellement</span>
+                                </div>
+                            {% endif %}
+
+                            {% if post_form.removeImage is defined %}
+                                <label class="forum-edit-checkbox">
+                                    {{ form_widget(post_form.removeImage, {'id': 'forum-edit-remove-image'}) }}
+                                    <span>Supprimer l image actuelle</span>
+                                </label>
+                            {% endif %}
+
+                            <div class="forum-edit-upload">
+                                {{ form_widget(post_form.imageFile, {
+                                    'id': 'forum-edit-image-input',
+                                    'attr': {
+                                        'class': 'forum-edit-file-input',
+                                        'accept': 'image/*'
+                                    }
+                                }) }}
+                                <label for="forum-edit-image-input" class="btn btn-secondary forum-edit-upload-trigger">
+                                    Remplacer l image
+                                </label>
+                                <span class="forum-edit-file-name" id="forum-edit-file-name">Aucun fichier selectionne</span>
+                            </div>
+
+                            <div class="forum-edit-new-preview" id="forum-edit-new-preview" hidden>
+                                <h3>Apercu du nouveau fichier</h3>
+                                <img id="forum-edit-new-preview-image" alt="Apercu de la nouvelle image" hidden>
+                            </div>
+
+                            {{ form_errors(post_form.imageFile) }}
+                        </div>
+                    </aside>
+                </div>
+
+                <div class="form-actions forum-edit-actions">
+                    <button type="submit" class="btn btn-primary">Enregistrer les modifications</button>
+                    <a href="{{ return_to }}" class="btn btn-secondary">Annuler</a>
+                </div>
+            {{ form_end(post_form) }}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const fileInput = document.getElementById('forum-edit-image-input');
+    const fileName = document.getElementById('forum-edit-file-name');
+    const previewWrap = document.getElementById('forum-edit-new-preview');
+    const previewImage = document.getElementById('forum-edit-new-preview-image');
+
+    if (!fileInput || !fileName || !previewWrap || !previewImage) {
+        return;
+    }
+
+    fileInput.addEventListener('change', function () {
+        const selectedFile = fileInput.files && fileInput.files.length > 0 ? fileInput.files[0] : null;
+
+        if (!selectedFile) {
+            fileName.textContent = 'Aucun fichier selectionne';
+            previewWrap.hidden = true;
+            previewImage.hidden = true;
+            previewImage.removeAttribute('src');
+            return;
+        }
+
+        fileName.textContent = selectedFile.name;
+
+        if (!selectedFile.type || selectedFile.type.indexOf('image/') !== 0) {
+            previewWrap.hidden = true;
+            previewImage.hidden = true;
+            previewImage.removeAttribute('src');
+            return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = function (event) {
+            previewImage.src = String(event.target && event.target.result ? event.target.result : '');
+            previewWrap.hidden = false;
+            previewImage.hidden = false;
+        };
+        reader.readAsDataURL(selectedFile);
+    });
+});
+</script>
+{% endblock %}
+

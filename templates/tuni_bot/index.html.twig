@@ -1,0 +1,1181 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Tuni-Bot | TuniVoyage{% endblock %}
+
+{% block main_class %}container-fluid page-shell tv-bot-main{% endblock %}
+
+{% block extra_stylesheets %}
+    <link rel="stylesheet" href="{{ asset('assets/css/messenger.css') }}?v={{ "now"|date("U") }}">
+    <style>
+        .tv-bot-main {
+            max-width: none;
+            padding: 38px 24px 54px;
+        }
+
+        .tv-bot-shell {
+            display: grid;
+            grid-template-columns: minmax(300px, 360px) minmax(0, 1fr);
+            gap: 18px;
+            align-items: stretch;
+        }
+
+        .tv-bot-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .tv-bot-card {
+            border-radius: 28px;
+            border: 1px solid rgba(255, 255, 255, 0.72);
+            background:
+                linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(247, 250, 247, 0.9)),
+                radial-gradient(circle at top right, rgba(31, 138, 165, 0.12), transparent 38%);
+            box-shadow: 0 18px 54px rgba(31, 90, 78, 0.14);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+
+        .tv-bot-sidebar-head {
+            padding: 24px;
+            color: #173b47;
+        }
+
+        .tv-bot-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 14px;
+            border-radius: 999px;
+            background: rgba(10, 93, 115, 0.1);
+            color: #0a5d73;
+            font-size: 0.74rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .tv-bot-sidebar-brand {
+            display: grid;
+            grid-template-columns: 72px 1fr;
+            gap: 14px;
+            align-items: start;
+            margin-top: 18px;
+        }
+
+        .tv-bot-avatar {
+            width: 72px;
+            height: 72px;
+            border-radius: 24px;
+            background: linear-gradient(135deg, #0a5d73, #1f8aa5);
+            color: #fff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            box-shadow: 0 16px 32px rgba(10, 93, 115, 0.22);
+        }
+
+        .tv-bot-sidebar-copy h1 {
+            margin: 0 0 8px;
+            font-size: clamp(1.8rem, 2.8vw, 2.3rem);
+            line-height: 1;
+            color: #173b47;
+        }
+
+        .tv-bot-sidebar-copy p {
+            margin: 0;
+            color: #49616a;
+            line-height: 1.6;
+            font-size: 0.92rem;
+        }
+
+        .tv-bot-link-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .tv-bot-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 14px;
+            border-radius: 999px;
+            text-decoration: none;
+            font-size: 0.82rem;
+            font-weight: 700;
+            transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+        }
+
+        .tv-bot-link:hover {
+            transform: translateY(-1px);
+        }
+
+        .tv-bot-link--primary {
+            background: linear-gradient(135deg, #0a5d73, #1f8aa5);
+            color: #fff;
+            box-shadow: 0 14px 28px rgba(10, 93, 115, 0.18);
+        }
+
+        .tv-bot-link--secondary {
+            background: rgba(10, 93, 115, 0.08);
+            color: #0a5d73;
+        }
+
+        .tv-bot-history-card {
+            padding: 20px;
+            color: #173b47;
+        }
+
+        .tv-bot-history-top {
+            display: flex;
+            align-items: start;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .tv-bot-history-head h2,
+        .tv-bot-info h2 {
+            margin: 0;
+            font-size: 1rem;
+            color: #173b47;
+        }
+
+        .tv-bot-history-head p,
+        .tv-bot-info p {
+            margin: 6px 0 0;
+            color: #63757a;
+            font-size: 0.82rem;
+            line-height: 1.5;
+        }
+
+        .tv-bot-new-form {
+            margin: 0;
+        }
+
+        .tv-bot-new-btn {
+            border: none;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #0a5d73, #1f8aa5);
+            color: #fff;
+            font: inherit;
+            font-size: 0.78rem;
+            font-weight: 800;
+            padding: 10px 14px;
+            cursor: pointer;
+            box-shadow: 0 12px 22px rgba(10, 93, 115, 0.18);
+            transition: transform 0.14s ease, box-shadow 0.14s ease;
+        }
+
+        .tv-bot-new-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 16px 26px rgba(10, 93, 115, 0.22);
+        }
+
+        .tv-bot-history-list {
+            display: grid;
+            gap: 10px;
+        }
+
+        .tv-bot-history-item {
+            display: block;
+            padding: 14px 15px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.88);
+            border: 1px solid rgba(10, 93, 115, 0.08);
+            text-decoration: none;
+            color: inherit;
+            transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+        }
+
+        .tv-bot-history-item:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 12px 22px rgba(31, 90, 78, 0.08);
+            border-color: rgba(10, 93, 115, 0.18);
+        }
+
+        .tv-bot-history-item.is-active {
+            background: linear-gradient(180deg, rgba(229, 243, 248, 0.96), rgba(238, 247, 250, 0.94));
+            border-color: rgba(10, 93, 115, 0.22);
+            box-shadow: 0 14px 28px rgba(10, 93, 115, 0.12);
+        }
+
+        .tv-bot-history-title-row {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .tv-bot-history-title {
+            font-size: 0.9rem;
+            font-weight: 800;
+            color: #173b47;
+            line-height: 1.3;
+        }
+
+        .tv-bot-history-time {
+            flex-shrink: 0;
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: #6a7f86;
+        }
+
+        .tv-bot-history-preview {
+            margin-top: 6px;
+            font-size: 0.8rem;
+            line-height: 1.45;
+            color: #566c73;
+        }
+
+        .tv-bot-history-empty {
+            padding: 16px;
+            border-radius: 20px;
+            background: rgba(10, 93, 115, 0.05);
+            color: #63757a;
+            font-size: 0.82rem;
+            line-height: 1.5;
+        }
+
+        .tv-bot-info {
+            padding: 22px 24px;
+            color: #173b47;
+        }
+
+        .tv-bot-capabilities {
+            list-style: none;
+            padding: 0;
+            margin: 14px 0 0;
+            display: grid;
+            gap: 10px;
+        }
+
+        .tv-bot-capabilities li {
+            padding: 12px 14px;
+            border-radius: 18px;
+            background: rgba(10, 93, 115, 0.06);
+            color: #49616a;
+            font-size: 0.88rem;
+            line-height: 1.45;
+        }
+
+        .tv-bot-capabilities strong {
+            display: block;
+            margin-bottom: 2px;
+            color: #173b47;
+        }
+
+        .tv-bot-examples {
+            display: grid;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .tv-bot-example {
+            width: 100%;
+            border: 1px solid rgba(10, 93, 115, 0.12);
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.92);
+            color: #0a5d73;
+            text-align: left;
+            padding: 12px 14px;
+            font: inherit;
+            font-size: 0.84rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+        }
+
+        .tv-bot-example:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 12px 20px rgba(31, 90, 78, 0.08);
+            border-color: rgba(10, 93, 115, 0.22);
+        }
+
+        .tv-bot-thread {
+            min-height: calc(100vh - 170px);
+            border-radius: 32px;
+            border: 1px solid rgba(255, 255, 255, 0.75);
+            box-shadow: 0 18px 54px rgba(31, 90, 78, 0.14);
+            background:
+                linear-gradient(180deg, rgba(255, 255, 255, 0.97), rgba(248, 251, 248, 0.95)),
+                radial-gradient(circle at top right, rgba(10, 93, 115, 0.08), transparent 30%);
+        }
+
+        .tv-bot-thread .tv-thread-head {
+            padding: 18px 22px;
+            background: rgba(255, 255, 255, 0.8);
+        }
+
+        .tv-thread-kicker {
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #0a5d73;
+        }
+
+        .tv-thread-title {
+            display: block;
+            margin-top: 4px;
+            font-size: 1rem;
+            font-weight: 800;
+            color: #173b47;
+        }
+
+        .tv-bot-thread .tv-thread-status {
+            display: block;
+            margin-top: 4px;
+            max-width: 620px;
+            color: #5c7177;
+        }
+
+        .tv-bot-thread .tv-feed {
+            padding: 18px 22px 12px;
+            gap: 10px;
+        }
+
+        .tv-bot-thread .tv-bubble {
+            max-width: min(760px, 78%);
+        }
+
+        .tv-bot-thread .tv-bubble-other .tv-bubble-text {
+            background: linear-gradient(180deg, rgba(237, 248, 255, 0.98), rgba(227, 241, 247, 0.98));
+            border: 1px solid rgba(59, 130, 246, 0.18);
+        }
+
+        .tv-msg-avatar--assistant,
+        .tv-avatar--assistant {
+            background: linear-gradient(135deg, #0a5d73, #1f8aa5);
+        }
+
+        .tv-assistant-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 7px 12px;
+            border-radius: 999px;
+            background: rgba(10, 93, 115, 0.12);
+            color: #0a5d73;
+            font-size: 0.74rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        .tv-assistant-note {
+            margin: 14px 22px 0;
+            padding: 14px 16px;
+            border-radius: 18px;
+            background: rgba(10, 93, 115, 0.08);
+            border: 1px solid rgba(10, 93, 115, 0.12);
+            color: #0a4f63;
+            font-size: 0.84rem;
+            line-height: 1.55;
+        }
+
+        .tv-assistant-hint {
+            font-size: 0.76rem;
+            color: #0a5d73;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .tv-assistant-grid {
+            display: grid;
+            gap: 10px;
+            width: min(640px, 100%);
+            margin-top: 6px;
+        }
+
+        .tv-assistant-card {
+            display: grid;
+            grid-template-columns: 120px 1fr;
+            gap: 12px;
+            padding: 12px;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.98);
+            border: 1px solid rgba(10, 93, 115, 0.1);
+            box-shadow: 0 8px 24px rgba(31, 90, 78, 0.08);
+        }
+
+        .tv-assistant-card-media {
+            height: 110px;
+            border-radius: 14px;
+            overflow: hidden;
+            background: linear-gradient(135deg, rgba(10, 93, 115, 0.18), rgba(31, 138, 165, 0.1));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #0a5d73;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .tv-assistant-card-media img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .tv-assistant-card-body {
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .tv-assistant-card-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .tv-assistant-card-tag {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px 9px;
+            border-radius: 999px;
+            background: rgba(10, 93, 115, 0.08);
+            color: #0a5d73;
+            font-size: 0.7rem;
+            font-weight: 700;
+        }
+
+        .tv-assistant-card-title {
+            font-size: 1rem;
+            font-weight: 800;
+            color: #173b47;
+            line-height: 1.2;
+        }
+
+        .tv-assistant-card-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            font-size: 0.78rem;
+            color: #5f7165;
+        }
+
+        .tv-assistant-card-desc {
+            font-size: 0.82rem;
+            color: #51656b;
+            line-height: 1.45;
+        }
+
+        .tv-assistant-card-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: auto;
+        }
+
+        .tv-assistant-card-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 12px;
+            border-radius: 999px;
+            text-decoration: none;
+            font-size: 0.78rem;
+            font-weight: 700;
+            transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.12s ease;
+        }
+
+        .tv-assistant-card-btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .tv-assistant-card-btn--secondary {
+            background: rgba(10, 93, 115, 0.08);
+            color: #0a5d73;
+        }
+
+        .tv-assistant-card-btn--primary {
+            background: linear-gradient(135deg, #0a5d73, #1f8aa5);
+            color: #fff;
+            box-shadow: 0 8px 18px rgba(10, 93, 115, 0.18);
+        }
+
+        .tv-bot-thread .tv-composer {
+            padding: 16px 20px 20px;
+            background: rgba(255, 255, 255, 0.78);
+        }
+
+        @media (max-width: 1080px) {
+            .tv-bot-shell {
+                grid-template-columns: 1fr;
+            }
+
+            .tv-bot-thread {
+                min-height: 72vh;
+            }
+        }
+
+        @media (max-width: 860px) {
+            .tv-assistant-badge,
+            .tv-assistant-hint {
+                display: none;
+            }
+
+            .tv-bot-history-top {
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .tv-bot-main {
+                padding-left: 14px;
+                padding-right: 14px;
+            }
+
+            .tv-bot-sidebar-head,
+            .tv-bot-history-card,
+            .tv-bot-info {
+                padding: 18px;
+            }
+
+            .tv-bot-sidebar-brand {
+                grid-template-columns: 1fr;
+            }
+
+            .tv-bot-thread .tv-thread-head,
+            .tv-bot-thread .tv-feed,
+            .tv-bot-thread .tv-composer {
+                padding-left: 14px;
+                padding-right: 14px;
+            }
+
+            .tv-assistant-note {
+                margin-left: 14px;
+                margin-right: 14px;
+            }
+
+            .tv-assistant-card {
+                grid-template-columns: 1fr;
+            }
+
+            .tv-assistant-card-media {
+                height: 150px;
+            }
+
+            .tv-bot-thread .tv-bubble {
+                max-width: 100%;
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+    <div class="tv-bot-shell">
+        <aside class="tv-bot-sidebar">
+            <section class="tv-bot-card tv-bot-sidebar-head">
+                <span class="tv-bot-badge">Assistant dedie</span>
+
+                <div class="tv-bot-sidebar-brand">
+                    <div class="tv-bot-avatar">TB</div>
+                    <div class="tv-bot-sidebar-copy">
+                        <h1>Tuni-Bot</h1>
+                        <p>
+                            Un espace separe avec historique de chats pour reprendre facilement
+                            vos discussions sur la Tunisie, les destinations, la boutique et TuniVoyage.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="tv-bot-link-row">
+                    <a href="{{ path('app_client_destination_index') }}" class="tv-bot-link tv-bot-link--primary">Destinations</a>
+                    <a href="{{ path('app_boutique_client_index') }}" class="tv-bot-link tv-bot-link--secondary">Boutique</a>
+                    <a href="{{ path('app_messages_index') }}" class="tv-bot-link tv-bot-link--secondary">Messages</a>
+                </div>
+            </section>
+
+            <section class="tv-bot-card tv-bot-history-card">
+                <div class="tv-bot-history-top">
+                    <div class="tv-bot-history-head">
+                        <h2>Historique des chats</h2>
+                        <p>Choisissez un ancien echange ou demarrez un nouveau chat.</p>
+                    </div>
+
+                    <form method="post" action="{{ path('app_tuni_bot_new') }}" class="tv-bot-new-form">
+                        <input type="hidden" name="_token" value="{{ csrf_token('tuni_bot_new') }}">
+                        <button type="submit" class="tv-bot-new-btn">Nouveau chat</button>
+                    </form>
+                </div>
+
+                <div class="tv-bot-history-list" id="tuni-bot-history-list">
+                    {% for conversation in chat_history %}
+                        <a
+                            href="{{ conversation.url }}"
+                            class="tv-bot-history-item {{ conversation.id == active_conversation_id ? 'is-active' : '' }}"
+                            data-conversation-id="{{ conversation.id }}"
+                        >
+                            <div class="tv-bot-history-title-row">
+                                <span class="tv-bot-history-title">{{ conversation.title }}</span>
+                                <span class="tv-bot-history-time">{{ conversation.updated_label }}</span>
+                            </div>
+                            <div class="tv-bot-history-preview">{{ conversation.preview }}</div>
+                        </a>
+                    {% else %}
+                        <div class="tv-bot-history-empty" id="tuni-bot-history-empty">
+                            Aucun historique pour le moment.
+                        </div>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <section class="tv-bot-card tv-bot-info">
+                <h2>Exemples utiles</h2>
+                <p>Vous pouvez ouvrir un nouveau chat puis utiliser l un de ces raccourcis.</p>
+
+                <ul class="tv-bot-capabilities">
+                    <li>
+                        <strong>Destinations</strong>
+                        Trouver des villes, regions, types de voyage et liens de reservation.
+                    </li>
+                    <li>
+                        <strong>Boutique</strong>
+                        Afficher les produits disponibles, le stock et les liens de commande.
+                    </li>
+                    <li>
+                        <strong>TuniVoyage</strong>
+                        Expliquer les fonctionnalites comme reservations, forum, calendrier et profil.
+                    </li>
+                </ul>
+
+                <div class="tv-bot-examples">
+                    <button type="button" class="tv-bot-example" data-prompt="Quelles destinations sont disponibles a Monastir ?">
+                        Destinations disponibles a Monastir
+                    </button>
+                    <button type="button" class="tv-bot-example" data-prompt="Montre-moi les produits disponibles dans la boutique.">
+                        Produits disponibles dans la boutique
+                    </button>
+                    <button type="button" class="tv-bot-example" data-prompt="Quelles sont les fonctionnalites de TuniVoyage ?">
+                        Fonctionnalites de TuniVoyage
+                    </button>
+                    <button type="button" class="tv-bot-example" data-prompt="Que peux-tu me dire sur la Tunisie ?">
+                        Informations generales sur la Tunisie
+                    </button>
+                </div>
+            </section>
+        </aside>
+
+        <section class="tv-thread-panel tv-bot-thread">
+            <header class="tv-thread-head">
+                <div class="tv-thread-profile">
+                    <div class="tv-avatar tv-avatar--assistant">TB</div>
+                    <div class="tv-thread-profile-info">
+                        <span class="tv-thread-kicker">Tuni-Bot</span>
+                        <span class="tv-thread-title" id="tuni-bot-current-title">{{ current_conversation.title }}</span>
+                        <span class="tv-thread-status" id="tuni-bot-current-meta">
+                            {% if current_conversation.message_count > 0 %}
+                                {{ current_conversation.message_count }} demande{{ current_conversation.message_count > 1 ? 's' : '' }} dans ce chat • {{ current_conversation.updated_label }}
+                            {% else %}
+                                Nouveau chat en cours
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+
+                <div class="tv-thread-actions">
+                    <span class="tv-assistant-badge">Historique actif</span>
+                    <a href="{{ path('app_messages_index') }}" class="tv-icon-btn" title="Retour aux messages">MSG</a>
+                    <a href="{{ path('app_client_destination_index') }}" class="tv-icon-btn" title="Voir les destinations">DV</a>
+                    <a href="{{ path('app_boutique_client_index') }}" class="tv-icon-btn" title="Voir la boutique">BT</a>
+                </div>
+            </header>
+
+            <div class="tv-assistant-note">
+                Tuni-Bot repond uniquement sur la Tunisie, les destinations disponibles, les produits de la boutique et les fonctionnalites de l application TuniVoyage.
+            </div>
+
+            <div class="tv-feed-wrap">
+                <div class="tv-feed" id="destination-assistant-messages">
+                    {% for item in assistant_messages %}
+                        <div class="tv-msg-row {{ item.role == 'user' ? 'tv-msg-me' : 'tv-msg-other' }}">
+                            {% if item.role != 'user' %}
+                                <div class="tv-msg-avatar tv-msg-avatar--assistant">TB</div>
+                            {% endif %}
+
+                            <article class="tv-bubble {{ item.role == 'user' ? 'tv-bubble-me' : 'tv-bubble-other' }}">
+                                <div class="tv-bubble-text">{{ item.content|nl2br }}</div>
+
+                                {% if item.destinations is not empty %}
+                                    <div class="tv-assistant-grid">
+                                        {% for destination in item.destinations %}
+                                            <div class="tv-assistant-card">
+                                                <div class="tv-assistant-card-media">
+                                                    {% if destination.image %}
+                                                        <img
+                                                            src="{{ destination.image starts with 'http' or destination.image starts with '/' ? destination.image : asset(destination.image|trim('/')) }}"
+                                                            alt="{{ destination.nom }}"
+                                                        >
+                                                    {% else %}
+                                                        <span>{{ destination.nom|slice(0, 2)|upper }}</span>
+                                                    {% endif %}
+                                                </div>
+
+                                                <div class="tv-assistant-card-body">
+                                                    <div class="tv-assistant-card-tags">
+                                                        {% if destination.region %}
+                                                            <span class="tv-assistant-card-tag">{{ destination.region }}</span>
+                                                        {% endif %}
+                                                        {% if destination.type %}
+                                                            <span class="tv-assistant-card-tag">{{ destination.type }}</span>
+                                                        {% endif %}
+                                                        {% if destination.difficulte %}
+                                                            <span class="tv-assistant-card-tag">{{ destination.difficulte }}</span>
+                                                        {% endif %}
+                                                    </div>
+
+                                                    <div class="tv-assistant-card-title">{{ destination.nom }}</div>
+                                                    <div class="tv-assistant-card-meta">
+                                                        {% if destination.ville %}<span>Ville: {{ destination.ville }}</span>{% endif %}
+                                                        {% if destination.duree %}<span>Duree: {{ destination.duree }}</span>{% endif %}
+                                                        <span>Date: {{ destination.date_label }}</span>
+                                                    </div>
+
+                                                    {% if destination.description %}
+                                                        <div class="tv-assistant-card-desc">{{ destination.description }}</div>
+                                                    {% endif %}
+
+                                                    <div class="tv-assistant-card-actions">
+                                                        <a class="tv-assistant-card-btn tv-assistant-card-btn--secondary" href="{{ destination.show_url }}">Voir detail</a>
+                                                        <a class="tv-assistant-card-btn tv-assistant-card-btn--primary" href="{{ destination.reserve_url }}">Reserver</a>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+
+                                {% if item.products is defined and item.products is not empty %}
+                                    <div class="tv-assistant-grid">
+                                        {% for product in item.products %}
+                                            <div class="tv-assistant-card">
+                                                <div class="tv-assistant-card-media">
+                                                    {% if product.image %}
+                                                        <img
+                                                            src="{{ product.image starts with 'http' or product.image starts with '/' ? product.image : asset(product.image|trim('/')) }}"
+                                                            alt="{{ product.nom }}"
+                                                        >
+                                                    {% else %}
+                                                        <span>{{ product.nom|slice(0, 2)|upper }}</span>
+                                                    {% endif %}
+                                                </div>
+
+                                                <div class="tv-assistant-card-body">
+                                                    <div class="tv-assistant-card-tags">
+                                                        {% if product.categorie %}
+                                                            <span class="tv-assistant-card-tag">{{ product.categorie }}</span>
+                                                        {% endif %}
+                                                        {% if product.statut %}
+                                                            <span class="tv-assistant-card-tag">{{ product.statut }}</span>
+                                                        {% endif %}
+                                                    </div>
+
+                                                    <div class="tv-assistant-card-title">{{ product.nom }}</div>
+                                                    <div class="tv-assistant-card-meta">
+                                                        {% if product.prix_label %}<span>Prix: {{ product.prix_label }}</span>{% endif %}
+                                                        {% if product.stock_label %}<span>Stock: {{ product.stock_label }}</span>{% endif %}
+                                                    </div>
+
+                                                    {% if product.description %}
+                                                        <div class="tv-assistant-card-desc">{{ product.description }}</div>
+                                                    {% endif %}
+
+                                                    <div class="tv-assistant-card-actions">
+                                                        <a class="tv-assistant-card-btn tv-assistant-card-btn--secondary" href="{{ product.show_url }}">Voir produit</a>
+                                                        <a class="tv-assistant-card-btn tv-assistant-card-btn--primary" href="{{ product.order_url }}">Commander</a>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+
+                                <time class="tv-bubble-time">{{ item.time }}</time>
+                            </article>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="tv-composer">
+                <form
+                    id="destination-assistant-form"
+                    action="{{ path('app_tuni_bot_ask') }}"
+                    method="POST"
+                    class="tv-composer-form"
+                >
+                    <input type="hidden" name="_token" value="{{ csrf_token('destination_assistant_ask') }}">
+                    <input type="hidden" name="conversation_id" id="destination-assistant-conversation-id" value="{{ active_conversation_id }}">
+
+                    <div class="tv-composer-left">
+                        <span class="tv-assistant-hint">Essayez: Tunisie, Djerba, produits en stock, fonctionnalites...</span>
+                    </div>
+
+                    <div class="tv-composer-field-wrap" id="destination-assistant-field-wrap">
+                        <textarea
+                            name="message"
+                            id="destination-assistant-input"
+                            class="tv-composer-field"
+                            placeholder="Exemple: Quelles destinations sont disponibles a Djerba ?"
+                            maxlength="500"
+                            rows="1"
+                        ></textarea>
+                    </div>
+
+                    <button type="submit" class="tv-send-btn" id="destination-assistant-send">&#10148;</button>
+                </form>
+
+                <div class="tv-composer-error" id="destination-assistant-error" hidden></div>
+            </div>
+        </section>
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+
+    <script>
+        (() => {
+            const form = document.getElementById('destination-assistant-form');
+            const input = document.getElementById('destination-assistant-input');
+            const feed = document.getElementById('destination-assistant-messages');
+            const errorBox = document.getElementById('destination-assistant-error');
+            const sendButton = document.getElementById('destination-assistant-send');
+            const fieldWrap = document.getElementById('destination-assistant-field-wrap');
+            const historyList = document.getElementById('tuni-bot-history-list');
+            const currentTitle = document.getElementById('tuni-bot-current-title');
+            const currentMeta = document.getElementById('tuni-bot-current-meta');
+            const conversationIdInput = document.getElementById('destination-assistant-conversation-id');
+            const exampleButtons = Array.from(document.querySelectorAll('.tv-bot-example'));
+
+            if (!form || !input || !feed || !errorBox || !sendButton || !fieldWrap || !historyList || !conversationIdInput) {
+                return;
+            }
+
+            function escapeHtml(value) {
+                return String(value || '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#039;');
+            }
+
+            function setError(message) {
+                const text = String(message || '').trim();
+                if (text === '') {
+                    errorBox.hidden = true;
+                    errorBox.textContent = '';
+                    fieldWrap.classList.remove('is-invalid');
+
+                    return;
+                }
+
+                errorBox.hidden = false;
+                errorBox.textContent = text;
+                fieldWrap.classList.add('is-invalid');
+            }
+
+            function scrollToBottom() {
+                feed.scrollTop = feed.scrollHeight;
+            }
+
+            function autoResize() {
+                input.style.height = '0px';
+                input.style.height = Math.min(input.scrollHeight, 180) + 'px';
+            }
+
+            function resolveImageUrl(value) {
+                const raw = String(value || '').trim();
+                if (raw === '') {
+                    return '';
+                }
+
+                if (/^https?:\/\//i.test(raw) || raw.startsWith('/')) {
+                    return raw;
+                }
+
+                return '/' + raw.replace(/^\/+/, '');
+            }
+
+            function renderDestinationCards(destinations) {
+                const cards = Array.isArray(destinations) ? destinations : [];
+                if (cards.length === 0) {
+                    return '';
+                }
+
+                return '<div class="tv-assistant-grid">' + cards.map(destination => {
+                    const imageUrl = resolveImageUrl(destination.image || '');
+                    const tags = [
+                        destination.region || '',
+                        destination.type || '',
+                        destination.difficulte || ''
+                    ].filter(Boolean).map(tag => '<span class="tv-assistant-card-tag">' + escapeHtml(tag) + '</span>').join('');
+
+                    const meta = [
+                        destination.ville ? 'Ville: ' + destination.ville : '',
+                        destination.duree ? 'Duree: ' + destination.duree : '',
+                        destination.date_label ? 'Date: ' + destination.date_label : ''
+                    ].filter(Boolean).map(item => '<span>' + escapeHtml(item) + '</span>').join('');
+
+                    const media = imageUrl !== ''
+                        ? '<img src="' + escapeHtml(imageUrl) + '" alt="' + escapeHtml(destination.nom || 'Destination') + '">'
+                        : '<span>' + escapeHtml(String(destination.nom || 'DV').slice(0, 2).toUpperCase()) + '</span>';
+
+                    return ''
+                        + '<div class="tv-assistant-card">'
+                        + '<div class="tv-assistant-card-media">' + media + '</div>'
+                        + '<div class="tv-assistant-card-body">'
+                        + '<div class="tv-assistant-card-tags">' + tags + '</div>'
+                        + '<div class="tv-assistant-card-title">' + escapeHtml(destination.nom || 'Destination') + '</div>'
+                        + '<div class="tv-assistant-card-meta">' + meta + '</div>'
+                        + (destination.description ? '<div class="tv-assistant-card-desc">' + escapeHtml(destination.description) + '</div>' : '')
+                        + '<div class="tv-assistant-card-actions">'
+                        + '<a class="tv-assistant-card-btn tv-assistant-card-btn--secondary" href="' + escapeHtml(destination.show_url || '#') + '">Voir detail</a>'
+                        + '<a class="tv-assistant-card-btn tv-assistant-card-btn--primary" href="' + escapeHtml(destination.reserve_url || '#') + '">Reserver</a>'
+                        + '</div>'
+                        + '</div>'
+                        + '</div>';
+                }).join('') + '</div>';
+            }
+
+            function renderProductCards(products) {
+                const cards = Array.isArray(products) ? products : [];
+                if (cards.length === 0) {
+                    return '';
+                }
+
+                return '<div class="tv-assistant-grid">' + cards.map(product => {
+                    const imageUrl = resolveImageUrl(product.image || '');
+                    const tags = [
+                        product.categorie || '',
+                        product.statut || ''
+                    ].filter(Boolean).map(tag => '<span class="tv-assistant-card-tag">' + escapeHtml(tag) + '</span>').join('');
+
+                    const meta = [
+                        product.prix_label ? 'Prix: ' + product.prix_label : '',
+                        product.stock_label ? 'Stock: ' + product.stock_label : ''
+                    ].filter(Boolean).map(item => '<span>' + escapeHtml(item) + '</span>').join('');
+
+                    const media = imageUrl !== ''
+                        ? '<img src="' + escapeHtml(imageUrl) + '" alt="' + escapeHtml(product.nom || 'Produit') + '">'
+                        : '<span>' + escapeHtml(String(product.nom || 'TB').slice(0, 2).toUpperCase()) + '</span>';
+
+                    return ''
+                        + '<div class="tv-assistant-card">'
+                        + '<div class="tv-assistant-card-media">' + media + '</div>'
+                        + '<div class="tv-assistant-card-body">'
+                        + '<div class="tv-assistant-card-tags">' + tags + '</div>'
+                        + '<div class="tv-assistant-card-title">' + escapeHtml(product.nom || 'Produit') + '</div>'
+                        + '<div class="tv-assistant-card-meta">' + meta + '</div>'
+                        + (product.description ? '<div class="tv-assistant-card-desc">' + escapeHtml(product.description) + '</div>' : '')
+                        + '<div class="tv-assistant-card-actions">'
+                        + '<a class="tv-assistant-card-btn tv-assistant-card-btn--secondary" href="' + escapeHtml(product.show_url || '#') + '">Voir produit</a>'
+                        + '<a class="tv-assistant-card-btn tv-assistant-card-btn--primary" href="' + escapeHtml(product.order_url || '#') + '">Commander</a>'
+                        + '</div>'
+                        + '</div>'
+                        + '</div>';
+                }).join('') + '</div>';
+            }
+
+            function appendMessage(message) {
+                const role = String(message.role || 'assistant') === 'user' ? 'user' : 'assistant';
+                const row = document.createElement('div');
+                row.className = 'tv-msg-row ' + (role === 'user' ? 'tv-msg-me' : 'tv-msg-other');
+
+                row.innerHTML = (role === 'user' ? '' : '<div class="tv-msg-avatar tv-msg-avatar--assistant">TB</div>')
+                    + '<article class="tv-bubble ' + (role === 'user' ? 'tv-bubble-me' : 'tv-bubble-other') + '">'
+                    + '<div class="tv-bubble-text">' + escapeHtml(message.content || '').replace(/\n/g, '<br>') + '</div>'
+                    + (role === 'assistant' ? renderDestinationCards(message.destinations || []) : '')
+                    + (role === 'assistant' ? renderProductCards(message.products || []) : '')
+                    + '<time class="tv-bubble-time">' + escapeHtml(message.time || '') + '</time>'
+                    + '</article>';
+
+                feed.appendChild(row);
+                scrollToBottom();
+            }
+
+            function conversationMetaText(conversation) {
+                const count = Number(conversation.message_count || 0);
+                if (count <= 0) {
+                    return 'Nouveau chat en cours';
+                }
+
+                return count + ' demande' + (count > 1 ? 's' : '') + ' dans ce chat • ' + String(conversation.updated_label || '--');
+            }
+
+            function conversationItemMarkup(conversation, active) {
+                const classes = 'tv-bot-history-item' + (active ? ' is-active' : '');
+
+                return ''
+                    + '<a href="' + escapeHtml(conversation.url || '#') + '" class="' + classes + '" data-conversation-id="' + escapeHtml(conversation.id || '') + '">'
+                    + '<div class="tv-bot-history-title-row">'
+                    + '<span class="tv-bot-history-title">' + escapeHtml(conversation.title || 'Nouveau chat') + '</span>'
+                    + '<span class="tv-bot-history-time">' + escapeHtml(conversation.updated_label || '--') + '</span>'
+                    + '</div>'
+                    + '<div class="tv-bot-history-preview">' + escapeHtml(conversation.preview || 'Nouvelle conversation') + '</div>'
+                    + '</a>';
+            }
+
+            function findConversationNode(conversationId) {
+                return Array.from(historyList.querySelectorAll('[data-conversation-id]')).find(node => node.dataset.conversationId === conversationId) || null;
+            }
+
+            function ensureHistoryPlaceholder() {
+                let emptyNode = document.getElementById('tuni-bot-history-empty');
+                const hasItems = historyList.querySelector('[data-conversation-id]') !== null;
+
+                if (hasItems) {
+                    if (emptyNode) {
+                        emptyNode.remove();
+                    }
+
+                    return;
+                }
+
+                if (!emptyNode) {
+                    emptyNode = document.createElement('div');
+                    emptyNode.id = 'tuni-bot-history-empty';
+                    emptyNode.className = 'tv-bot-history-empty';
+                    emptyNode.textContent = 'Aucun historique pour le moment.';
+                    historyList.appendChild(emptyNode);
+                }
+            }
+
+            function setActiveConversation(conversationId) {
+                Array.from(historyList.querySelectorAll('[data-conversation-id]')).forEach(node => {
+                    node.classList.toggle('is-active', node.dataset.conversationId === conversationId);
+                });
+            }
+
+            function upsertConversation(conversation) {
+                if (!conversation || !conversation.id) {
+                    return;
+                }
+
+                const wrapper = document.createElement('div');
+                wrapper.innerHTML = conversationItemMarkup(conversation, true);
+                const nextNode = wrapper.firstElementChild;
+                const existing = findConversationNode(String(conversation.id));
+
+                if (existing) {
+                    existing.remove();
+                }
+
+                historyList.prepend(nextNode);
+                ensureHistoryPlaceholder();
+                setActiveConversation(String(conversation.id));
+            }
+
+            function syncCurrentConversation(conversation) {
+                if (!conversation || !conversation.id) {
+                    return;
+                }
+
+                conversationIdInput.value = String(conversation.id);
+
+                if (currentTitle) {
+                    currentTitle.textContent = String(conversation.title || 'Nouveau chat');
+                }
+
+                if (currentMeta) {
+                    currentMeta.textContent = conversationMetaText(conversation);
+                }
+
+                if (conversation.url) {
+                    window.history.replaceState({}, '', String(conversation.url));
+                }
+            }
+
+            form.addEventListener('submit', async event => {
+                event.preventDefault();
+
+                const message = input.value.trim();
+                if (message === '') {
+                    setError('Veuillez ecrire un message.');
+                    input.focus();
+
+                    return;
+                }
+
+                setError('');
+                sendButton.disabled = true;
+
+                try {
+                    const response = await fetch(form.action, {
+                        method: 'POST',
+                        body: new FormData(form),
+                        credentials: 'same-origin',
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest'
+                        }
+                    });
+
+                    let payload = {};
+                    try {
+                        payload = await response.json();
+                    } catch (error) {
+                        throw new Error('Reponse invalide de l assistant.');
+                    }
+
+                    if (!response.ok || !payload.success) {
+                        throw new Error(payload.error || 'L assistant est temporairement indisponible.');
+                    }
+
+                    appendMessage(payload.user_message || { role: 'user', content: message, time: '--:--', destinations: [], products: [] });
+                    appendMessage(payload.assistant_message || { role: 'assistant', content: '', time: '--:--', destinations: [], products: [] });
+
+                    if (payload.conversation) {
+                        syncCurrentConversation(payload.conversation);
+                        upsertConversation(payload.conversation);
+                    }
+
+                    form.reset();
+                    autoResize();
+                    input.focus();
+                } catch (error) {
+                    setError(error instanceof Error ? error.message : 'L assistant est temporairement indisponible.');
+                } finally {
+                    sendButton.disabled = false;
+                }
+            });
+
+            input.addEventListener('input', () => {
+                setError('');
+                autoResize();
+            });
+
+            input.addEventListener('keydown', event => {
+                if (event.key === 'Enter' && !event.shiftKey) {
+                    event.preventDefault();
+                    form.requestSubmit();
+                }
+            });
+
+            exampleButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    input.value = button.dataset.prompt || '';
+                    autoResize();
+                    setError('');
+                    input.focus();
+                });
+            });
+
+            ensureHistoryPlaceholder();
+            autoResize();
+            scrollToBottom();
+        })();
+    </script>
+{% endblock %}

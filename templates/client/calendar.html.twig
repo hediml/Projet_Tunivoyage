@@ -1,0 +1,102 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Calendrier des voyages{% endblock %}
+
+{% block body %}
+    {% set days_in_month = current|date('t') %}
+    {% set first_day_of_month = current|date('Y-m-01')|date('N') %}
+    {% set today = "now"|date('Y-m-d') %}
+    {% set trips_count = destinations|length %}
+
+    <header class="hero-greeting calendar-hero-harmony">
+        <span class="espace-label">Calendrier</span>
+        <h1>Calendrier des voyages</h1>
+        <p>Visualisez rapidement les departs du mois et accedez a chaque destination en un clic.</p>
+    </header>
+
+    <section class="panel-harmony calendar-shell-harmony">
+        <div class="calendar-top-harmony">
+            <div>
+                <h2>{{ current|date('F Y')|title }}</h2>
+                <p>
+                    {{ trips_count }} voyage{{ trips_count > 1 ? 's' : '' }} programme{{ trips_count > 1 ? 's' : '' }}
+                    ce mois.
+                </p>
+            </div>
+            <div class="calendar-nav-harmony">
+                <a class="btn-secondary-harmony btn-harmony" href="{{ path('app_client_calendar', {'month': prev|date('n'), 'year': prev|date('Y')}) }}">Mois precedent</a>
+                <a class="btn-primary-harmony btn-harmony" href="{{ path('app_client_calendar', {'month': next|date('n'), 'year': next|date('Y')}) }}">Mois suivant</a>
+            </div>
+        </div>
+
+        <div class="calendar-toolbar-harmony">
+            <a href="{{ path('app_client_destination_index') }}" class="pill-harmony">Voir toutes les destinations</a>
+            <span class="pill-harmony pill-harmony-accent">{{ current|date('m/Y') }}</span>
+        </div>
+
+        <div class="calendar-grid-wrap-harmony">
+            <div class="calendar-days-harmony">
+                <span>Lun</span>
+                <span>Mar</span>
+                <span>Mer</span>
+                <span>Jeu</span>
+                <span>Ven</span>
+                <span>Sam</span>
+                <span>Dim</span>
+            </div>
+
+            <div class="calendar-grid-harmony">
+                {% if first_day_of_month > 1 %}
+                    {% for i in 1..(first_day_of_month - 1) %}
+                        <div class="calendar-cell-harmony empty" aria-hidden="true"></div>
+                    {% endfor %}
+                {% endif %}
+
+                {% for day in 1..days_in_month %}
+                    {% set current_day_str = current|date('Y-m-') ~ "%02d"|format(day) %}
+                    {% set day_trips = attribute(calendar_days, current_day_str)|default([]) %}
+                    {% set slot_index = loop.index0 + first_day_of_month - 1 %}
+                    {% set day_of_week = (slot_index % 7) + 1 %}
+                    {% set is_today = current_day_str == today %}
+                    {% set is_weekend = day_of_week >= 6 %}
+
+                    <article class="calendar-cell-harmony{{ day_trips is not empty ? ' has-trips' : '' }}{{ is_today ? ' is-today' : '' }}{{ is_weekend ? ' is-weekend' : '' }}">
+                        <header class="calendar-cell-head-harmony">
+                            <strong>{{ day }}</strong>
+                            {% if day_trips is not empty %}
+                                <span class="calendar-count-harmony">{{ day_trips|length }}</span>
+                            {% endif %}
+                        </header>
+
+                        <div class="calendar-events-harmony">
+                            {% for trip in day_trips|slice(0, 3) %}
+                                <a
+                                    href="{{ path('app_client_destination_show', {'id': trip.id}) }}"
+                                    class="calendar-event-pill-harmony"
+                                    title="{{ trip.nom }}"
+                                >
+                                    {{ trip.nom }}
+                                </a>
+                            {% else %}
+                                <span class="calendar-empty-note-harmony">Aucun voyage</span>
+                            {% endfor %}
+
+                            {% if day_trips|length > 3 %}
+                                <span class="calendar-more-harmony">+{{ day_trips|length - 3 }} autres</span>
+                            {% endif %}
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <section class="calendar-programmed-trips-harmony">
+        <header>
+            <span class="espace-label">Ce mois-ci</span>
+            <h2>Voyages programmes</h2>
+        </header>
+
+        {% include 'client/_destination_results.html.twig' with { destinations: destinations, favorite_ids: favorite_ids|default([]) } %}
+    </section>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% set is_admin_area = app.request.pathInfo starts with '/admin' %}
+
+<header class="site-header {{ is_admin_area ? 'site-header-admin' : 'site-header-client' }}">
+    <div class="container header-inner">
+        <a class="brand" href="{{ is_admin_area ? path('app_admin_dashboard') : path('app_client_destination_index') }}">
+            <span class="brand-mark">TV</span>
+            <span>
+                <strong>TuniVoyage</strong>
+                <small>{{ is_admin_area ? 'Espace administration' : 'Espace client destinations' }}</small>
+            </span>
+        </a>
+
+        <nav class="site-nav">
+            {% if is_admin_area %}
+                <a href="{{ path('app_admin_dashboard') }}">Dashboard</a>
+                <a href="{{ path('app_type_destination_index') }}">Types</a>
+                <a href="{{ path('app_destination_index') }}">Destinations</a>
+                <a href="{{ path('app_reservation_index') }}">Reservations</a>
+                <a href="{{ path('app_admin_users_index') }}">Utilisateurs</a>
+                <a href="{{ path('app_admin_forum_posts') }}">Posts</a>
+                <a href="{{ path('app_admin_forum_comments') }}">Commentaires</a>
+                <a href="{{ path('app_admin_messages') }}">Conversations</a>
+                <a href="{{ path('app_boutique_admin_product_index') }}">Boutique</a>
+                <a href="{{ path('app_reclamation_admin_index') }}">Reclamations</a>
+            {% else %}
+                <a href="{{ path('app_client_destination_index') }}">Destinations</a>
+                <a href="{{ path('app_client_calendar') }}">Calendrier</a>
+                {% if app.user %}
+                    <a href="{{ path('app_client_favorites') }}">Mes favoris</a>
+                    <a href="{{ path('app_client_profile') }}">Mon profil</a>
+                    <a href="{{ path('app_client_my_reservations') }}">Mes reservations</a>
+                    <a href="{{ path('app_boutique_client_index') }}">Boutique</a>
+                    <a href="{{ path('app_forum_index') }}">Forum</a>
+                    <a href="{{ path('app_reclamation_client_index') }}">Reclamations</a>
+                {% endif %}
+                {% if is_granted('ROLE_ADMIN') %}
+                    <a href="{{ path('app_admin_dashboard') }}">Administration</a>
+                {% endif %}
+            {% endif %}
+        </nav>
+
+        <div class="header-user">
+            {% if app.user %}
+                <span class="user-chip">{{ app.user.username }} | {{ is_granted('ROLE_ADMIN') ? 'ADMIN' : 'CLIENT' }}</span>
+                <a class="btn btn-secondary btn-small" href="{{ path('app_logout') }}">Deconnexion</a>
+            {% else %}
+                <a class="btn btn-secondary btn-small" href="{{ path('app_login') }}">Connexion</a>
+                <a class="btn btn-primary btn-small" href="{{ path('app_register') }}">Inscription</a>
+            {% endif %}
+        </div>
+    </div>
+</header>

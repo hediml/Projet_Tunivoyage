@@ -1,0 +1,55 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Admin | Commentaires Forum{% endblock %}
+
+{% block body %}
+    <section class="section-head">
+        <div>
+            <span class="eyebrow">Moderation</span>
+            <h1>Tous les commentaires forum</h1>
+        </div>
+        <a class="btn btn-secondary" href="{{ path('app_admin_dashboard') }}">Retour dashboard</a>
+    </section>
+
+    <div class="panel">
+        <table class="data-table">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Auteur</th>
+                <th>Commentaire</th>
+                <th>Post</th>
+                <th>Date</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for comment in comments %}
+                <tr>
+                    <td>{{ comment.id }}</td>
+                    <td>{{ comment.username }}</td>
+                    <td>{{ comment.content|length > 140 ? comment.content|slice(0, 140) ~ '...' : comment.content }}</td>
+                    <td>
+                        {% if comment.post_id > 0 %}
+                            <a class="text-link" href="{{ path('app_forum_show', {'id': comment.post_id}) }}#forum-comments-{{ comment.post_id }}">Post #{{ comment.post_id }}</a>
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+                    <td>{{ comment.created_at }}</td>
+                    <td class="action-row">
+                        <form method="post" action="{{ path('app_admin_forum_comment_delete', {'id': comment.id}) }}" onsubmit="return confirm('Supprimer ce commentaire et toutes ses reponses ?');">
+                            <input type="hidden" name="_token" value="{{ csrf_token('admin_delete_forum_comment_' ~ comment.id) }}">
+                            <button type="submit" class="btn btn-danger btn-small">Supprimer</button>
+                        </form>
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="6" class="empty-cell">Aucun commentaire.</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

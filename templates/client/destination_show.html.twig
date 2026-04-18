@@ -1,0 +1,133 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ destination.nom }}{% endblock %}
+
+{% block body %}
+    <header class="hero-greeting" style="margin-bottom: 32px;">
+        <span class="espace-label">{{ destination.typeDestination ? destination.typeDestination.nom : 'Destination' }}</span>
+        <h1>{{ destination.nom }}</h1>
+        <div style="margin-top: 16px; display: flex; gap: 12px; align-items: center;">
+            <a class="btn-secondary-harmony btn-harmony" href="{{ path('app_client_destination_index') }}">Retour</a>
+            {% include 'client/_favorite_button.html.twig' with {
+                destination: destination,
+                is_favorite: is_favorite|default(false),
+                redirect_to: app.request.uri,
+                inline: true
+            } %}
+            {% if app.user %}
+                <a class="btn-primary-harmony btn-harmony" href="{{ path('app_client_reservation_new', {'destination': destination.id}) }}">Réserver maintenant</a>
+            {% else %}
+                <a class="btn-primary-harmony btn-harmony" href="{{ path('app_login') }}">Connexion pour réserver</a>
+            {% endif %}
+        </div>
+    </header>
+
+    <div class="panel-harmony" style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 48px; padding: 48px;">
+        <div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px;">
+                <span class="pill-harmony">{{ destination.region }}</span>
+                <span class="pill-harmony pill-harmony-accent">{{ destination.difficulte }}</span>
+                <span class="pill-harmony">{{ destination.statut }}</span>
+                <span class="pill-harmony">⭐ {{ destination.note is not null ? destination.note ~ '/5' : 'Sans avis' }}</span>
+            </div>
+            <p style="font-size: 1.1rem; line-height: 1.8; color: var(--text-main); margin-bottom: 32px;">{{ destination.description }}</p>
+            
+            <div class="form-grid-harmony" style="grid-template-columns: 1fr 1fr; gap: 24px; border-top: 1px solid rgba(0,0,0,0.05); padding-top: 32px;">
+                <div class="form-group-harmony">
+                    <label>Ville</label>
+                    <div style="font-weight: 700; color: var(--primary-teal);">📍 {{ destination.ville }}</div>
+                </div>
+                <div class="form-group-harmony">
+                    <label>Adresse</label>
+                    <div style="font-weight: 700; color: var(--primary-teal);">🏢 {{ destination.adresse }}</div>
+                </div>
+                <div class="form-group-harmony">
+                    <label>Date du voyage</label>
+                    <div style="font-weight: 700; color: var(--primary-teal);">📅 {{ destination.dateVoyage ? destination.dateVoyage|date('d/m/Y H:i') : 'À définir' }}</div>
+                </div>
+                <div class="form-group-harmony">
+                    <label>Durée</label>
+                    <div style="font-weight: 700; color: var(--primary-teal);">⏳ {{ destination.duree }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="trip-image-harmony" style="height: 100%; border-radius: var(--radius-md); box-shadow: var(--shadow-medium);">
+            {% if destination.image %}
+                <img src="{{ destination.image starts with 'http' ? destination.image : asset(destination.image|trim('/')) }}" alt="{{ destination.nom }}">
+            {% else %}
+                <div style="height: 100%; display: flex; align-items: center; justify-content: center; background: var(--bg-creme); color: var(--primary-teal); font-weight: 800; font-size: 2rem;">TuniVoyage</div>
+            {% endif %}
+        </div>
+    </div>
+
+    <section style="margin-top: 64px;">
+        <header style="margin-bottom: 32px;">
+            <span class="espace-label">Avis clients</span>
+            <h2 style="color: var(--primary-teal); font-weight: 800; margin-top: 8px;">Notes et commentaires</h2>
+        </header>
+
+        <div style="display: grid; grid-template-columns: 300px 1fr; gap: 32px; margin-bottom: 48px;">
+            <article class="panel-harmony" style="text-align: center; display: flex; flex-direction: column; justify-content: center;">
+                <h3 style="margin-top: 0; font-size: 0.9rem; text-transform: uppercase; color: var(--text-muted);">Moyenne générale</h3>
+                <div style="font-size: 4rem; font-weight: 800; color: var(--primary-teal); margin: 12px 0;">
+                    {{ destination.note is not null ? destination.note : '--' }}<span style="font-size: 1.5rem; color: var(--text-muted);">/5</span>
+                </div>
+                <span class="pill-harmony" style="margin: 0 auto;">{{ avis_list|length }} avis vérifiés</span>
+            </article>
+
+            <article class="panel-harmony">
+                <h3 style="margin-top: 0; color: var(--primary-teal); font-weight: 800;">Laisser un avis</h3>
+                {% if app.user and can_review %}
+                    {{ form_start(avis_form) }}
+                        <div style="display: flex; gap: 16px; margin-bottom: 24px;">
+                            {% for child in avis_form.note %}
+                                <label style="cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px; border: 1px solid rgba(0,0,0,0.05); border-radius: var(--radius-sm); transition: all 0.2s ease;" onmouseover="this.style.background='var(--bg-creme)'" onmouseout="this.style.background='white'">
+                                    {{ form_widget(child) }}
+                                    <span style="font-size: 0.8rem; font-weight: 700; color: var(--primary-teal);">{{ child.vars.label }} ⭐</span>
+                                </label>
+                            {% endfor %}
+                        </div>
+                        <div class="form-group-harmony">
+                            {{ form_label(avis_form.commentaire, "Votre commentaire") }}
+                            {{ form_widget(avis_form.commentaire, {'attr': {'class': 'input-harmony', 'rows': 4, 'placeholder': 'Partagez votre expérience...'}}) }}
+                        </div>
+                        <div style="margin-top: 24px;">
+                            <button class="btn-primary-harmony btn-harmony" type="submit">Publier mon avis</button>
+                        </div>
+                    {{ form_end(avis_form) }}
+                {% else %}
+                    <div class="empty-state-harmony" style="padding: 32px;">
+                        <p style="margin: 0; color: var(--text-muted);">Connectez-vous pour partager votre expérience sur cette destination.</p>
+                    </div>
+                {% endif %}
+            </article>
+        </div>
+
+        <div class="card-grid-harmony">
+            {% for avis in avis_list %}
+                <article class="trip-card-harmony" style="background: var(--glass-bg);">
+                    <div class="trip-body-harmony">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
+                            <div style="display: flex; align-items: center; gap: 12px;">
+                                <div style="width: 32px; height: 32px; background: var(--primary-teal); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.8rem;">
+                                    {{ avis.user.username|slice(0,1)|upper }}
+                                </div>
+                                <strong style="color: var(--primary-teal);">{{ avis.user.username }}</strong>
+                            </div>
+                            <span class="pill-harmony pill-harmony-accent">⭐ {{ avis.note }}/5</span>
+                        </div>
+                        <p style="font-style: italic; color: var(--text-main);">"{{ avis.commentaire ?: 'L\'utilisateur n\'a pas laissé de commentaire détaillé.' }}"</p>
+                        <div style="margin-top: 12px; font-size: 0.75rem; color: var(--text-muted); text-align: right;">
+                            Publié le {{ avis.createdAt ? avis.createdAt|date('d/m/Y') : '-' }}
+                        </div>
+                    </div>
+                </article>
+            {% else %}
+                <div class="empty-state-harmony" style="grid-column: 1 / -1;">
+                    <h3 style="color: var(--primary-teal); margin-bottom: 8px;">Aucun avis pour le moment</h3>
+                    <p style="color: var(--text-muted);">Soyez le premier à partager votre expérience !</p>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+{% endblock %}

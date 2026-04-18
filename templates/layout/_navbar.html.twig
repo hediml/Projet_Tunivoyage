@@ -1,0 +1,76 @@
+{% set user = app.user %}
+
+<header class="navbar-harmony glass-effect">
+    <a class="brand-logo" href="{{ path('app_home') }}">
+        <div class="tv-mark">TV</div>
+        <div class="tv-text">TUNIVOYAGE</div>
+    </a>
+
+    <nav class="nav-links-harmony" aria-label="Navigation principale">
+        {% set route = app.request.attributes.get('_route') %}
+        {% set is_tuni_bot_route = route starts with 'app_tuni_bot' %}
+        <a class="nav-link-harmony {{ route == 'app_home' ? 'active' : '' }}" href="{{ path('app_home') }}">Accueil</a>
+        <a class="nav-link-harmony {{ route starts with 'app_client_destination' ? 'active' : '' }}" href="{{ path('app_client_destination_index') }}">Destinations</a>
+        <a class="nav-link-harmony {{ route == 'app_client_my_reservations' ? 'active' : '' }}" href="{{ path('app_client_my_reservations') }}">Reservations</a>
+        <a class="nav-link-harmony {{ route == 'app_client_calendar' ? 'active' : '' }}" href="{{ path('app_client_calendar') }}">Calendrier</a>
+        <a class="nav-link-harmony {{ route starts with 'app_boutique' ? 'active' : '' }}" href="{{ path('app_boutique_client_index') }}">Boutique</a>
+        <a class="nav-link-harmony {{ route starts with 'app_forum' ? 'active' : '' }}" href="{{ path('app_forum_index') }}">Forum</a>
+        <a class="nav-link-harmony {{ route starts with 'app_messages' and not is_tuni_bot_route ? 'active' : '' }}" href="{{ path('app_messages_index') }}">Messages</a>
+        <a class="nav-link-harmony {{ is_tuni_bot_route ? 'active' : '' }}" href="{{ path('app_tuni_bot_index') }}">Tuni-Bot</a>
+        <a class="nav-link-harmony {{ route starts with 'app_reclamation' ? 'active' : '' }}" href="{{ path('app_reclamation_client_index') }}">Reclamations</a>
+        <a class="nav-link-harmony {{ route == 'app_client_profile' ? 'active' : '' }}" href="{{ path('app_client_profile') }}">Mon profil</a>
+    </nav>
+
+    <div class="nav-user-harmony">
+        {% if user %}
+            <div class="user-profile-chip">
+                {% set photo = (user.photoProfil ?? '')|replace({'\\': '/'})|trim %}
+                {% set photo_url = '' %}
+                {% if photo %}
+                    {% if photo starts with 'http://' or photo starts with 'https://' or photo starts with 'data:image/' %}
+                        {% set photo_url = photo %}
+                    {% else %}
+                        {% set normalized_photo = photo|trim('/') %}
+                        {% if '/uploads/' in normalized_photo %}
+                            {% set photo_url = asset('uploads/' ~ (normalized_photo|split('/uploads/')|last)|trim('/')) %}
+                        {% elseif normalized_photo starts with 'uploads/' %}
+                            {% set photo_url = asset(normalized_photo) %}
+                        {% elseif normalized_photo starts with 'tunivoyage_uploads/' %}
+                            {% set photo_url = asset('uploads/' ~ (normalized_photo|replace({'tunivoyage_uploads/': ''}))|trim('/')) %}
+                        {% else %}
+                            {% set photo_url = asset('uploads/' ~ normalized_photo) %}
+                        {% endif %}
+                    {% endif %}
+                {% endif %}
+
+                {% if photo_url %}
+                    <img class="profile-avatar-mini" src="{{ photo_url }}" alt="Photo de {{ user.username }}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                    <div class="profile-avatar-mini" style="background: var(--primary-teal); color: white; display: none; align-items: center; justify-content: center; font-weight: bold;">
+                        {{ user.username|slice(0,1)|upper }}
+                    </div>
+                {% else %}
+                    <div class="profile-avatar-mini" style="background: var(--primary-teal); color: white; display: flex; align-items: center; justify-content: center; font-weight: bold;">
+                        {{ user.username|slice(0,1)|upper }}
+                    </div>
+                {% endif %}
+                <div class="profile-info-mini">
+                    <strong>{{ user.username }}</strong>
+                    <small>{{ user.email }}</small>
+                </div>
+            </div>
+            <div style="display: flex; gap: 8px; margin-left: 12px;">
+                <button type="button" id="client-theme-toggle" class="btn-secondary-harmony btn-harmony" style="font-size: 0.8rem; padding: 6px 12px;" aria-pressed="false">
+                    Mode sombre
+                </button>
+                <a href="{{ path('app_logout') }}" class="btn-secondary-harmony btn-harmony" style="font-size: 0.8rem; padding: 6px 12px;">Deconnexion</a>
+            </div>
+        {% else %}
+            <div style="display: flex; gap: 8px; margin-left: 12px;">
+                <button type="button" id="client-theme-toggle" class="btn-secondary-harmony btn-harmony" style="font-size: 0.8rem; padding: 6px 12px;" aria-pressed="false">
+                    Mode sombre
+                </button>
+                <a class="btn-primary-harmony btn-harmony" href="{{ path('app_login') }}">Connexion</a>
+            </div>
+        {% endif %}
+    </div>
+</header>

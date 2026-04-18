@@ -1,0 +1,191 @@
+{% extends 'base.html.twig' %}
+
+{% import 'forum/_comments.html.twig' as comments_thread %}
+
+{% block title %}Discussion | TuniVoyage{% endblock %}
+
+{% block extra_stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}?v=20260409-likes-users">
+{% endblock %}
+
+{% block body %}
+<div class="legacy-shell">
+    <div class="legacy-forum-shell" data-forum-shell data-share-users="{{ share_users|json_encode|e('html_attr') }}">
+        <section class="section-head legacy-section-head">
+            <div>
+                <span class="eyebrow">Discussion</span>
+                <h1>Discussion TuniVoyage</h1>
+                <p>Consultez le detail d un post et continuez la conversation sans perdre les likes, reactions et reponses.</p>
+            </div>
+            <div class="action-row">
+                <a href="{{ path('app_forum_index') }}" class="btn btn-secondary">Retour au forum</a>
+            </div>
+        </section>
+
+        <div class="panel forum-thread-card forum-post-card">
+            <div class="forum-post-header forum-post-main">
+                <div class="forum-post-author">
+                    {% if post.user_photo_url %}
+                        <img class="forum-post-avatar-image" src="{{ post.user_photo_url }}" alt="Photo de profil de {{ post.username }}">
+                    {% else %}
+                        <span class="forum-post-avatar">{{ post.username|slice(0,1)|upper }}</span>
+                    {% endif %}
+                    <div>
+                        <strong class="forum-post-user">
+                            {% if post.user_id %}
+                                <a class="forum-post-user-link" href="{{ path('app_forum_user_posts', {'id': post.user_id}) }}">{{ post.username }}</a>
+                            {% else %}
+                                {{ post.username }}
+                            {% endif %}
+                        </strong>
+                        <div class="forum-post-meta">
+                            <span>{{ post.created_at }}</span>
+                            <span class="forum-post-dot">&middot;</span>
+                            <span>{{ post.sentiment_label }}</span>
+                        </div>
+                    </div>
+                </div>
+                {% if post.emotion_label %}
+                    <span class="pill pill-soft">{{ post.emotion_emoji ?: '🙂' }} {{ post.emotion_label }}</span>
+                {% endif %}
+            </div>
+
+            <p class="forum-post-content forum-post-content-large">{{ post.content|e|nl2br }}</p>
+
+            {% if post.image_url %}
+                <div class="forum-post-image-wrap">
+                    <img src="{{ post.image_url }}" alt="Image du post" class="forum-post-image">
+                </div>
+            {% endif %}
+
+            {% set comments_total = comments|length %}
+            {% set current_reaction_key = post.current_reaction %}
+            {% set current_reaction = current_reaction_key and reaction_definitions[current_reaction_key] is defined ? reaction_definitions[current_reaction_key] : null %}
+            <div class="forum-post-stats">
+                <div class="forum-post-stats-main">
+                    <span class="forum-post-reactions-total">
+                        <span class="forum-post-stats-icon">&#128077;</span>
+                        <span>{{ post.reactions_total }}</span>
+                    </span>
+                    <div class="forum-post-reactions-breakdown">
+                        {% if post.reactions_total > 0 %}
+                            {% for reaction_key, reaction in reaction_definitions %}
+                                {% set reaction_count = post.reaction_counts[reaction_key]|default(0) %}
+                                {% if reaction_count > 0 %}
+                                    <span class="forum-post-reaction-pill" title="{{ reaction.label }}">
+                                        <span class="forum-post-reaction-pill-emoji">{{ reaction.emoji }}</span>
+                                        <span class="forum-post-reaction-pill-count">{{ reaction_count }}</span>
+                                    </span>
+                                {% endif %}
+                            {% endfor %}
+                        {% else %}
+                            <span class="forum-post-reaction-empty">Aucun like</span>
+                        {% endif %}
+                    </div>
+                    {% set displayed_reactors = post.reactors|default([]) %}
+                    {% if displayed_reactors is not empty %}
+                        <div class="forum-post-reactors-list">
+                            {% for reactor in displayed_reactors %}
+                                <span class="forum-post-reactor" title="{{ reactor.reaction_label }}">
+                                    {% if reactor.photo_url %}
+                                        <img class="forum-post-reactor-avatar-image" src="{{ reactor.photo_url }}" alt="Photo de profil de {{ reactor.username }}">
+                                    {% else %}
+                                        <span class="forum-post-reactor-avatar">{{ reactor.username|slice(0,1)|upper }}</span>
+                                    {% endif %}
+                                    <span class="forum-post-reactor-name">{{ reactor.username }}</span>
+                                    {% if reactor.reaction_emoji %}
+                                        <span class="forum-post-reactor-emoji">{{ reactor.reaction_emoji }}</span>
+                                    {% endif %}
+                                </span>
+                            {% endfor %}
+                            {% set hidden_reactors = post.reactions_total - (displayed_reactors|length) %}
+                            {% if hidden_reactors > 0 %}
+                                <span class="forum-post-reactor-more">+{{ hidden_reactors }} autres</span>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                </div>
+                <a class="forum-post-comments-total" href="#forum-comments-{{ post.id }}">
+                    {{ comments_total }} commentaire{{ comments_total > 1 ? 's' : '' }}
+                </a>
+            </div>
+
+            <div class="forum-post-actions forum-post-actions-primary">
+                <div class="forum-post-social-bar">
+                    <button type="button" class="forum-social-action forum-social-action-like{{ current_reaction ? ' is-active' : '' }}" data-reaction-toggle="reaction-panel-{{ post.id }}">
+                        <span class="forum-social-action-icon">{{ current_reaction ? current_reaction.emoji : '👍' }}</span>
+                        <span>{{ current_reaction ? current_reaction.label : 'Like' }}</span>
+                    </button>
+
+                    <button type="button" class="forum-social-action" data-comment-toggle="forum-comments-{{ post.id }}">
+                        <span class="forum-social-action-icon">&#128172;</span>
+                        <span>Commenter</span>
+                    </button>
+
+                    <button type="button" class="forum-social-action" data-share-toggle="share-panel-{{ post.id }}">
+                        <span class="forum-social-action-icon">&#10150;</span>
+                        <span>Partager</span>
+                    </button>
+                </div>
+
+                <div class="forum-reaction-panel" id="reaction-panel-{{ post.id }}" hidden>
+                    <div class="forum-reaction-bar forum-reaction-bar-popover">
+                        {% for reaction_key, reaction in reaction_definitions %}
+                            <form class="forum-like-form" action="{{ path('app_forum_post_react', {'id': post.id}) }}" method="post">
+                                <input type="hidden" name="return_to" value="{{ path('app_forum_show', {'id': post.id}) }}">
+                                <input type="hidden" name="reaction" value="{{ reaction_key }}">
+                                <button type="submit" class="forum-reaction-choice{{ post.current_reaction == reaction_key ? ' is-active' : '' }}" {{ current_user ? '' : 'disabled' }}>
+                                    <span class="forum-reaction-emoji">{{ reaction.emoji }}</span>
+                                    <span class="forum-reaction-label">{{ reaction.label }}</span>
+                                </button>
+                            </form>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="forum-post-owner-row">
+                    {% if current_user and (current_user.id == post.user_id or is_admin) %}
+                        <a href="{{ path('app_forum_edit', {'id': post.id, 'return_to': path('app_forum_show', {'id': post.id})}) }}" class="forum-post-owner-link">Modifier</a>
+                        <form action="{{ path('app_forum_delete', {'id': post.id}) }}" method="post" onsubmit="return confirm('Supprimer ce post ?');">
+                            <input type="hidden" name="_token" value="{{ csrf_token('delete_forum_post_' ~ post.id) }}">
+                            <button type="submit" class="forum-post-owner-link is-danger">Supprimer</button>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if current_user %}
+                {% include 'forum/_share_panel.html.twig' with {
+                    post: post,
+                    share_users: share_users,
+                    return_to: path('app_forum_show', {'id': post.id})
+                } %}
+            {% endif %}
+
+            <div class="section-divider forum-comment-panel" id="forum-comments-{{ post.id }}" hidden>
+                <h3 class="forum-comments-title">Commentaires</h3>
+                {{ comments_thread.render(comments, post.id, current_user, is_admin, path('app_forum_show', {'id': post.id}) ~ '#forum-comments-' ~ post.id, reaction_definitions, 0) }}
+
+                {% if current_user %}
+                    <div class="comment-box forum-comment-card">
+                        <h4>Ajouter un commentaire</h4>
+                        <form action="{{ path('app_forum_comment_create', {'id': post.id}) }}" method="post" novalidate>
+                            <input type="hidden" name="return_to" value="{{ path('app_forum_show', {'id': post.id}) }}#forum-comments-{{ post.id }}">
+                            <div class="form-group">
+                                <textarea name="content" rows="3" placeholder="Votre commentaire..."></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Commenter</button>
+                        </form>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+    {% include 'forum/_scripts.html.twig' %}
+{% endblock %}
+

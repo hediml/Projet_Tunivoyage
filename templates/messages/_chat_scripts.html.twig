@@ -1,0 +1,847 @@
+<script>
+    (() => {
+        const shell = document.querySelector('[data-chat-shell]');
+        if (!shell) return;
+
+        const chatBox             = document.getElementById('chat-box');
+        const chatForm            = document.getElementById('chat-form');
+        const chatInput           = document.getElementById('chat-input');
+        const attachmentInput     = document.getElementById('chat-attachment-input');
+        const attachmentLabel     = document.getElementById('attachment-label');
+        const attachmentMeta      = document.getElementById('attachment-meta');
+        const clearAttachmentBtn  = document.getElementById('clear-attachment-btn');
+        const composerError       = document.getElementById('chat-form-error');
+        const composerFieldWrap   = chatInput ? chatInput.closest('.tv-composer-field-wrap') : null;
+        const sendUrl             = shell.dataset.sendUrl;
+        const syncUrl             = shell.dataset.syncUrl;
+        const reactUrlTemplate    = shell.dataset.reactUrlTemplate;
+        const postUrlTemplate     = shell.dataset.postUrlTemplate;
+        const currentUserId       = Number(shell.dataset.currentUserId || 0);
+        const searchInput         = document.getElementById('conversation-search');
+        const layout              = document.querySelector('.tv-messenger-layout');
+        const conversationRows    = Array.from(document.querySelectorAll('.tv-conv-row[data-name]'));
+        const userRows            = Array.from(document.querySelectorAll('.tv-conv-row[data-user-name]'));
+        const openUserPickerBtns  = Array.from(document.querySelectorAll('[data-open-user-picker]'));
+        const userPicker          = document.getElementById('user-picker');
+        const threadHead          = shell.querySelector('.tv-thread-head');
+        const threadSearchToggle  = shell.querySelector('.tv-thread-actions .tv-icon-btn[title^="Rechercher"]');
+        const threadSearchPanel   = buildThreadSearchPanel();
+        const threadSearchInput   = threadSearchPanel ? threadSearchPanel.querySelector('#thread-message-search-input') : null;
+        const threadSearchMeta    = threadSearchPanel ? threadSearchPanel.querySelector('#thread-message-search-meta') : null;
+        const threadSearchNextBtn = threadSearchPanel ? threadSearchPanel.querySelector('#thread-message-search-next') : null;
+        const threadSearchCloseBtn = threadSearchPanel ? threadSearchPanel.querySelector('#thread-message-search-close') : null;
+
+        if (!chatBox || !chatForm || !chatInput || !attachmentInput || !attachmentLabel) {
+            console.warn('Chat UI incomplet: certains elements sont introuvables.');
+            return;
+        }
+
+        let reactionDefinitions = {};
+        try {
+            reactionDefinitions = JSON.parse(shell.dataset.reactionDefinitions || '{}');
+        } catch (error) {
+            console.warn('Reaction definitions invalides.', error);
+            reactionDefinitions = {};
+        }
+
+        const lastMessageRow = chatBox.querySelector('.tv-msg-row:last-child');
+        let lastId = Number((lastMessageRow && lastMessageRow.dataset ? lastMessageRow.dataset.id : 0) || 0);
+        let threadSearchMatches = [];
+        let threadSearchIndex = -1;
+        const voiceWaveBars = [10, 18, 25, 15, 22, 28, 17, 11, 20, 30, 19, 13, 24, 16, 9];
+        const initializedVoiceNotes = new WeakSet();
+        const renderedMessageIds = new Set(
+            Array.from(chatBox.querySelectorAll('.tv-msg-row[data-id]'))
+                .map(row => Number(row.dataset.id || 0))
+                .filter(id => Number.isInteger(id) && id > 0)
+        );
+
+        // Scroll to bottom on load
+        chatBox.scrollTop = chatBox.scrollHeight;
+
+        /* ── Helpers ─────────────────────────────────────── */
+        function syncComposerHeight() {
+            if (!chatInput) return;
+            chatInput.style.height = 'auto';
+            chatInput.style.height = Math.min(chatInput.scrollHeight, 180) + 'px';
+        }
+
+        function showComposerError(message) {
+            if (!composerError) {
+                alert(message);
+                return;
+            }
+
+            composerError.textContent = String(message || '').trim();
+            composerError.hidden = composerError.textContent === '';
+            if (composerFieldWrap) {
+                composerFieldWrap.classList.toggle('is-invalid', !composerError.hidden);
+            }
+        }
+
+        function clearComposerError() {
+            if (composerError) {
+                composerError.textContent = '';
+                composerError.hidden = true;
+            }
+            if (composerFieldWrap) {
+                composerFieldWrap.classList.remove('is-invalid');
+            }
+        }
+
+        function escapeHtml(value) {
+            return String(value || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function formatVoiceTime(totalSeconds) {
+            const safeSeconds = Number.isFinite(totalSeconds) && totalSeconds > 0
+                ? Math.round(totalSeconds)
+                : 0;
+            const minutes = Math.floor(safeSeconds / 60);
+            const seconds = safeSeconds % 60;
+
+            return String(minutes).padStart(2, '0') + ':' + String(seconds).padStart(2, '0');
+        }
+
+        function pauseOtherVoiceNotes(currentAudio) {
+            document.querySelectorAll('.tv-voice-note-audio').forEach(function (audio) {
+                if (audio !== currentAudio) {
+                    audio.pause();
+                }
+            });
+        }
+
+        function syncVoiceNoteState(note) {
+            if (!note) {
+                return;
+            }
+
+            const audio = note.querySelector('.tv-voice-note-audio');
+            const toggle = note.querySelector('[data-voice-toggle]');
+            const durationLabel = note.querySelector('[data-voice-duration]');
+            if (!audio || !toggle || !durationLabel) {
+                return;
+            }
+
+            const knownTotal = Number(note.dataset.voiceTotal || 0);
+            const metadataDuration = Number.isFinite(audio.duration) ? audio.duration : 0;
+            const totalDuration = metadataDuration > 0 ? metadataDuration : knownTotal;
+            const isPlaying = !audio.paused && !audio.ended;
+            const displayDuration = isPlaying ? audio.currentTime : totalDuration;
+
+            note.classList.toggle('is-playing', isPlaying);
+            toggle.setAttribute('aria-label', isPlaying ? 'Mettre en pause le message vocal' : 'Lire le message vocal');
+            durationLabel.textContent = totalDuration > 0
+                ? formatVoiceTime(displayDuration)
+                : '--:--';
+        }
+
+        function initVoiceNote(note) {
+            if (!note || initializedVoiceNotes.has(note)) {
+                return;
+            }
+
+            const audio = note.querySelector('.tv-voice-note-audio');
+            const toggle = note.querySelector('[data-voice-toggle]');
+            if (!audio || !toggle) {
+                return;
+            }
+
+            initializedVoiceNotes.add(note);
+
+            toggle.addEventListener('click', async function () {
+                if (audio.paused || audio.ended) {
+                    pauseOtherVoiceNotes(audio);
+                    try {
+                        await audio.play();
+                    } catch (error) {
+                        console.warn('Lecture du message vocal impossible.', error);
+                    }
+                } else {
+                    audio.pause();
+                }
+            });
+
+            audio.addEventListener('loadedmetadata', function () {
+                if (Number.isFinite(audio.duration) && audio.duration > 0) {
+                    note.dataset.voiceTotal = String(Math.round(audio.duration));
+                }
+                syncVoiceNoteState(note);
+            });
+
+            audio.addEventListener('play', function () {
+                pauseOtherVoiceNotes(audio);
+                syncVoiceNoteState(note);
+            });
+
+            audio.addEventListener('pause', function () {
+                syncVoiceNoteState(note);
+            });
+
+            audio.addEventListener('timeupdate', function () {
+                syncVoiceNoteState(note);
+            });
+
+            audio.addEventListener('ended', function () {
+                note.classList.add('is-listened');
+                audio.currentTime = 0;
+                syncVoiceNoteState(note);
+            });
+
+            syncVoiceNoteState(note);
+        }
+
+        function initializeVoiceNotes(root = document) {
+            root.querySelectorAll('[data-voice-note]').forEach(initVoiceNote);
+        }
+
+        function renderVoiceWaveBars() {
+            return voiceWaveBars.map(function (height, index) {
+                return '<span class="tv-voice-note-bar" style="--voice-bar-h:' + Number(height) + 'px;--voice-bar-delay:' + (index * 0.05).toFixed(2) + 's;"></span>';
+            }).join('');
+        }
+
+        function renderVoiceAttachment(message, isMe) {
+            const label = String(message.is_voice ? 'Message vocal' : (message.file_name || 'Audio')).trim();
+            const totalDuration = Number(message.voice_duration || 0);
+
+            return '' +
+                '<div class="tv-attachment tv-attachment--voice">' +
+                    '<div class="tv-voice-note ' + (isMe ? 'is-me' : 'is-other') + '"' +
+                        ' data-voice-note' +
+                        ' data-voice-total="' + escapeHtml(totalDuration > 0 ? String(totalDuration) : '') + '"' +
+                        ' data-voice-label="' + escapeHtml(label) + '">' +
+                        '<audio preload="metadata" class="tv-voice-note-audio">' +
+                            '<source src="' + escapeHtml(message.file_url) + '">' +
+                        '</audio>' +
+                        '<button type="button" class="tv-voice-note-control" data-voice-toggle aria-label="Lire le message vocal">' +
+                            '<span class="tv-voice-note-play-icon"></span>' +
+                            '<span class="tv-voice-note-pause-icon"></span>' +
+                        '</button>' +
+                        '<div class="tv-voice-note-wave" aria-hidden="true">' + renderVoiceWaveBars() + '</div>' +
+                        '<span class="tv-voice-note-duration" data-voice-duration>--:--</span>' +
+                    '</div>' +
+                '</div>';
+        }
+
+        function renderAttachment(message, isMe) {
+            if (!message.file_url) return '';
+            if (message.file_is_image) {
+                return '<div class="tv-attachment"><img src="' + escapeHtml(message.file_url) + '" alt="Piece jointe" class="tv-attachment-img"></div>';
+            }
+            if (message.file_is_audio) {
+                return renderVoiceAttachment(message, isMe);
+            }
+            const filename = String(message.file_name || '').trim();
+            return '' +
+                '<div class="tv-attachment">' +
+                    '<a href="' + escapeHtml(message.file_url) + '" target="_blank" rel="noopener" class="tv-attachment-link">' +
+                        '<span class="tv-attachment-file-icon">Fichier</span>' +
+                        '<span class="tv-attachment-file-name">' + escapeHtml(filename || 'Ouvrir la piece jointe') + '</span>' +
+                    '</a>' +
+                '</div>';
+        }
+
+        function renderSharedPost(message) {
+            if (!Number(message.shared_post_id || 0)) return '';
+            const postUrl = postUrlTemplate.replace('__ID__', String(message.shared_post_id));
+            let content = String(message.shared_post_content || '').trim();
+            if (content.length > 160) content = content.slice(0, 157) + '…';
+            return '' +
+                '<a href="' + escapeHtml(postUrl) + '" class="tv-shared-post">' +
+                    '<span class="tv-shared-post-kicker">📌 Post partagé</span>' +
+                    '<strong class="tv-shared-post-author">' + escapeHtml(message.shared_post_username || 'Utilisateur') + '</strong>' +
+                    (content ? '<span class="tv-shared-post-body">' + escapeHtml(content) + '</span>' : '') +
+                    (message.shared_post_image_url ? '<img src="' + escapeHtml(message.shared_post_image_url) + '" alt="Image du post" class="tv-shared-post-img">' : '') +
+                '</a>';
+        }
+
+        function renderReactionBar(message) {
+            const counts          = message.reaction_counts || {};
+            const currentReaction = String(message.current_reaction || '');
+            const buttons = Object.entries(reactionDefinitions).map(([key, value]) =>
+                '<button type="button"' +
+                    ' class="tv-reaction-chip' + (currentReaction === key ? ' is-active' : '') + '"' +
+                    ' data-message-reaction-button="' + Number(message.id_message) + '"' +
+                    ' data-reaction="' + escapeHtml(key) + '"' +
+                    ' title="' + escapeHtml(value.label) + '">' +
+                    '<span class="tv-reaction-emoji">' + escapeHtml(value.emoji) + '</span>' +
+                    '<span class="tv-reaction-count">' + Number(counts[key] || 0) + '</span>' +
+                '</button>'
+            ).join('');
+            return '<div class="tv-reaction-bar" data-message-reaction-bar="' + Number(message.id_message) + '">' + buttons + '</div>';
+        }
+
+        function renderDeleteForm(message, isMe) {
+            if (!isMe) {
+                return '';
+            }
+
+            const deleteUrl = String(message.delete_url || '').trim();
+            const deleteToken = String(message.delete_token || '').trim();
+            if (!deleteUrl || !deleteToken) {
+                return '';
+            }
+
+            return '' +
+                '<form action="' + escapeHtml(deleteUrl) + '" method="post" class="tv-message-delete-form">' +
+                    '<input type="hidden" name="_token" value="' + escapeHtml(deleteToken) + '">' +
+                    '<button type="submit" class="tv-icon-btn" title="Supprimer le message" style="width:32px;height:32px;padding:0;">' +
+                        '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">' +
+                            '<path d="M9 3h6v2H9V3zm-3 4h12v14a2 2 0 01-2 2H8a2 2 0 01-2-2V7zm3 2v10h2V9H9zm4 0v10h2V9h-2z"/>' +
+                        '</svg>' +
+                    '</button>' +
+                '</form>';
+        }
+
+        function updateAttachmentState() {
+            if (!attachmentInput || !attachmentLabel) return;
+            const hasFile = attachmentInput.files && attachmentInput.files.length > 0;
+            if (!hasFile) {
+                attachmentLabel.textContent = '';
+                if (attachmentMeta) attachmentMeta.hidden = true;
+                return;
+            }
+
+            const file = attachmentInput.files[0];
+            if (isAudioFileType(file)) {
+                clearAttachmentSelection();
+                alert('Les messages vocaux ne sont plus autorises.');
+                return;
+            }
+
+            const sizeInKb = Math.max(1, Math.round((Number(file.size) || 0) / 1024));
+            attachmentLabel.textContent = 'Piece jointe: ' + file.name + ' (' + sizeInKb + ' Ko)';
+            if (attachmentMeta) attachmentMeta.hidden = false;
+            clearComposerError();
+        }
+
+        function isAudioFileType(file) {
+            if (!file) return false;
+            const mimeType = String(file.type || '').toLowerCase();
+            if (mimeType.startsWith('audio/')) {
+                return true;
+            }
+
+            return /\.(mp3|wav|ogg|oga|m4a|aac|webm)$/i.test(String(file.name || ''));
+        }
+
+        function clearAttachmentSelection() {
+            if (!attachmentInput) {
+                return;
+            }
+
+            attachmentInput.value = '';
+            updateAttachmentState();
+        }
+
+        function setUserPickerOpen(open) {
+            if (!userPicker) return;
+
+            if (open) {
+                userPicker.removeAttribute('hidden');
+                if (layout) {
+                    layout.classList.add('is-sidebar-open');
+                }
+                openUserPickerBtns.forEach(function (btn) {
+                    btn.classList.add('is-open');
+                });
+
+                if (searchInput) {
+                    searchInput.focus();
+                }
+                return;
+            }
+
+            userPicker.setAttribute('hidden', 'hidden');
+            if (layout) {
+                layout.classList.remove('is-sidebar-open');
+            }
+            openUserPickerBtns.forEach(function (btn) {
+                btn.classList.remove('is-open');
+            });
+        }
+
+        function toggleUserPicker() {
+            if (!userPicker) return;
+            setUserPickerOpen(userPicker.hasAttribute('hidden'));
+        }
+
+        /* ── Append new message ──────────────────────────── */
+        function buildThreadSearchPanel() {
+            const existingPanel = document.getElementById('thread-message-search');
+            if (existingPanel) {
+                return existingPanel;
+            }
+
+            if (!threadHead || !threadHead.parentNode) {
+                return null;
+            }
+
+            const panel = document.createElement('div');
+            panel.className = 'tv-thread-search';
+            panel.id = 'thread-message-search';
+            panel.setAttribute('hidden', 'hidden');
+            panel.innerHTML = '' +
+                '<input type="text" id="thread-message-search-input" class="tv-thread-search-input" placeholder="Rechercher un message dans cette discussion..." autocomplete="off">' +
+                '<span class="tv-thread-search-meta" id="thread-message-search-meta"></span>' +
+                '<button type="button" class="tv-thread-search-btn" id="thread-message-search-next">Suivant</button>' +
+                '<button type="button" class="tv-thread-search-btn" id="thread-message-search-close">Fermer</button>';
+
+            threadHead.insertAdjacentElement('afterend', panel);
+
+            return panel;
+        }
+
+        function normalizeText(value) {
+            return String(value || '').trim().toLowerCase();
+        }
+
+        function clearMessageSearchMarks() {
+            chatBox.querySelectorAll('.tv-msg-row.tv-msg-search-match, .tv-msg-row.tv-msg-search-current').forEach(function (row) {
+                row.classList.remove('tv-msg-search-match', 'tv-msg-search-current');
+            });
+        }
+
+        function getMessageSearchText(row) {
+            const chunks = [];
+            row.querySelectorAll('.tv-bubble-text, .tv-shared-post-body, .tv-attachment-file-name, .tv-attachment-audio-link').forEach(function (node) {
+                const text = normalizeText(node.textContent);
+                if (text !== '') {
+                    chunks.push(text);
+                }
+            });
+
+            return chunks.join(' ');
+        }
+
+        function updateMessageSearchMeta() {
+            if (!threadSearchMeta) {
+                return;
+            }
+
+            if (!threadSearchInput || normalizeText(threadSearchInput.value) === '') {
+                threadSearchMeta.textContent = '';
+                return;
+            }
+
+            if (threadSearchMatches.length === 0) {
+                threadSearchMeta.textContent = 'Aucun resultat';
+                return;
+            }
+
+            threadSearchMeta.textContent = (threadSearchIndex + 1) + '/' + threadSearchMatches.length;
+        }
+
+        function focusMessageSearchResult(index) {
+            if (threadSearchMatches.length === 0) {
+                threadSearchIndex = -1;
+                updateMessageSearchMeta();
+                return;
+            }
+
+            if (index < 0) {
+                index = 0;
+            }
+
+            if (index >= threadSearchMatches.length) {
+                index = 0;
+            }
+
+            threadSearchIndex = index;
+            chatBox.querySelectorAll('.tv-msg-row.tv-msg-search-current').forEach(function (row) {
+                row.classList.remove('tv-msg-search-current');
+            });
+
+            const currentRow = threadSearchMatches[threadSearchIndex];
+            if (currentRow) {
+                currentRow.classList.add('tv-msg-search-current');
+                currentRow.scrollIntoView({ block: 'center', behavior: 'smooth' });
+            }
+
+            updateMessageSearchMeta();
+        }
+
+        function runMessageSearch() {
+            if (!threadSearchInput) {
+                return;
+            }
+
+            const query = normalizeText(threadSearchInput.value);
+            clearMessageSearchMarks();
+            threadSearchMatches = [];
+            threadSearchIndex = -1;
+
+            if (query === '') {
+                updateMessageSearchMeta();
+                if (threadSearchNextBtn) {
+                    threadSearchNextBtn.disabled = true;
+                }
+                return;
+            }
+
+            chatBox.querySelectorAll('.tv-msg-row').forEach(function (row) {
+                if (getMessageSearchText(row).includes(query)) {
+                    row.classList.add('tv-msg-search-match');
+                    threadSearchMatches.push(row);
+                }
+            });
+
+            if (threadSearchNextBtn) {
+                threadSearchNextBtn.disabled = threadSearchMatches.length <= 1;
+            }
+
+            if (threadSearchMatches.length > 0) {
+                focusMessageSearchResult(0);
+            } else {
+                updateMessageSearchMeta();
+            }
+        }
+
+        function openMessageSearch() {
+            if (!threadSearchPanel || !threadSearchToggle) {
+                return;
+            }
+
+            threadSearchPanel.removeAttribute('hidden');
+            threadSearchToggle.classList.add('is-open');
+            threadSearchToggle.setAttribute('aria-expanded', 'true');
+
+            if (threadSearchInput) {
+                threadSearchInput.focus();
+                if (normalizeText(threadSearchInput.value) !== '') {
+                    runMessageSearch();
+                }
+            }
+        }
+
+        function closeMessageSearch(resetInput) {
+            if (!threadSearchPanel || !threadSearchToggle) {
+                return;
+            }
+
+            threadSearchPanel.setAttribute('hidden', 'hidden');
+            threadSearchToggle.classList.remove('is-open');
+            threadSearchToggle.setAttribute('aria-expanded', 'false');
+
+            if (resetInput && threadSearchInput) {
+                threadSearchInput.value = '';
+            }
+
+            threadSearchMatches = [];
+            threadSearchIndex = -1;
+            clearMessageSearchMarks();
+            updateMessageSearchMeta();
+            if (threadSearchNextBtn) {
+                threadSearchNextBtn.disabled = true;
+            }
+        }
+
+        function toggleMessageSearch() {
+            if (!threadSearchPanel) {
+                return;
+            }
+
+            const isClosed = threadSearchPanel.hasAttribute('hidden');
+            if (isClosed) {
+                openMessageSearch();
+            } else {
+                closeMessageSearch(false);
+            }
+        }
+
+        function focusNextMessageSearchResult() {
+            if (threadSearchMatches.length === 0) {
+                return;
+            }
+
+            focusMessageSearchResult(threadSearchIndex + 1);
+        }
+
+        function appendMessage(message) {
+            const messageId = Number(message && message.id_message ? message.id_message : 0);
+            if (!Number.isInteger(messageId) || messageId <= 0) {
+                return;
+            }
+
+            // Guard against race condition between send response and periodic sync.
+            if (renderedMessageIds.has(messageId) || chatBox.querySelector('.tv-msg-row[data-id="' + messageId + '"]')) {
+                if (messageId > lastId) {
+                    lastId = messageId;
+                }
+                return;
+            }
+
+            // Remove empty state if present
+            const emptyState = chatBox.querySelector('.tv-empty-chat');
+            if (emptyState) {
+                emptyState.remove();
+            }
+
+            const isMe = Number(message.sender_id) === currentUserId;
+
+            const row = document.createElement('div');
+            row.dataset.id  = String(messageId);
+            row.className   = 'tv-msg-row ' + (isMe ? 'tv-msg-me' : 'tv-msg-other');
+
+            // Avatar for other user
+            let avatarHtml = '';
+            if (!isMe) {
+                const initial = escapeHtml((message.sender_username || '?').slice(0, 1).toUpperCase());
+                avatarHtml = '<div class="tv-msg-avatar">' + initial + '</div>';
+            }
+
+            const bubble = document.createElement('article');
+            bubble.className = 'tv-bubble ' + (isMe ? 'tv-bubble-me' : 'tv-bubble-other');
+            bubble.innerHTML =
+                (message.content
+                    ? '<div class="tv-bubble-text">' + escapeHtml(message.content).replace(/\n/g, '<br>') + '</div>'
+                    : '') +
+                renderSharedPost(message) +
+                renderAttachment(message, isMe) +
+                renderReactionBar(message) +
+                renderDeleteForm(message, isMe) +
+                '<time class="tv-bubble-time">' + escapeHtml(message.created_at) + '</time>';
+
+            row.innerHTML = avatarHtml;
+            row.appendChild(bubble);
+            chatBox.appendChild(row);
+            initializeVoiceNotes(row);
+
+            renderedMessageIds.add(messageId);
+            if (messageId > lastId) {
+                lastId = messageId;
+            }
+
+            if (threadSearchPanel && !threadSearchPanel.hasAttribute('hidden') && threadSearchInput && normalizeText(threadSearchInput.value) !== '') {
+                runMessageSearch();
+            }
+        }
+
+        /* ── Polling ─────────────────────────────────────── */
+        function syncMessages() {
+            fetch(syncUrl + '?last_id=' + lastId, {
+                credentials: 'same-origin',
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            })
+                .then(r => r.json())
+                .then(messages => {
+                    if (!Array.isArray(messages) || messages.length === 0) return;
+                    messages.forEach(appendMessage);
+                    chatBox.scrollTop = chatBox.scrollHeight;
+                })
+                .catch(err => {
+                    // Make sync issues visible during debugging
+                    console.warn('sync failed', err);
+                });
+        }
+
+        async function parseJsonResponse(response) {
+            const text = await response.text();
+            try {
+                return JSON.parse(text);
+            } catch (e) {
+                const snippet = text.slice(0, 500);
+                throw new Error('Réponse non-JSON (' + response.status + '): ' + snippet);
+            }
+        }
+
+        /* ── Events ──────────────────────────────────────── */
+        if (attachmentInput) {
+            attachmentInput.addEventListener('change', updateAttachmentState);
+        }
+
+        if (clearAttachmentBtn && attachmentInput) {
+            clearAttachmentBtn.addEventListener('click', () => {
+                clearAttachmentSelection();
+                if (chatInput) {
+                    chatInput.focus();
+                }
+            });
+        }
+
+        openUserPickerBtns.forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                toggleUserPicker();
+            });
+        });
+
+        if (searchInput) {
+            searchInput.addEventListener('input', function () {
+                const query = searchInput.value.trim().toLowerCase();
+
+                conversationRows.forEach(function (row) {
+                    const byName = String(row.dataset.name || '').includes(query);
+                    const byPreview = String(row.dataset.preview || '').includes(query);
+                    row.style.display = query === '' || byName || byPreview ? '' : 'none';
+                });
+
+                userRows.forEach(function (row) {
+                    const byUserName = String(row.dataset.userName || '').includes(query);
+                    row.style.display = query === '' || byUserName ? '' : 'none';
+                });
+            });
+        }
+
+        if (threadSearchToggle) {
+            threadSearchToggle.addEventListener('click', function () {
+                toggleMessageSearch();
+            });
+        }
+
+        if (threadSearchCloseBtn) {
+            threadSearchCloseBtn.addEventListener('click', function () {
+                closeMessageSearch(true);
+            });
+        }
+
+        if (threadSearchNextBtn) {
+            threadSearchNextBtn.addEventListener('click', function () {
+                focusNextMessageSearchResult();
+            });
+        }
+
+        if (threadSearchInput) {
+            threadSearchInput.addEventListener('input', function () {
+                runMessageSearch();
+            });
+
+            threadSearchInput.addEventListener('keydown', function (event) {
+                if (event.key === 'Enter') {
+                    event.preventDefault();
+                    focusNextMessageSearchResult();
+                } else if (event.key === 'Escape') {
+                    event.preventDefault();
+                    closeMessageSearch(false);
+                }
+            });
+        }
+
+        chatInput.addEventListener('input', () => {
+            syncComposerHeight();
+            if (String(chatInput.value || '').trim()) {
+                clearComposerError();
+            }
+        });
+        chatInput.addEventListener('keydown', event => {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                chatForm.requestSubmit();
+            }
+        });
+        syncComposerHeight();
+        initializeVoiceNotes(chatBox);
+
+        chatForm.addEventListener('submit', event => {
+            event.preventDefault();
+
+            const formData = new FormData(chatForm);
+            const hasAttachment = !!(attachmentInput && attachmentInput.files && attachmentInput.files.length > 0);
+            const content = String(formData.get('content') || '').trim();
+
+            if (!content && !hasAttachment) {
+                showComposerError('Il faut taper au minimum un seul caractere ou joindre une image.');
+                chatInput.focus();
+                return;
+            }
+
+            clearComposerError();
+
+            // Optimistic disable send button
+            const sendBtn = chatForm.querySelector('.tv-send-btn');
+            if (sendBtn) sendBtn.disabled = true;
+
+            fetch(sendUrl, {
+                method: 'POST',
+                body: formData,
+                credentials: 'same-origin',
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            })
+                .then(parseJsonResponse)
+                .then(data => {
+                    if (!data.success) {
+                        const errors = Array.isArray(data.form_errors)
+                            ? data.form_errors
+                                .map(message => String(message || '').trim())
+                                .filter(Boolean)
+                            : [];
+                        const mainError = String(data.error || '').trim();
+                        if (mainError && !errors.includes(mainError)) {
+                            errors.unshift(mainError);
+                        }
+                        showComposerError(errors.length ? errors.join('\n') : 'Impossible d envoyer le message.');
+                        return;
+                    }
+                    clearComposerError();
+                    chatInput.value = '';
+                    if (attachmentInput) {
+                        attachmentInput.value = '';
+                    }
+                    updateAttachmentState();
+                    syncComposerHeight();
+                    if (Array.isArray(data.messages) && data.messages.length) {
+                        data.messages.forEach(appendMessage);
+                        chatBox.scrollTop = chatBox.scrollHeight;
+                    } else {
+                        syncMessages();
+                    }
+                })
+                .catch(err => {
+                    showComposerError((err && err.message) ? err.message : 'Erreur lors de l envoi du message.');
+                })
+                .finally(() => {
+                    if (sendBtn) sendBtn.disabled = false;
+                });
+        });
+
+        updateAttachmentState();
+        clearComposerError();
+        closeMessageSearch(true);
+
+        // Reaction clicks (delegated)
+        chatBox.addEventListener('click', event => {
+            const button = event.target.closest('[data-message-reaction-button]');
+            if (!button) return;
+
+            const messageId = Number(button.dataset.messageReactionButton || 0);
+            const reaction  = button.dataset.reaction || '';
+            if (!messageId || !reaction) return;
+
+            fetch(reactUrlTemplate.replace('__ID__', String(messageId)), {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: new URLSearchParams({ reaction }),
+                credentials: 'same-origin'
+            })
+                .then(parseJsonResponse)
+                .then(data => {
+                    if (!data.success) {
+                        alert(data.error || 'Impossible de react.');
+                        return;
+                    }
+                    const bar = chatBox.querySelector('[data-message-reaction-bar="' + messageId + '"]');
+                    if (bar) {
+                        bar.outerHTML = renderReactionBar({
+                            id_message:       messageId,
+                            reaction_counts:  data.stats.reaction_counts  || {},
+                            current_reaction: data.stats.current_reaction || null
+                        });
+                    }
+                })
+                .catch(err => {
+                    alert((err && err.message) ? err.message : 'Erreur lors du react.');
+                });
+        });
+
+        // Poll every 3 s
+        setInterval(syncMessages, 3000);
+    })();
+</script>

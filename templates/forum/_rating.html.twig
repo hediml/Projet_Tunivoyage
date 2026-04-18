@@ -1,0 +1,62 @@
+{% if current_user %}
+    <div class="post-rating" data-post-id="{{ post.id }}">
+        <div class="stars">
+            {% set userRatingValue = post.user_rating|default(0) %}
+            {% for i in 1..5 %}
+                <button type="button"
+                        class="star-btn {{ i <= userRatingValue ? 'active' : '' }}"
+                        data-value="{{ i }}"
+                        onclick="ratePost({{ post.id }}, {{ i }})">
+                    ★
+                </button>
+            {% endfor %}
+        </div>
+        <span class="rating-info">
+            <span class="avg">{{ post.average_rating|default(0) }}</span>/5
+            (<span class="count">{{ post.ratings_count|default(0) }}</span> avis)
+        </span>
+    </div>
+
+    <script>
+        async function ratePost(postId, value) {
+            const formData = new FormData();
+            formData.append('value', value);
+
+            try {
+                const response = await fetch(`/forum/rating/${postId}`, {
+                    method: 'POST',
+                    body: formData,
+                    headers: {'X-Requested-With': 'XMLHttpRequest'}
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    const container = document.querySelector(`.post-rating[data-post-id="${postId}"]`);
+                    if (container) {
+                        container.querySelector('.avg').textContent = data.average;
+                        container.querySelector('.count').textContent = data.count;
+
+                        const stars = container.querySelectorAll('.star-btn');
+                        stars.forEach((star, index) => {
+                            star.classList.toggle('active', index + 1 <= data.userRating);
+                        });
+                    }
+                }
+            } catch (e) {
+                console.error('Erreur:', e);
+            }
+        }
+    </script>
+
+    <style>
+        .post-rating { display: flex; align-items: center; gap: 10px; margin: 10px 0; }
+        .stars { display: flex; gap: 2px; }
+        .star-btn {
+            background: none; border: none; cursor: pointer; font-size: 20px;
+            color: #ddd; transition: color 0.2s;
+        }
+        .star-btn.active { color: #ffd700; }
+        .star-btn:hover { color: #ffed4e; }
+        .rating-info { font-size: 14px; color: #666; }
+    </style>
+{% endif %}

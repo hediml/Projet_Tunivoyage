@@ -1,0 +1,46 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Verification | TuniVoyage{% endblock %}
+
+{% block body %}
+    <div class="legacy-shell">
+        <section class="auth-shell" style="margin-top: 2.5rem; margin-bottom: 2.5rem;">
+            <article class="auth-card">
+                <span class="auth-brand-chip">Verification</span>
+                <h1 class="auth-title">Confirmez votre compte</h1>
+                <p class="auth-subtitle">Un code a ete envoye a <strong>{{ email }}</strong>.</p>
+
+                {% if error %}
+                    <div class="alert alert-danger">{{ error }}</div>
+                {% endif %}
+
+                {% for message in app.flashes('warning') %}
+                    <div class="alert alert-warning" style="background:#fff3cd; color:#856404; padding:15px; border-radius:8px; margin-bottom:20px; font-weight:bold; border: 1px solid #ffeeba;">
+                        <i class="fas fa-exclamation-triangle" style="margin-right:8px;"></i>
+                        {{ message }}
+                    </div>
+                {% endfor %}
+
+                {% for message in app.flashes('success') %}
+                    <div class="alert alert-success" style="background:#d4edda; color:#155724; padding:15px; border-radius:8px; margin-bottom:20px; font-weight:bold; border: 1px solid #c3e6cb;">
+                        <i class="fas fa-check-circle" style="margin-right:8px;"></i>
+                        {{ message }}
+                    </div>
+                {% endfor %}
+
+                <form action="{{ path('app_verify') }}" method="post">
+                    <div class="form-group">
+                        <label for="code">Code de verification (6 chiffres)</label>
+                        <input id="code" type="text" name="code" class="form-control" maxlength="6" placeholder="123456" style="text-align:center; font-size:1.3rem; letter-spacing:0.35rem;" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary auth-submit">Verifier</button>
+                </form>
+
+                <div class="auth-footer-links">
+                    <a href="{{ path('app_login') }}">Retour a la connexion</a>
+                </div>
+            </article>
+        </section>
+    </div>
+{% endblock %}

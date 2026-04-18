@@ -1,0 +1,18 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouvelle reclamation{% endblock %}
+
+{% block body %}
+    <div class="module-harmony module-reclamation">
+        <section class="section-head">
+            <div>
+                <span class="eyebrow">Reclamations</span>
+                <h1>Nouvelle reclamation</h1>
+            </div>
+        </section>
+
+        <div class="panel">
+            {% include 'reclamation/client/_form.html.twig' with {form: form, button_label: 'Envoyer'} %}
+        </div>
+    </div>
+{% endblock %}

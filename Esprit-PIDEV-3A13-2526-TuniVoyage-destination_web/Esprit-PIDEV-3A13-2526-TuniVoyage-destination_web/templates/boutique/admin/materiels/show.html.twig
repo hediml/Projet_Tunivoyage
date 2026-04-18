@@ -1,0 +1,41 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Materiel {{ product.nom }}{% endblock %}
+
+{% block body %}
+    {% set image_path = '' %}
+    {% if product.image %}
+        {% set image_path = product.image starts with 'http' or product.image starts with '/' ? product.image : asset(product.image|trim('/')) %}
+    {% endif %}
+
+    <section class="section-head">
+        <div>
+            <span class="eyebrow">Boutique</span>
+            <h1>{{ product.nom }}</h1>
+        </div>
+        <div class="action-row">
+            <a class="btn btn-secondary" href="{{ path('app_boutique_admin_product_edit', {'id': product.id}) }}">Modifier</a>
+            <a class="btn btn-secondary" href="{{ path('app_boutique_admin_product_index') }}">Retour</a>
+        </div>
+    </section>
+
+    <div class="panel">
+        <div class="form-grid">
+            <div>
+                {% if image_path %}
+                    <img src="{{ image_path }}" alt="{{ product.nom }}" style="width: 100%; max-width: 360px; border-radius: 20px; object-fit: cover;">
+                {% else %}
+                    <div class="trip-placeholder" style="min-height: 240px; border-radius: 20px;">Sans image</div>
+                {% endif %}
+            </div>
+            <div class="form-grid one-col">
+                <div><strong>ID:</strong> {{ product.id }}</div>
+                <div><strong>Categorie:</strong> {{ product.categorie ? product.categorie.service : '-' }}</div>
+                <div><strong>Prix:</strong> {{ product.prixLabel }}</div>
+                <div><strong>Quantite:</strong> {{ product.quantite }}</div>
+                <div><strong>Cree par:</strong> {{ product.idUser ?: '-' }}</div>
+                <div><strong>Description:</strong> {{ product.description }}</div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,93 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Chat Assistant | TuniVoyage{% endblock %}
+
+{% block body %}
+    <section class="section-head">
+        <div>
+            <span class="eyebrow">AI concierge</span>
+            <h1>Chat Assistant</h1>
+            <p>Posez vos questions sur les destinations, la difficulte, la duree ou le style de voyage.</p>
+        </div>
+    </section>
+
+    <article class="panel ai-chat-shell">
+        <div class="live-panel__header">
+            <h3>Assistant voyage</h3>
+            {% if not is_ai_configured %}
+                <span class="pill pill-soft">Mode demo sans cle</span>
+            {% endif %}
+        </div>
+
+        <div class="ai-chat-log" id="ai-chat-log">
+            <article class="ai-chat-message ai-chat-message--assistant">
+                <strong>TuniVoyage AI</strong>
+                <p>
+                    {% if is_ai_configured %}
+                        Bonjour, je suis pret a vous aider a choisir une destination.
+                    {% else %}
+                        L interface est prete. Ajoutez votre cle OpenAI pour activer des reponses intelligentes ici.
+                    {% endif %}
+                </p>
+            </article>
+        </div>
+
+        <form class="ai-chat-form" id="ai-chat-form">
+            <textarea id="ai-chat-input" name="message" rows="3" placeholder="Exemple : je cherche une destination calme pour 2 jours avec un niveau facile"></textarea>
+            <div class="form-actions">
+                <button class="btn btn-primary" type="submit">Envoyer</button>
+            </div>
+        </form>
+    </article>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+        (() => {
+            const form = document.getElementById('ai-chat-form');
+            const input = document.getElementById('ai-chat-input');
+            const log = document.getElementById('ai-chat-log');
+
+            if (!form || !input || !log) {
+                return;
+            }
+
+            const appendMessage = (author, content, variant) => {
+                const item = document.createElement('article');
+                item.className = `ai-chat-message ${variant}`;
+                item.innerHTML = `<strong>${author}</strong><p>${content}</p>`;
+                log.appendChild(item);
+                log.scrollTop = log.scrollHeight;
+            };
+
+            form.addEventListener('submit', async (event) => {
+                event.preventDefault();
+                const message = input.value.trim();
+
+                if (!message) {
+                    return;
+                }
+
+                appendMessage('Vous', message, 'ai-chat-message--user');
+                input.value = '';
+
+                try {
+                    const response = await fetch('{{ path('app_ai_chat_assistant_message') }}', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+                            'X-Requested-With': 'XMLHttpRequest'
+                        },
+                        body: new URLSearchParams({ message })
+                    });
+
+                    const payload = await response.json();
+                    appendMessage('TuniVoyage AI', payload.reply || 'Aucune reponse pour le moment.', 'ai-chat-message--assistant');
+                } catch (error) {
+                    appendMessage('TuniVoyage AI', 'Une erreur est survenue pendant la conversation.', 'ai-chat-message--assistant');
+                }
+            });
+        })();
+    </script>
+{% endblock %}

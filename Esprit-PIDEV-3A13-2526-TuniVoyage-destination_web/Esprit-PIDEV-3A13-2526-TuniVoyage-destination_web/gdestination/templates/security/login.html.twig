@@ -1,0 +1,35 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Connexion{% endblock %}
+
+{% block body %}
+    <section class="auth-shell">
+        <div class="auth-card">
+            <span class="eyebrow">Connexion</span>
+            <h1>Espace TuniVoyage</h1>
+            <p>Connectez-vous comme client ou administrateur avec les comptes de la base Java.</p>
+
+            {% if error %}
+                <div class="flash flash-error">Identifiants invalides.</div>
+            {% endif %}
+
+            <form method="post" class="entity-form">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+                <div class="form-grid one-col">
+                    <div>
+                        <label for="identifier">Email ou nom utilisateur</label>
+                        <input id="identifier" name="identifier" type="text" value="{{ last_username }}" required>
+                    </div>
+                    <div>
+                        <label for="password">Mot de passe</label>
+                        <input id="password" name="password" type="password" required>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button class="btn btn-primary" type="submit">Se connecter</button>
+                    <a class="btn btn-secondary" href="{{ path('app_register') }}">Creer un compte client</a>
+                </div>
+            </form>
+        </div>
+    </section>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Reclamation #{{ reclamation.id }}{% endblock %}
+
+{% block body %}
+    <section class="section-head">
+        <div>
+            <span class="eyebrow">Reclamations</span>
+            <h1>Reclamation #{{ reclamation.id }}</h1>
+        </div>
+        <div class="action-row">
+            <a class="btn btn-secondary" href="{{ path('app_reclamation_client_edit', {'id': reclamation.id}) }}">Modifier</a>
+            <a class="btn btn-secondary" href="{{ path('app_reclamation_client_index') }}">Retour</a>
+        </div>
+    </section>
+
+    <div class="panel">
+        <div class="form-grid">
+            <div><strong>Type:</strong> {{ reclamation.type }}</div>
+            <div><strong>Date:</strong> {{ reclamation.dateEnvoi ? reclamation.dateEnvoi|date('d/m/Y H:i') : '-' }}</div>
+            <div><strong>Statut:</strong> {{ reclamation.statutLabel }}</div>
+            <div><strong>Nom client:</strong> {{ reclamation.nomClient }}</div>
+            <div><strong>Email client:</strong> {{ reclamation.emailClient }}</div>
+            <div class="form-grid one-col"><strong>Message:</strong> {{ reclamation.message }}</div>
+            <div class="form-grid one-col"><strong>Reponse admin:</strong> {{ reclamation.reponseAdmin ?: 'Aucune reponse pour le moment.' }}</div>
+        </div>
+    </div>
+{% endblock %}

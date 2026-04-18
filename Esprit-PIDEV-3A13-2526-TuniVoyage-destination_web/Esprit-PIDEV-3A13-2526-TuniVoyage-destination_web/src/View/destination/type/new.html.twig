@@ -1,0 +1,17 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouveau type{% endblock %}
+
+{% block body %}
+    <section class="section-head">
+        <div>
+            <span class="eyebrow">Creation</span>
+            <h1>Ajouter un type de destination</h1>
+        </div>
+    </section>
+
+    <div class="panel">
+        {{ include('destination/type/_form.html.twig') }}
+    </div>
+{% endblock %}
+

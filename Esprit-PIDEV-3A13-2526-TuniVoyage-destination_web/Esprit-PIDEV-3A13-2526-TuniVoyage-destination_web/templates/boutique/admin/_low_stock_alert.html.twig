@@ -1,0 +1,21 @@
+{% if low_stock_products is not empty %}
+    <article class="stock-alert-card" data-low-stock-alert data-threshold="{{ low_stock_threshold }}">
+        <div class="stock-alert-copy">
+            <span class="eyebrow">Alerte stock</span>
+            <h2>Des materiels sont sous le seuil critique</h2>
+            <p>Cette alerte reste visible tant qu'au moins un produit a un stock inferieur a {{ low_stock_threshold }}.</p>
+        </div>
+        <div class="stock-alert-actions">
+            <a class="btn btn-primary" href="{{ path('app_boutique_admin_product_index') }}">Voir les produits</a>
+            <span class="pill pill-soft">Notification systeme si autorisee</span>
+        </div>
+        <div class="dashboard-list">
+            {% for product in low_stock_products %}
+                <div>
+                    <strong>{{ product.nom }}</strong>
+                    <span>Stock: {{ product.quantite }}{% if product.categorie %} | Categorie: {{ product.categorie.nom ?? product.categorie.service ?? '-' }}{% endif %}</span>
+                </div>
+            {% endfor %}
+        </div>
+    </article>
+{% endif %}

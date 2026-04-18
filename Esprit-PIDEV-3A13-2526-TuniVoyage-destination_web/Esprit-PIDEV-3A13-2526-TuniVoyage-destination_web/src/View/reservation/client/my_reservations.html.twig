@@ -1,0 +1,44 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes reservations{% endblock %}
+
+{% block body %}
+    <section class="section-head">
+        <div>
+            <span class="eyebrow">Espace client</span>
+            <h1>Mes reservations</h1>
+        </div>
+        <a class="btn btn-primary" href="{{ path('app_client_destination_index') }}">Nouvelle reservation</a>
+    </section>
+
+    <div class="panel">
+        <table class="data-table">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Destination</th>
+                <th>Date</th>
+                <th>Participants</th>
+                <th>Terrain</th>
+                <th>Statut</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for reservation in reservations %}
+                <tr>
+                    <td>{{ reservation.id }}</td>
+                    <td>{{ reservation.destination ? reservation.destination.nom : 'N/A' }}</td>
+                    <td>{{ reservation.dateReservation ? reservation.dateReservation|date('d/m/Y') : '-' }}</td>
+                    <td>{{ reservation.participants }}</td>
+                    <td>{{ reservation.terrain }}</td>
+                    <td><span class="pill">{{ reservation.statutLabel }}</span></td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="6" class="empty-cell">Vous n avez pas encore de reservations.</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

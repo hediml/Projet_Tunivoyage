@@ -1,0 +1,33 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Connexion - TuniVoyage{% endblock %}
+
+{% block body %}
+<section class="auth-shell">
+    <div class="auth-card">
+        <span class="eyebrow">Connexion</span>
+        <h1>Espace TuniVoyage</h1>
+        <p>Accedez au forum, a la messagerie et a votre espace client.</p>
+
+        {% if error %}
+            <div class="alert alert-danger">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
+        {% endif %}
+
+        {{ form_start(form) }}
+            <div class="form-grid one-col">
+                {{ form_row(form.email) }}
+                {{ form_row(form.password) }}
+            </div>
+
+            <div style="margin-top: 10px; margin-bottom: 20px;">
+                <a href="{{ path('app_forgot_password_request_ui') }}" style="font-size: 0.9rem; color: #a0aec0;">Mot de passe oublié ?</a>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Se connecter</button>
+                <a href="{{ path('app_register') }}" class="btn btn-secondary">Creer un compte</a>
+            </div>
+        {{ form_end(form) }}
+    </div>
+</section>
+{% endblock %}

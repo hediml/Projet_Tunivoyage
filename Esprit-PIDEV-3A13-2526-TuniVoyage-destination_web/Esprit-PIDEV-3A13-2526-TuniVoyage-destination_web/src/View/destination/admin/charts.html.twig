@@ -1,0 +1,134 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Graphiques destination{% endblock %}
+
+{% block body %}
+    <section class="admin-dashboard destination-charts-shell">
+        <div class="java-admin-hero analytics-hero">
+            <div>
+                <span class="eyebrow">Destination analytics</span>
+                <h1>Graphiques destination</h1>
+                <p>Nouvel espace visuel avec Symfony UX Chart.js, ajoute a cote des statistiques existantes pour lire la performance destination plus rapidement.</p>
+            </div>
+            <div class="action-row">
+                <a class="btn btn-secondary" href="{{ path('app_destination_index') }}">Retour gestion</a>
+                <a class="btn btn-light" href="{{ path('app_destination_statistics') }}">Statistiques detaillees</a>
+            </div>
+        </div>
+
+        <div class="kpi-row">
+            <article class="kpi-card">
+                <div class="kpi-header">
+                    <span>Destinations</span>
+                    <span class="kpi-badge">{{ summary.active_destinations }} actives</span>
+                </div>
+                <div class="kpi-value">{{ summary.total_destinations }}</div>
+                <div class="kpi-footer"><span>{{ summary.archived_destinations }} archivees</span></div>
+            </article>
+            <article class="kpi-card">
+                <div class="kpi-header">
+                    <span>Note moyenne</span>
+                    <span class="kpi-badge">{{ summary.rating_users }} utilisateurs</span>
+                </div>
+                <div class="kpi-value">{{ summary.average_rating }}/5</div>
+                <div class="kpi-footer"><span>qualite percue globale</span></div>
+            </article>
+            <article class="kpi-card">
+                <div class="kpi-header">
+                    <span>Favoris</span>
+                </div>
+                <div class="kpi-value">{{ summary.favorite_links }}</div>
+                <div class="kpi-footer"><span>ajouts en favoris</span></div>
+            </article>
+        </div>
+
+        <div class="destination-chart-grid">
+            <article class="dashboard-secondary-card destination-chart-card destination-chart-card--wide">
+                <h3 class="board-title">Activite mensuelle</h3>
+                <div class="chart-canvas-shell">
+                    <canvas id="destination-activity-chart"></canvas>
+                </div>
+            </article>
+
+            <article class="dashboard-secondary-card destination-chart-card">
+                <h3 class="board-title">Statut des destinations</h3>
+                <div class="chart-canvas-shell chart-canvas-shell--compact">
+                    <canvas id="destination-status-chart"></canvas>
+                </div>
+            </article>
+
+            <article class="dashboard-secondary-card destination-chart-card">
+                <h3 class="board-title">Par region</h3>
+                <div class="chart-canvas-shell">
+                    <canvas id="destination-region-chart"></canvas>
+                </div>
+            </article>
+
+            <article class="dashboard-secondary-card destination-chart-card">
+                <h3 class="board-title">Par type</h3>
+                <div class="chart-canvas-shell">
+                    <canvas id="destination-type-chart"></canvas>
+                </div>
+            </article>
+
+            <article class="dashboard-secondary-card destination-chart-card">
+                <h3 class="board-title">Distribution des notes</h3>
+                <div class="chart-canvas-shell">
+                    <canvas id="destination-ratings-chart"></canvas>
+                </div>
+            </article>
+
+            <article class="dashboard-secondary-card destination-chart-card">
+                <h3 class="board-title">Top favoris</h3>
+                <div class="chart-canvas-shell">
+                    <canvas id="destination-favorites-chart"></canvas>
+                </div>
+            </article>
+
+            <article class="dashboard-secondary-card destination-chart-card destination-chart-card--wide">
+                <h3 class="board-title">Top reservations</h3>
+                <div class="chart-canvas-shell">
+                    <canvas id="destination-reservations-chart"></canvas>
+                </div>
+            </article>
+        </div>
+    </section>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
+    <script>
+        (() => {
+            const charts = [
+                ['destination-activity-chart', {{ activity_chart|json_encode(constant('JSON_UNESCAPED_UNICODE'))|raw }}],
+                ['destination-status-chart', {{ status_chart|json_encode(constant('JSON_UNESCAPED_UNICODE'))|raw }}],
+                ['destination-region-chart', {{ region_chart|json_encode(constant('JSON_UNESCAPED_UNICODE'))|raw }}],
+                ['destination-type-chart', {{ type_chart|json_encode(constant('JSON_UNESCAPED_UNICODE'))|raw }}],
+                ['destination-ratings-chart', {{ ratings_chart|json_encode(constant('JSON_UNESCAPED_UNICODE'))|raw }}],
+                ['destination-favorites-chart', {{ favorites_chart|json_encode(constant('JSON_UNESCAPED_UNICODE'))|raw }}],
+                ['destination-reservations-chart', {{ reservations_chart|json_encode(constant('JSON_UNESCAPED_UNICODE'))|raw }}],
+            ];
+
+            if (!window.Chart) {
+                return;
+            }
+
+            charts.forEach(([id, config]) => {
+                const canvas = document.getElementById(id);
+
+                if (!canvas || !config) {
+                    return;
+                }
+
+                const context = canvas.getContext('2d');
+
+                if (!context) {
+                    return;
+                }
+
+                new window.Chart(context, config);
+            });
+        })();
+    </script>
+{% endblock %}

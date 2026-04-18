@@ -1,0 +1,137 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mon profil{% endblock %}
+
+{% block body %}
+    <section class="section-head">
+        <div>
+            <span class="eyebrow">Espace client</span>
+            <h1>Mon profil</h1>
+        </div>
+        <div class="action-row">
+            <a class="btn btn-secondary" href="{{ path('app_client_my_reservations') }}">Mes reservations</a>
+            <a class="btn btn-primary" href="{{ path('app_client_destination_index') }}">Explorer</a>
+        </div>
+    </section>
+
+    <div class="dashboard-grid">
+        <article class="panel profile-card">
+            <div class="profile-head">
+                <div class="profile-avatar">
+                    {% if app.user.photoProfil %}
+                        <img src="{{ app.user.photoProfil starts with 'http' ? app.user.photoProfil : asset(app.user.photoProfil|trim('/')) }}" alt="{{ app.user.username }}">
+                    {% else %}
+                        <span>{{ app.user.username|slice(0, 1)|upper }}</span>
+                    {% endif %}
+                </div>
+                <div>
+                    <h2>{{ app.user.username }}</h2>
+                    <p>{{ app.user.email }}</p>
+                    <span class="pill">{{ app.user.roleLabel }}</span>
+                </div>
+            </div>
+
+            <div class="stats-grid admin-stats-grid">
+                <article class="stat-card">
+                    <strong>{{ stats.reservations }}</strong>
+                    <span>Reservations</span>
+                </article>
+                <article class="stat-card">
+                    <strong>{{ stats.avis }}</strong>
+                    <span>Avis laisses</span>
+                </article>
+                <article class="stat-card">
+                    <strong>{{ stats.average_given }}/5</strong>
+                    <span>Moyenne de vos notes</span>
+                </article>
+            </div>
+        </article>
+
+        <article class="panel">
+            <h2>Modifier mes informations</h2>
+            {{ form_start(form, {'attr': {'class': 'entity-form'}}) }}
+                <div class="form-grid">
+                    <div>
+                        {{ form_label(form.username) }}
+                        {{ form_widget(form.username) }}
+                        {{ form_errors(form.username) }}
+                    </div>
+                    <div>
+                        {{ form_label(form.email) }}
+                        {{ form_widget(form.email) }}
+                        {{ form_errors(form.email) }}
+                    </div>
+                    <div class="form-grid one-col">
+                        {{ form_label(form.photoProfil) }}
+                        {{ form_widget(form.photoProfil) }}
+                        {{ form_errors(form.photoProfil) }}
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button class="btn btn-primary" type="submit">Enregistrer</button>
+                </div>
+            {{ form_end(form) }}
+        </article>
+    </div>
+
+    <section class="section-head">
+        <div>
+            <span class="eyebrow">Historique</span>
+            <h2>Mes reservations recentes</h2>
+        </div>
+    </section>
+
+    <div class="panel">
+        <table class="data-table">
+            <thead>
+            <tr>
+                <th>Destination</th>
+                <th>Date</th>
+                <th>Participants</th>
+                <th>Statut</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for reservation in reservations|slice(0, 5) %}
+                <tr>
+                    <td>{{ reservation.destination ? reservation.destination.nom : 'N/A' }}</td>
+                    <td>{{ reservation.dateReservation ? reservation.dateReservation|date('d/m/Y') : '-' }}</td>
+                    <td>{{ reservation.participants }}</td>
+                    <td><span class="pill">{{ reservation.statutLabel }}</span></td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="4" class="empty-cell">Aucune reservation pour le moment.</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <section class="section-head">
+        <div>
+            <span class="eyebrow">Mes avis</span>
+            <h2>Avis deja laisses</h2>
+        </div>
+    </section>
+
+    <div class="card-grid">
+        {% for item in avis %}
+            <article class="trip-card">
+                <div class="trip-body">
+                    <div class="pill-row">
+                        <span class="pill">{{ item.destination ? item.destination.nom : 'Destination' }}</span>
+                        <span class="pill pill-soft">{{ item.note }}/5</span>
+                        <span class="pill pill-soft">{{ item.createdAt ? item.createdAt|date('d/m/Y') : '-' }}</span>
+                    </div>
+                    <p>{{ item.commentaire ?: 'Aucun commentaire detaille.' }}</p>
+                </div>
+            </article>
+        {% else %}
+            <article class="empty-state">
+                <h3>Aucun avis laisse</h3>
+                <p>Vous pourrez retrouver ici toutes vos notes et commentaires.</p>
+            </article>
+        {% endfor %}
+    </div>
+{% endblock %}

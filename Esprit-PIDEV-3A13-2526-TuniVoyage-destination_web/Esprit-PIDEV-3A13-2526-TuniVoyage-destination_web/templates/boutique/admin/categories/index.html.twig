@@ -1,0 +1,50 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Categories boutique{% endblock %}
+
+{% block body %}
+    <section class="section-head">
+        <div>
+            <span class="eyebrow">Boutique</span>
+            <h1>Categories</h1>
+        </div>
+        <div class="action-row">
+            <a class="btn btn-secondary" href="{{ path('app_boutique_admin_product_index') }}">Materiels</a>
+            <a class="btn btn-primary" href="{{ path('app_boutique_admin_category_new') }}">Nouvelle categorie</a>
+        </div>
+    </section>
+
+    <div class="panel">
+        <table class="data-table">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Service</th>
+                <th>Produits</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for category in categories %}
+                <tr>
+                    <td>{{ category.id }}</td>
+                    <td>{{ category.service }}</td>
+                    <td>{{ category.materiels|length }}</td>
+                    <td class="action-row">
+                        <a class="btn btn-secondary btn-small" href="{{ path('app_boutique_admin_category_show', {'id': category.id}) }}">Voir</a>
+                        <a class="btn btn-secondary btn-small" href="{{ path('app_boutique_admin_category_edit', {'id': category.id}) }}">Modifier</a>
+                        <form method="post" action="{{ path('app_boutique_admin_category_delete', {'id': category.id}) }}" onsubmit="return confirm('Supprimer cette categorie ?');">
+                            <input type="hidden" name="_token" value="{{ csrf_token('delete_boutique_category') }}">
+                            <button class="btn btn-danger btn-small">Supprimer</button>
+                        </form>
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="4" class="empty-cell">Aucune categorie disponible.</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

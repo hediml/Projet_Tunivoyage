@@ -1,4 +1,4 @@
-?php
+<?php
 
 namespace App\Service\AI;
 
@@ -299,3 +299,4 @@ final class GeminiAiService
         return rtrim(mb_substr($clean, 0, max(1, $maxLength - 3))) . '...';
     }
 }
+

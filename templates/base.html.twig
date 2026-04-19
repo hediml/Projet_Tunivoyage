@@ -4,7 +4,6 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>{% block title %}Welcome!{% endblock %}</title>
-<<<<<<< HEAD
         {% set route_name = app.request.attributes.get('_route')|default('') %}
         {% set is_admin_route = app.request.pathInfo starts with '/admin' %}
         {% set is_destination_theme =
@@ -20,11 +19,6 @@
             {% if is_admin_route %}
                 <link rel="stylesheet" href="{{ asset('styles/app.css') }}?v={{ "now"|date("U") }}">
             {% endif %}
-=======
-        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text><text y=%221.3em%22 x=%220.2em%22 font-size=%2276%22 fill=%22%23fff%22>sf</text></svg>">
-        {% block stylesheets %}
-            <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}?v={{ "now"|date("U") }}">
->>>>>>> origin/HEDI_WEB1
             {% block extra_stylesheets %}{% endblock %}
         {% endblock %}
 
@@ -34,7 +28,6 @@
         <script src="https://cdn.jsdelivr.net/npm/idiomorph"></script>
         <script src="https://cdn.jsdelivr.net/npm/frankenphp-hot-reload/+esm" type="module"></script>
         {% endif %}
-<<<<<<< HEAD
 
         {% if not is_admin_route %}
             <script>
@@ -62,19 +55,11 @@
 
         {% set default_main_class = is_destination_theme ? 'container page-shell' : 'page-shell' %}
         <main class="{% block main_class %}{{ default_main_class }}{% endblock %}">
-=======
-    </head>
-    <body class="{% block body_class %}{% endblock %}">
-        {% include 'layout/_navbar.html.twig' %}
-
-        <main class="{% block main_class %}page-shell{% endblock %}">
->>>>>>> origin/HEDI_WEB1
             {% include 'layout/_flashes.html.twig' %}
             {% block body %}{% endblock %}
         </main>
 
         {% block javascripts %}{% endblock %}
-<<<<<<< HEAD
 
         {% if not is_admin_route %}
             <script>
@@ -109,7 +94,5 @@
             </script>
         {% endif %}
 
-=======
->>>>>>> origin/HEDI_WEB1
     </body>
 </html>

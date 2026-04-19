@@ -2,11 +2,7 @@
 
 namespace App\Entity\Forum;
 
-<<<<<<< HEAD
 use App\Entity\Utilisateur\User;
-=======
-use App\Entity\User;
->>>>>>> origin/HEDI_WEB1
 use App\Repository\Forum\PostRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -88,10 +84,7 @@ class Post
     public function __construct()
     {
         $this->comments = new ArrayCollection();
-<<<<<<< HEAD
         $this->ratings = new ArrayCollection();
-=======
->>>>>>> origin/HEDI_WEB1
     }
 
     #[ORM\PrePersist]
@@ -112,15 +105,9 @@ class Post
         return $this->content;
     }
 
-<<<<<<< HEAD
     public function setContent(?string $content): self
     {
         $this->content = trim(strip_tags((string) $content));
-=======
-    public function setContent(string $content): self
-    {
-        $this->content = trim(strip_tags($content));
->>>>>>> origin/HEDI_WEB1
 
         return $this;
     }
@@ -274,7 +261,6 @@ class Post
     {
         return $this->comments;
     }
-<<<<<<< HEAD
 
 
     /**
@@ -305,6 +291,4 @@ class Post
         }
         return null;
     }
-=======
->>>>>>> origin/HEDI_WEB1
 }

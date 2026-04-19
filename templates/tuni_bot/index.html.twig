@@ -577,32 +577,10 @@
 {% block body %}
     <div class="tv-bot-shell">
         <aside class="tv-bot-sidebar">
-            <section class="tv-bot-card tv-bot-sidebar-head">
-                <span class="tv-bot-badge">Assistant dedie</span>
-
-                <div class="tv-bot-sidebar-brand">
-                    <div class="tv-bot-avatar">TB</div>
-                    <div class="tv-bot-sidebar-copy">
-                        <h1>Tuni-Bot</h1>
-                        <p>
-                            Un espace separe avec historique de chats pour reprendre facilement
-                            vos discussions sur la Tunisie, les destinations, la boutique et TuniVoyage.
-                        </p>
-                    </div>
-                </div>
-
-                <div class="tv-bot-link-row">
-                    <a href="{{ path('app_client_destination_index') }}" class="tv-bot-link tv-bot-link--primary">Destinations</a>
-                    <a href="{{ path('app_boutique_client_index') }}" class="tv-bot-link tv-bot-link--secondary">Boutique</a>
-                    <a href="{{ path('app_messages_index') }}" class="tv-bot-link tv-bot-link--secondary">Messages</a>
-                </div>
-            </section>
-
             <section class="tv-bot-card tv-bot-history-card">
                 <div class="tv-bot-history-top">
                     <div class="tv-bot-history-head">
                         <h2>Historique des chats</h2>
-                        <p>Choisissez un ancien echange ou demarrez un nouveau chat.</p>
                     </div>
 
                     <form method="post" action="{{ path('app_tuni_bot_new') }}" class="tv-bot-new-form">
@@ -631,41 +609,6 @@
                     {% endfor %}
                 </div>
             </section>
-
-            <section class="tv-bot-card tv-bot-info">
-                <h2>Exemples utiles</h2>
-                <p>Vous pouvez ouvrir un nouveau chat puis utiliser l un de ces raccourcis.</p>
-
-                <ul class="tv-bot-capabilities">
-                    <li>
-                        <strong>Destinations</strong>
-                        Trouver des villes, regions, types de voyage et liens de reservation.
-                    </li>
-                    <li>
-                        <strong>Boutique</strong>
-                        Afficher les produits disponibles, le stock et les liens de commande.
-                    </li>
-                    <li>
-                        <strong>TuniVoyage</strong>
-                        Expliquer les fonctionnalites comme reservations, forum, calendrier et profil.
-                    </li>
-                </ul>
-
-                <div class="tv-bot-examples">
-                    <button type="button" class="tv-bot-example" data-prompt="Quelles destinations sont disponibles a Monastir ?">
-                        Destinations disponibles a Monastir
-                    </button>
-                    <button type="button" class="tv-bot-example" data-prompt="Montre-moi les produits disponibles dans la boutique.">
-                        Produits disponibles dans la boutique
-                    </button>
-                    <button type="button" class="tv-bot-example" data-prompt="Quelles sont les fonctionnalites de TuniVoyage ?">
-                        Fonctionnalites de TuniVoyage
-                    </button>
-                    <button type="button" class="tv-bot-example" data-prompt="Que peux-tu me dire sur la Tunisie ?">
-                        Informations generales sur la Tunisie
-                    </button>
-                </div>
-            </section>
         </aside>
 
         <section class="tv-thread-panel tv-bot-thread">
@@ -685,16 +628,10 @@
                     </div>
                 </div>
 
-                <div class="tv-thread-actions">
-                    <span class="tv-assistant-badge">Historique actif</span>
-                    <a href="{{ path('app_messages_index') }}" class="tv-icon-btn" title="Retour aux messages">MSG</a>
-                    <a href="{{ path('app_client_destination_index') }}" class="tv-icon-btn" title="Voir les destinations">DV</a>
-                    <a href="{{ path('app_boutique_client_index') }}" class="tv-icon-btn" title="Voir la boutique">BT</a>
-                </div>
             </header>
 
             <div class="tv-assistant-note">
-                Tuni-Bot repond uniquement sur la Tunisie, les destinations disponibles, les produits de la boutique et les fonctionnalites de l application TuniVoyage.
+                Tuni-Bot repond uniquement aux sujets concernant la Tunisie.
             </div>
 
             <div class="tv-feed-wrap">
@@ -819,10 +756,6 @@
                     <input type="hidden" name="_token" value="{{ csrf_token('destination_assistant_ask') }}">
                     <input type="hidden" name="conversation_id" id="destination-assistant-conversation-id" value="{{ active_conversation_id }}">
 
-                    <div class="tv-composer-left">
-                        <span class="tv-assistant-hint">Essayez: Tunisie, Djerba, produits en stock, fonctionnalites...</span>
-                    </div>
-
                     <div class="tv-composer-field-wrap" id="destination-assistant-field-wrap">
                         <textarea
                             name="message"
@@ -858,7 +791,6 @@
             const currentTitle = document.getElementById('tuni-bot-current-title');
             const currentMeta = document.getElementById('tuni-bot-current-meta');
             const conversationIdInput = document.getElementById('destination-assistant-conversation-id');
-            const exampleButtons = Array.from(document.querySelectorAll('.tv-bot-example'));
 
             if (!form || !input || !feed || !errorBox || !sendButton || !fieldWrap || !historyList || !conversationIdInput) {
                 return;
@@ -1162,15 +1094,6 @@
                     event.preventDefault();
                     form.requestSubmit();
                 }
-            });
-
-            exampleButtons.forEach(button => {
-                button.addEventListener('click', () => {
-                    input.value = button.dataset.prompt || '';
-                    autoResize();
-                    setError('');
-                    input.focus();
-                });
             });
 
             ensureHistoryPlaceholder();

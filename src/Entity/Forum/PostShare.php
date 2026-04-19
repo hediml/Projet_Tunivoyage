@@ -2,11 +2,7 @@
 
 namespace App\Entity\Forum;
 
-<<<<<<< HEAD
 use App\Entity\Utilisateur\User;
-=======
-use App\Entity\User;
->>>>>>> origin/HEDI_WEB1
 use App\Repository\Forum\PostShareRepository;
 use Doctrine\ORM\Mapping as ORM;
 

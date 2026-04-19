@@ -1,4 +1,0 @@
-<form method="post" action="{{ path('app_destination_delete', {'id': destination.id}) }}" onsubmit="return confirm('Supprimer cette destination ? Elle ne sera plus visible au client.');">
-    <input type="hidden" name="_token" value="{{ csrf_token('delete_destination') }}">
-    <button class="btn btn-danger">Supprimer</button>
-</form>

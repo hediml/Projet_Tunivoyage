@@ -26,11 +26,7 @@ class CommandeType extends AbstractType
             ])
             ->add('cin', IntegerType::class, [
                 'label' => 'CIN',
-<<<<<<< HEAD
                 'attr' => ['class' => 'form-control', 'min' => 10000000, 'max' => 99999999],
-=======
-                'attr' => ['class' => 'form-control'],
->>>>>>> origin/HEDI_WEB1
             ])
             ->add('localisation', TextType::class, [
                 'label' => 'Localisation',
@@ -54,11 +50,7 @@ class CommandeType extends AbstractType
             ->add('fraisLivraison', NumberType::class, [
                 'label' => 'Frais de livraison',
                 'scale' => 2,
-<<<<<<< HEAD
                 'attr' => ['class' => 'form-control', 'min' => 0, 'step' => 0.01],
-=======
-                'attr' => ['class' => 'form-control', 'step' => 0.01],
->>>>>>> origin/HEDI_WEB1
             ]);
 
         if ($options['include_quantity']) {
@@ -68,11 +60,8 @@ class CommandeType extends AbstractType
                 'data' => $options['quantity'],
                 'attr' => [
                     'class' => 'form-control',
-<<<<<<< HEAD
                     'min' => 1,
                     'max' => $options['quantity_max'],
-=======
->>>>>>> origin/HEDI_WEB1
                 ],
             ]);
         }
@@ -94,10 +83,6 @@ class CommandeType extends AbstractType
             'include_quantity' => false,
             'quantity' => 1,
             'quantity_max' => 1,
-<<<<<<< HEAD
-=======
-            'attr' => ['novalidate' => 'novalidate'],
->>>>>>> origin/HEDI_WEB1
         ]);
 
         $resolver->setAllowedTypes('show_status', 'bool');

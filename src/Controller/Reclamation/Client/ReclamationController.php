@@ -2,21 +2,11 @@
 
 namespace App\Controller\Reclamation\Client;
 
-<<<<<<< HEAD
 use App\Controller\Shared\SessionAccessControllerTrait;
 use App\Entity\Reclamation\Reclamation;
 use App\Entity\Utilisateur\User;
 use App\Form\Reclamation\ReclamationType;
 use App\Repository\Reclamation\ReclamationRepository;
-=======
-use App\Controller\Shared\LegacySessionControllerTrait;
-use App\Entity\Reclamation\Reclamation;
-use App\Entity\User;
-use App\Form\Reclamation\ReclamationType;
-use App\Repository\Reclamation\ReclamationRepository;
-use App\Repository\UserRepository;
-use App\Security\LegacySessionAuth;
->>>>>>> origin/HEDI_WEB1
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -26,16 +16,11 @@ use Symfony\Component\Routing\Attribute\Route;
 #[Route('/reclamations')]
 final class ReclamationController extends AbstractController
 {
-<<<<<<< HEAD
     use SessionAccessControllerTrait;
-=======
-    use LegacySessionControllerTrait;
->>>>>>> origin/HEDI_WEB1
 
     #[Route('', name: 'app_reclamation_client_index', methods: ['GET'])]
     public function index(
         Request $request,
-<<<<<<< HEAD
         ReclamationRepository $reclamationRepository
     ): Response {
         if ($response = $this->requireLogin($request)) {
@@ -45,19 +30,6 @@ final class ReclamationController extends AbstractController
         $user = $this->getAuthenticatedUser();
         if (!$user instanceof User) {
             return $this->redirectToRoute('app_login', ['redirect' => $request->getRequestUri()]);
-=======
-        UserRepository $userRepository,
-        ReclamationRepository $reclamationRepository,
-        LegacySessionAuth $legacyAuth,
-    ): Response {
-        if ($response = $this->requireLegacyLogin($legacyAuth, $request)) {
-            return $response;
-        }
-
-        $user = $this->getLegacyAuthenticatedUser($legacyAuth, $userRepository);
-        if (!$user instanceof User) {
-            return $this->redirect($legacyAuth->getLoginUrl($request->getRequestUri()));
->>>>>>> origin/HEDI_WEB1
         }
 
         return $this->render('reclamation/client/index.html.twig', [
@@ -68,7 +40,6 @@ final class ReclamationController extends AbstractController
     #[Route('/new', name: 'app_reclamation_client_new', methods: ['GET', 'POST'])]
     public function new(
         Request $request,
-<<<<<<< HEAD
         EntityManagerInterface $entityManager
     ): Response {
         if ($response = $this->requireLogin($request)) {
@@ -78,19 +49,6 @@ final class ReclamationController extends AbstractController
         $user = $this->getAuthenticatedUser();
         if (!$user instanceof User) {
             return $this->redirectToRoute('app_login', ['redirect' => $request->getRequestUri()]);
-=======
-        UserRepository $userRepository,
-        EntityManagerInterface $entityManager,
-        LegacySessionAuth $legacyAuth,
-    ): Response {
-        if ($response = $this->requireLegacyLogin($legacyAuth, $request)) {
-            return $response;
-        }
-
-        $user = $this->getLegacyAuthenticatedUser($legacyAuth, $userRepository);
-        if (!$user instanceof User) {
-            return $this->redirect($legacyAuth->getLoginUrl($request->getRequestUri()));
->>>>>>> origin/HEDI_WEB1
         }
 
         $reclamation = new Reclamation();
@@ -120,7 +78,6 @@ final class ReclamationController extends AbstractController
     #[Route('/{id}', name: 'app_reclamation_client_show', methods: ['GET'], requirements: ['id' => '\d+'])]
     public function show(
         Request $request,
-<<<<<<< HEAD
         Reclamation $reclamation
     ): Response {
         if ($response = $this->requireLogin($request)) {
@@ -128,17 +85,6 @@ final class ReclamationController extends AbstractController
         }
 
         $user = $this->getAuthenticatedUser();
-=======
-        Reclamation $reclamation,
-        UserRepository $userRepository,
-        LegacySessionAuth $legacyAuth,
-    ): Response {
-        if ($response = $this->requireLegacyLogin($legacyAuth, $request)) {
-            return $response;
-        }
-
-        $user = $this->getLegacyAuthenticatedUser($legacyAuth, $userRepository);
->>>>>>> origin/HEDI_WEB1
         if (!$user instanceof User || !$this->isOwnedByUser($reclamation, $user)) {
             $this->addFlash('error', 'Cette reclamation ne vous appartient pas.');
 
@@ -154,7 +100,6 @@ final class ReclamationController extends AbstractController
     public function edit(
         Request $request,
         Reclamation $reclamation,
-<<<<<<< HEAD
         EntityManagerInterface $entityManager
     ): Response {
         if ($response = $this->requireLogin($request)) {
@@ -162,17 +107,6 @@ final class ReclamationController extends AbstractController
         }
 
         $user = $this->getAuthenticatedUser();
-=======
-        UserRepository $userRepository,
-        EntityManagerInterface $entityManager,
-        LegacySessionAuth $legacyAuth,
-    ): Response {
-        if ($response = $this->requireLegacyLogin($legacyAuth, $request)) {
-            return $response;
-        }
-
-        $user = $this->getLegacyAuthenticatedUser($legacyAuth, $userRepository);
->>>>>>> origin/HEDI_WEB1
         if (!$user instanceof User || !$this->isOwnedByUser($reclamation, $user)) {
             $this->addFlash('error', 'Cette reclamation ne vous appartient pas.');
 
@@ -199,7 +133,6 @@ final class ReclamationController extends AbstractController
     public function delete(
         Request $request,
         Reclamation $reclamation,
-<<<<<<< HEAD
         EntityManagerInterface $entityManager
     ): Response {
         if ($response = $this->requireLogin($request)) {
@@ -207,17 +140,6 @@ final class ReclamationController extends AbstractController
         }
 
         $user = $this->getAuthenticatedUser();
-=======
-        UserRepository $userRepository,
-        EntityManagerInterface $entityManager,
-        LegacySessionAuth $legacyAuth,
-    ): Response {
-        if ($response = $this->requireLegacyLogin($legacyAuth, $request)) {
-            return $response;
-        }
-
-        $user = $this->getLegacyAuthenticatedUser($legacyAuth, $userRepository);
->>>>>>> origin/HEDI_WEB1
         if (!$user instanceof User || !$this->isOwnedByUser($reclamation, $user)) {
             $this->addFlash('error', 'Cette reclamation ne vous appartient pas.');
 

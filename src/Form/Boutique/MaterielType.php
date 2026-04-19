@@ -35,19 +35,11 @@ class MaterielType extends AbstractType
             ->add('prix', NumberType::class, [
                 'label' => 'Prix (DT)',
                 'scale' => 2,
-<<<<<<< HEAD
                 'attr' => ['class' => 'form-control', 'min' => 0.01, 'step' => 0.01],
             ])
             ->add('quantite', IntegerType::class, [
                 'label' => 'Quantite',
                 'attr' => ['class' => 'form-control', 'min' => 0],
-=======
-                'attr' => ['class' => 'form-control', 'step' => 0.01],
-            ])
-            ->add('quantite', IntegerType::class, [
-                'label' => 'Quantite',
-                'attr' => ['class' => 'form-control'],
->>>>>>> origin/HEDI_WEB1
             ])
             ->add('categorie', EntityType::class, [
                 'class' => Categorie::class,
@@ -61,11 +53,7 @@ class MaterielType extends AbstractType
                 'mapped' => false,
                 'required' => $requiresImageUpload,
                 'attr' => ['class' => 'form-control'],
-<<<<<<< HEAD
                 'help' => 'L image sera enregistree automatiquement dans tunivoyages_uploads/boutique.',
-=======
-                'help' => 'L image sera enregistree automatiquement dans tunivoyage_uploads/boutique.',
->>>>>>> origin/HEDI_WEB1
                 'constraints' => [
                     ...($requiresImageUpload ? [new NotNull(message: 'L image est obligatoire.')] : []),
                     new File(
@@ -81,10 +69,6 @@ class MaterielType extends AbstractType
     {
         $resolver->setDefaults([
             'data_class' => Materiel::class,
-<<<<<<< HEAD
-=======
-            'attr' => ['novalidate' => 'novalidate'],
->>>>>>> origin/HEDI_WEB1
         ]);
     }
 }

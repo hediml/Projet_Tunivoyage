@@ -2,7 +2,6 @@
 
 namespace App\Controller\Destination;
 
-<<<<<<< HEAD
 use App\Entity\Destination\Destination;
 use App\Form\DestinationType;
 use App\Repository\DestinationRepository;
@@ -11,16 +10,6 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormInterface;
-=======
-use App\Entity\Destination;
-use App\Controller\Shared\LegacySessionControllerTrait;
-use App\Form\DestinationType;
-use App\Repository\DestinationRepository;
-use App\Repository\TypeDestinationRepository;
-use App\Security\LegacySessionAuth;
-use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
->>>>>>> origin/HEDI_WEB1
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -30,28 +19,12 @@ use Symfony\Component\String\Slugger\SluggerInterface;
 #[Route('/admin/destination')]
 final class DestinationController extends AbstractController
 {
-<<<<<<< HEAD
-=======
-    use LegacySessionControllerTrait;
-
->>>>>>> origin/HEDI_WEB1
     #[Route('', name: 'app_destination_index', methods: ['GET'])]
     public function index(
         Request $request,
         DestinationRepository $destinationRepository,
-<<<<<<< HEAD
         TypeDestinationRepository $typeDestinationRepository
     ): Response {
-=======
-        TypeDestinationRepository $typeDestinationRepository,
-        LegacySessionAuth $legacyAuth,
-    ): Response
-    {
-        if ($response = $this->requireLegacyAdmin($legacyAuth, $request)) {
-            return $response;
-        }
-
->>>>>>> origin/HEDI_WEB1
         $search = trim((string) $request->query->get('search', ''));
         $region = trim((string) $request->query->get('region', ''));
         $difficulte = trim((string) $request->query->get('difficulte', ''));
@@ -75,20 +48,12 @@ final class DestinationController extends AbstractController
         );
 
         if ($request->isXmlHttpRequest()) {
-<<<<<<< HEAD
             return $this->render('destination/_results.html.twig', [
-=======
-            return $this->render('destination/admin/_results.html.twig', [
->>>>>>> origin/HEDI_WEB1
                 'destinations' => $destinations,
             ]);
         }
 
-<<<<<<< HEAD
         return $this->render('destination/index.html.twig', [
-=======
-        return $this->render('destination/admin/index.html.twig', [
->>>>>>> origin/HEDI_WEB1
             'destinations' => $destinations,
             'filters' => [
                 'search' => $search,
@@ -113,7 +78,6 @@ final class DestinationController extends AbstractController
         Request $request,
         EntityManagerInterface $entityManager,
         SluggerInterface $slugger,
-<<<<<<< HEAD
         TypeDestinationRepository $typeDestinationRepository
     ): Response {
         $destination = new Destination();
@@ -126,32 +90,15 @@ final class DestinationController extends AbstractController
 
         if (null === $destination->getTypeDestination()) {
             $destination->setTypeDestination($firstType);
-=======
-        TypeDestinationRepository $typeDestinationRepository,
-        LegacySessionAuth $legacyAuth,
-    ): Response {
-        if ($response = $this->requireLegacyAdmin($legacyAuth, $request)) {
-            return $response;
-        }
-
-        $destination = new Destination();
-        if (null === $destination->getTypeDestination()) {
-            $destination->setTypeDestination($typeDestinationRepository->findOneBy([], ['id' => 'ASC']));
->>>>>>> origin/HEDI_WEB1
         }
         $form = $this->createForm(DestinationType::class, $destination);
         $form->handleRequest($request);
 
-<<<<<<< HEAD
         if ($form->isSubmitted()) {
             $this->applyImageInput($form, $destination, $slugger);
         }
 
         if ($form->isSubmitted() && $form->isValid()) {
-=======
-        if ($form->isSubmitted() && $form->isValid()) {
-            $this->handleImageUpload($form->get('imageFile')->getData(), $destination, $slugger);
->>>>>>> origin/HEDI_WEB1
             $entityManager->persist($destination);
             $entityManager->flush();
             $this->addFlash('success', 'Destination ajoutee avec succes.');
@@ -159,30 +106,16 @@ final class DestinationController extends AbstractController
             return $this->redirectToRoute('app_destination_index');
         }
 
-<<<<<<< HEAD
         return $this->render('destination/new.html.twig', [
-=======
-        return $this->render('destination/admin/new.html.twig', [
->>>>>>> origin/HEDI_WEB1
             'form' => $form,
             'destination' => $destination,
         ]);
     }
 
     #[Route('/{id}', name: 'app_destination_show', methods: ['GET'])]
-<<<<<<< HEAD
     public function show(Destination $destination): Response
     {
         return $this->render('destination/show.html.twig', [
-=======
-    public function show(Request $request, Destination $destination, LegacySessionAuth $legacyAuth): Response
-    {
-        if ($response = $this->requireLegacyAdmin($legacyAuth, $request)) {
-            return $response;
-        }
-
-        return $this->render('destination/admin/show.html.twig', [
->>>>>>> origin/HEDI_WEB1
             'destination' => $destination,
         ]);
     }
@@ -192,7 +125,6 @@ final class DestinationController extends AbstractController
         Request $request,
         Destination $destination,
         EntityManagerInterface $entityManager,
-<<<<<<< HEAD
         SluggerInterface $slugger
     ): Response {
         $form = $this->createForm(DestinationType::class, $destination);
@@ -203,37 +135,13 @@ final class DestinationController extends AbstractController
         }
 
         if ($form->isSubmitted() && $form->isValid()) {
-=======
-        SluggerInterface $slugger,
-        LegacySessionAuth $legacyAuth,
-    ): Response {
-        if ($response = $this->requireLegacyAdmin($legacyAuth, $request)) {
-            return $response;
-        }
-
-        // Normalize legacy values before building the form so old records are preselected correctly.
-        $destination
-            ->setRegion($destination->getRegion())
-            ->setDifficulte($destination->getDifficulte())
-            ->setStatut($destination->getStatut());
-
-        $form = $this->createForm(DestinationType::class, $destination);
-        $form->handleRequest($request);
-
-        if ($form->isSubmitted() && $form->isValid()) {
-            $this->handleImageUpload($form->get('imageFile')->getData(), $destination, $slugger);
->>>>>>> origin/HEDI_WEB1
             $entityManager->flush();
             $this->addFlash('success', 'Destination modifiee avec succes.');
 
             return $this->redirectToRoute('app_destination_index');
         }
 
-<<<<<<< HEAD
         return $this->render('destination/edit.html.twig', [
-=======
-        return $this->render('destination/admin/edit.html.twig', [
->>>>>>> origin/HEDI_WEB1
             'form' => $form,
             'destination' => $destination,
         ]);
@@ -243,20 +151,9 @@ final class DestinationController extends AbstractController
     public function delete(
         Request $request,
         Destination $destination,
-<<<<<<< HEAD
         EntityManagerInterface $entityManager
     ): Response {
         if ($this->isCsrfTokenValid('delete_destination_' . $destination->getId(), (string) $request->request->get('_token'))) {
-=======
-        EntityManagerInterface $entityManager,
-        LegacySessionAuth $legacyAuth,
-    ): Response {
-        if ($response = $this->requireLegacyAdmin($legacyAuth, $request)) {
-            return $response;
-        }
-
-        if ($this->isCsrfTokenValid('delete_destination', (string) $request->request->get('_token'))) {
->>>>>>> origin/HEDI_WEB1
             $destination->setStatut('Archive');
             $entityManager->flush();
             $this->addFlash('success', 'Destination supprimee avec succes. Elle ne sera plus visible au client.');
@@ -265,7 +162,6 @@ final class DestinationController extends AbstractController
         return $this->redirectToRoute('app_destination_index');
     }
 
-<<<<<<< HEAD
     private function applyImageInput(FormInterface $form, Destination $destination, SluggerInterface $slugger): void
     {
         /** @var UploadedFile|null $uploadedFile */
@@ -298,8 +194,6 @@ final class DestinationController extends AbstractController
         $destination->setImage($normalizedImage);
     }
 
-=======
->>>>>>> origin/HEDI_WEB1
     private function handleImageUpload(?UploadedFile $uploadedFile, Destination $destination, SluggerInterface $slugger): void
     {
         if (!$uploadedFile instanceof UploadedFile) {
@@ -309,20 +203,14 @@ final class DestinationController extends AbstractController
         $originalFilename = pathinfo($uploadedFile->getClientOriginalName(), PATHINFO_FILENAME);
         $safeFilename = (string) $slugger->slug($originalFilename);
         $extension = $uploadedFile->guessExtension() ?: 'bin';
-<<<<<<< HEAD
         $newFilename = $safeFilename . '-' . uniqid('', true) . '.' . $extension;
         $targetDirectory = $this->getParameter('kernel.project_dir') . '/public/uploads/destinations';
-=======
-        $newFilename = $safeFilename.'-'.uniqid('', true).'.'.$extension;
-        $targetDirectory = $this->getParameter('kernel.project_dir').'/public/uploads/destinations';
->>>>>>> origin/HEDI_WEB1
 
         if (!is_dir($targetDirectory)) {
             mkdir($targetDirectory, 0777, true);
         }
 
         $uploadedFile->move($targetDirectory, $newFilename);
-<<<<<<< HEAD
         $destination->setImage('/uploads/destinations/' . $newFilename);
     }
 
@@ -351,8 +239,5 @@ final class DestinationController extends AbstractController
         }
 
         return null;
-=======
-        $destination->setImage('/uploads/destinations/'.$newFilename);
->>>>>>> origin/HEDI_WEB1
     }
 }

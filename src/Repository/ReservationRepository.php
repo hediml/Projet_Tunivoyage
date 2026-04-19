@@ -2,11 +2,7 @@
 
 namespace App\Repository;
 
-<<<<<<< HEAD
 use App\Entity\Reservation\Reservation;
-=======
-use App\Entity\Reservation;
->>>>>>> origin/HEDI_WEB1
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 

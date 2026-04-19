@@ -27,7 +27,6 @@
             {{ form_start(post_form, {'action': path('app_forum_create'), 'attr': {'class': 'entity-form forum-composer-form', 'novalidate': 'novalidate'}}) }}
                 {{ form_errors(post_form) }}
 
-<<<<<<< HEAD
             <div class="forum-composer-field">
                 <label for="forum-content">
                     Votre publication
@@ -44,12 +43,6 @@
                     <button type="button" class="btn btn-sm btn-primary" onclick="applyCorrection()">Appliquer</button>
                     <button type="button" class="btn btn-sm btn-secondary" onclick="ignoreCorrection()">Ignorer</button>
                 </div><small class="forum-composer-hint">Exprimez votre idee en quelques lignes claires.</small>
-=======
-                <div class="forum-composer-field">
-                    <label for="forum-content">Votre publication</label>
-                    {{ form_widget(post_form.content, {'id': 'forum-content', 'attr': {'class': 'forum-composer-textarea'}}) }}
-                    <small class="forum-composer-hint">Exprimez votre idee en quelques lignes claires.</small>
->>>>>>> origin/HEDI_WEB1
                     {{ form_errors(post_form.content) }}
                 </div>
 
@@ -123,10 +116,7 @@
                     {% set current_reaction = current_reaction_key and reaction_definitions[current_reaction_key] is defined ? reaction_definitions[current_reaction_key] : null %}
                     {% set displayed_reactors = post.reactors|default([]) %}
                     {% set hidden_reactors = post.reactions_total - (displayed_reactors|length) %}
-<<<<<<< HEAD
                     {% include 'forum/_rating.html.twig' with {post: post, current_user: current_user} %}
-=======
->>>>>>> origin/HEDI_WEB1
                     <div class="forum-post-stats">
                         <div class="forum-post-stats-main">
                             {% if post.reactions_total > 0 %}
@@ -246,7 +236,6 @@
 
 {% block javascripts %}
     {% include 'forum/_scripts.html.twig' %}
-<<<<<<< HEAD
     <script>
         async function correctContent() {
             const textarea = document.getElementById('forum-content');
@@ -315,6 +304,4 @@
             document.getElementById('correction-preview').style.display = 'none';
         }
     </script>
-=======
->>>>>>> origin/HEDI_WEB1
 {% endblock %}

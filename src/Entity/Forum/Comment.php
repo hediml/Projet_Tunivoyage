@@ -2,11 +2,7 @@
 
 namespace App\Entity\Forum;
 
-<<<<<<< HEAD
 use App\Entity\Utilisateur\User;
-=======
-use App\Entity\User;
->>>>>>> origin/HEDI_WEB1
 use App\Repository\Forum\CommentRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -97,15 +93,9 @@ class Comment
         return $this->content;
     }
 
-<<<<<<< HEAD
     public function setContent(?string $content): self
     {
         $this->content = trim(strip_tags((string) $content));
-=======
-    public function setContent(string $content): self
-    {
-        $this->content = trim(strip_tags($content));
->>>>>>> origin/HEDI_WEB1
 
         return $this;
     }

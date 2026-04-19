@@ -7,6 +7,7 @@
         "php": ">=8.1",
         "ext-ctype": "*",
         "ext-iconv": "*",
+        "blackknight467/star-rating-bundle": "2.*",
         "doctrine/doctrine-bundle": "^2.18",
         "doctrine/doctrine-migrations-bundle": "^3.7",
         "doctrine/orm": "^3.6",
@@ -16,10 +17,7 @@
         "symfony/flex": "^2",
         "symfony/form": "6.4.*",
         "symfony/framework-bundle": "6.4.*",
-<<<<<<< HEAD
         "symfony/http-client": "6.4.*",
-=======
->>>>>>> origin/HEDI_WEB1
         "symfony/mailer": "6.4.*",
         "symfony/password-hasher": "6.4.*",
         "symfony/property-access": "6.4.*",

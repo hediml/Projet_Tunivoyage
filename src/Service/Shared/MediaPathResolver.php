@@ -78,7 +78,6 @@ final class MediaPathResolver
 
         return in_array($extension, ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp'], true);
     }
-<<<<<<< HEAD
 
     public function isAudio(?string $path, ?string $fileType = null): bool
     {
@@ -93,6 +92,4 @@ final class MediaPathResolver
 
         return in_array($extension, ['mp3', 'wav', 'ogg', 'oga', 'm4a', 'aac', 'webm'], true);
     }
-=======
->>>>>>> origin/HEDI_WEB1
 }

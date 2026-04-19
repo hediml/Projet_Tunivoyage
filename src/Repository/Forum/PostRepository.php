@@ -3,11 +3,7 @@
 namespace App\Repository\Forum;
 
 use App\Entity\Forum\Post;
-<<<<<<< HEAD
 use App\Entity\Utilisateur\User;
-=======
-use App\Entity\User;
->>>>>>> origin/HEDI_WEB1
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 

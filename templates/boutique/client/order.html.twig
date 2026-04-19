@@ -8,7 +8,6 @@
         {% set image_path = product.image starts with 'http' or product.image starts with '/' ? product.image : asset(product.image|trim('/')) %}
     {% endif %}
 
-<<<<<<< HEAD
     <div class="module-harmony module-boutique">
         <section class="section-head">
             <div>
@@ -40,39 +39,6 @@
                         back_parameters: {'id': product.id}
                     } %}
                 </div>
-=======
-    <section class="section-head">
-        <div>
-            <span class="eyebrow">Boutique</span>
-            <h1>Commander {{ product.nom }}</h1>
-            <p>Commande simple inspiree du projet Java, sans panier avance ni paiement externe.</p>
-        </div>
-        <div class="action-row">
-            <a class="btn btn-soft" href="{{ path('app_boutique_client_cart') }}">Panier ({{ cart_count|default(0) }})</a>
-            <a class="btn btn-secondary" href="{{ path('app_boutique_client_show', {'id': product.id}) }}">Retour produit</a>
-        </div>
-    </section>
-
-    <div class="panel">
-        <div class="form-grid">
-            <div class="form-grid one-col">
-                {% if image_path %}
-                    <img src="{{ image_path }}" alt="{{ product.nom }}" style="width: 100%; max-width: 380px; border-radius: 22px; object-fit: cover;">
-                {% else %}
-                    <div class="trip-placeholder" style="min-height: 240px; border-radius: 22px;">Sans image</div>
-                {% endif %}
-                <div><strong>Prix:</strong> {{ product.prixLabel }}</div>
-                <div><strong>Stock disponible:</strong> {{ product.quantite }}</div>
-                <div><strong>Description:</strong> {{ product.description }}</div>
-            </div>
-            <div>
-                {% include 'boutique/admin/commandes/_form.html.twig' with {
-                    form: form,
-                    button_label: 'Valider la commande',
-                    back_path: 'app_boutique_client_show',
-                    back_parameters: {'id': product.id}
-                } %}
->>>>>>> origin/HEDI_WEB1
             </div>
         </div>
     </div>

@@ -1,6 +1,5 @@
 {% set user = app.user %}
 
-<<<<<<< HEAD
 <header class="navbar-harmony glass-effect">
     <a class="brand-logo" href="{{ path('app_home') }}">
         <div class="tv-mark">TV</div>
@@ -75,41 +74,3 @@
         {% endif %}
     </div>
 </header>
-=======
-<header class="navbar">
-    <div class="brand">
-        <a class="legacy-brand-link" href="{{ path('app_forum_index') }}" style="text-decoration:none;color:inherit;">
-            <div class="brand-mark" aria-hidden="true"></div>
-            <div class="brand-copy">
-                <strong class="logo-title">TuniVoyage</strong>
-                <small>Forum & messagerie</small>
-            </div>
-        </a>
-    </div>
-
-    <nav class="nav-main-links" aria-label="Navigation principale">
-        <a class="nav-link" href="{{ path('app_forum_index') }}">Forum</a>
-        {% if user %}
-            <a class="nav-link" href="{{ path('app_messages_index') }}">Messages</a>
-        {% endif %}
-    </nav>
-
-    <div class="nav-user">
-        {% if user %}
-            <a class="nav-profile-link" href="{{ path('app_forum_index') }}" style="text-decoration:none;color:inherit;">
-                <div class="nav-avatar-fallback">{{ user.userIdentifier|slice(0,1)|upper }}</div>
-                <div class="nav-profile-copy">
-                    <strong>{{ user.userIdentifier }}</strong>
-                    <small>Connecté</small>
-                </div>
-            </a>
-            <div class="nav-user-links">
-                <a class="nav-link nav-link-small nav-link-logout" href="{{ path('app_logout') }}">Déconnexion</a>
-            </div>
-        {% else %}
-            <a class="btn btn-primary" href="{{ path('app_login') }}">Connexion</a>
-        {% endif %}
-    </div>
-</header>
-
->>>>>>> origin/HEDI_WEB1

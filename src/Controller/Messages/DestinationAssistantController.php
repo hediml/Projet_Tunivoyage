@@ -2,12 +2,8 @@
 
 namespace App\Controller\Messages;
 
-use App\Entity\Boutique\Materiel;
-use App\Entity\Destination\Destination;
 use App\Entity\Utilisateur\User;
-use App\Repository\Boutique\MaterielRepository;
-use App\Repository\DestinationRepository;
-use App\Service\AI\GroqAiService;
+use App\Service\AI\GeminiAiService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -25,91 +21,8 @@ final class DestinationAssistantController extends AbstractController
     private const MAX_HISTORY_ITEMS = 20;
     private const MAX_CONVERSATIONS = 12;
 
-    private const FEATURE_KEYWORDS = [
-        'fonctionnalite', 'fonctionnalites', 'fonction', 'fonctions', 'module', 'modules',
-        'service', 'services', 'application', 'plateforme', 'site', 'comment fonctionne',
-        'comment marche', 'a quoi sert', 'decrire', 'description', 'forum', 'messages',
-        'reclamation', 'reclamations', 'profil', 'calendrier', 'accueil',
-    ];
-
-    private const GREETING_KEYWORDS = [
-        'bonjour', 'bonsoir', 'salut', 'hello', 'merci', 'thanks',
-    ];
-
-    private const SCOPE_KEYWORDS = [
-        'qui es tu', 'que peux tu faire', 'tu peux faire', 'comment tu aides',
-        'comment tu peux aider', 'help', 'aide', 'tuni-bot',
-    ];
-
-    private const TUNISIA_KEYWORDS = [
-        'tunisie', 'tunis', 'tunisien', 'tunisienne', 'tunisiennes', 'tunisiens',
-    ];
-
-    private const DESTINATION_QUERY_KEYWORDS = [
-        'destination', 'destinations', 'voyage', 'voyages', 'ville', 'region', 'circuit',
-        'sejour', 'trip', 'trips',
-    ];
-
-    private const PRODUCT_QUERY_KEYWORDS = [
-        'produit', 'produits', 'materiel', 'materiaux', 'boutique', 'shop', 'stock',
-        'prix', 'tarif', 'commander', 'commande', 'categorie',
-    ];
-
-    private const APP_FEATURES = [
-        [
-            'label' => 'Accueil',
-            'description' => 'voir un apercu rapide de TuniVoyage et acceder aux sections principales.',
-            'keywords' => ['accueil', 'home'],
-        ],
-        [
-            'label' => 'Destinations',
-            'description' => 'consulter les destinations disponibles, leurs details et les informations de voyage.',
-            'keywords' => ['destination', 'destinations', 'voyage', 'voyages'],
-        ],
-        [
-            'label' => 'Reservations',
-            'description' => 'reserver une destination et suivre vos demandes de voyage.',
-            'keywords' => ['reservation', 'reservations', 'reserver'],
-        ],
-        [
-            'label' => 'Calendrier',
-            'description' => 'voir les voyages programmes dans le temps.',
-            'keywords' => ['calendrier'],
-        ],
-        [
-            'label' => 'Boutique',
-            'description' => 'parcourir les produits disponibles, verifier le stock et commander.',
-            'keywords' => ['boutique', 'produit', 'produits', 'materiel'],
-        ],
-        [
-            'label' => 'Forum',
-            'description' => 'echanger avec la communaute autour des voyages et experiences.',
-            'keywords' => ['forum'],
-        ],
-        [
-            'label' => 'Messages',
-            'description' => 'discuter avec d autres utilisateurs en conversation privee.',
-            'keywords' => ['message', 'messages', 'chat'],
-        ],
-        [
-            'label' => 'Tuni-Bot',
-            'description' => 'ouvrir un assistant separe pour explorer la Tunisie, les destinations, la boutique et les fonctionnalites.',
-            'keywords' => ['tuni-bot', 'assistant', 'bot'],
-        ],
-        [
-            'label' => 'Reclamations',
-            'description' => 'soumettre et suivre une reclamation client.',
-            'keywords' => ['reclamation', 'reclamations'],
-        ],
-        [
-            'label' => 'Mon profil',
-            'description' => 'consulter vos informations personnelles et votre espace utilisateur.',
-            'keywords' => ['profil', 'compte'],
-        ],
-    ];
-
     public function __construct(
-        private readonly GroqAiService $groqAiService,
+        private readonly GeminiAiService $geminiAiService,
     ) {
     }
 
@@ -189,8 +102,6 @@ final class DestinationAssistantController extends AbstractController
     #[IsGranted('ROLE_USER')]
     public function ask(
         Request $request,
-        DestinationRepository $destinationRepository,
-        MaterielRepository $materielRepository,
         SessionInterface $session,
         #[CurrentUser] ?User $viewer,
     ): JsonResponse {
@@ -238,8 +149,6 @@ final class DestinationAssistantController extends AbstractController
         $conversation = $conversations[$conversationIndex];
         $response = $this->buildTuniBotResponse(
             $message,
-            $destinationRepository,
-            $materielRepository,
             $viewer->getUsername(),
             is_array($conversation['messages'] ?? null) ? $conversation['messages'] : [],
         );
@@ -306,7 +215,7 @@ final class DestinationAssistantController extends AbstractController
             ? $safeUsername . ', je suis Tuni-Bot.'
             : 'Je suis Tuni-Bot.';
 
-        return $intro . ' Je reponds uniquement sur la Tunisie, les destinations disponibles, les produits de la boutique et les fonctionnalites de TuniVoyage.';
+        return $intro . ' Je reponds uniquement aux questions sur la Tunisie.';
     }
 
     /**
@@ -314,347 +223,50 @@ final class DestinationAssistantController extends AbstractController
      */
     private function buildTuniBotResponse(
         string $message,
-        DestinationRepository $destinationRepository,
-        MaterielRepository $materielRepository,
         ?string $username = null,
         array $conversationHistory = [],
     ): array {
-        $normalized = $this->normalizeText($message);
+        $inScopeFallback = $this->buildScopeReply();
+        $outOfScopeFallback = $this->buildOutOfScopeReply();
+        $aiReply = $this->geminiAiService->composeTunisiaAssistantReply(
+            message: $message,
+            username: $username,
+            history: $conversationHistory,
+            fallbackInScopeReply: $inScopeFallback,
+            fallbackOutOfScopeReply: $outOfScopeFallback,
+        );
 
-        $isGreeting = $this->containsAny($normalized, self::GREETING_KEYWORDS);
-        $asksFeatures = $this->containsAny($normalized, self::FEATURE_KEYWORDS);
-        $asksScope = $this->containsAny($normalized, self::SCOPE_KEYWORDS)
-            || (str_contains($normalized, 'tunivoyage') && !$asksFeatures);
-        $mentionsTunisia = $this->containsAny($normalized, self::TUNISIA_KEYWORDS);
-        $asksDestinations = $this->containsAny($normalized, self::DESTINATION_QUERY_KEYWORDS);
-        $asksProducts = $this->containsAny($normalized, self::PRODUCT_QUERY_KEYWORDS);
+        $inScope = (bool) ($aiReply['in_scope'] ?? true);
+        if (!$inScope) {
+            $outOfScopeReply = trim((string) ($aiReply['reply'] ?? ''));
 
-        $shouldSearchContent = !$isGreeting && !$asksScope;
-        $searchDestinations = $shouldSearchContent && (!$asksProducts || $asksDestinations);
-        $searchProducts = $shouldSearchContent && (!$asksDestinations || $asksProducts);
-        $useFallbackWhenNoTokenForDestination = $searchDestinations && $asksDestinations && !$asksProducts;
-        $useFallbackWhenNoTokenForProducts = $searchProducts && $asksProducts && !$asksDestinations;
-
-        $destinationMatches = $searchDestinations
-            ? $destinationRepository->findAssistantMatches($message, 6, $useFallbackWhenNoTokenForDestination)
-            : [];
-        $productMatches = $searchProducts
-            ? $materielRepository->findAssistantMatches($message, 6, $useFallbackWhenNoTokenForProducts)
-            : [];
-
-        $hasDestinationMatches = $destinationMatches !== [];
-        $hasProductMatches = $productMatches !== [];
-        $isAllowed = $isGreeting
-            || $asksScope
-            || $asksFeatures
-            || $mentionsTunisia
-            || $asksDestinations
-            || $asksProducts
-            || $hasDestinationMatches
-            || $hasProductMatches;
-
-        if (!$isAllowed) {
             return [
-                'reply' => $this->buildOutOfScopeReply(),
+                'reply' => $outOfScopeReply !== '' ? $outOfScopeReply : $outOfScopeFallback,
                 'destinations' => [],
                 'products' => [],
             ];
         }
 
-        $sections = [];
-        $destinationCards = [];
-        $productCards = [];
-
-        if ($isGreeting || $asksScope) {
-            $sections[] = $this->buildScopeReply();
+        $reply = trim((string) ($aiReply['reply'] ?? ''));
+        if ($reply === '') {
+            $reply = $inScopeFallback;
         }
-
-        if ($asksFeatures) {
-            $sections[] = $this->buildFeaturesReply($normalized);
-        }
-
-        $shouldIncludeDestinations = $searchDestinations && !$asksScope && ($hasDestinationMatches || $asksDestinations);
-        if ($shouldIncludeDestinations) {
-            $destinationCards = $this->createDestinationCards($destinationMatches);
-            $sections[] = $this->buildDestinationReply($destinationCards);
-        }
-
-        $shouldIncludeProducts = $searchProducts && !$asksScope && ($hasProductMatches || $asksProducts);
-        if ($shouldIncludeProducts) {
-            $productCards = $this->createProductCards($productMatches);
-            $sections[] = $this->buildProductReply($productCards);
-        }
-
-        if ($mentionsTunisia && !$hasDestinationMatches && !$hasProductMatches) {
-            $sections[] = $this->buildTunisiaReply($normalized);
-        }
-
-        if ($sections === []) {
-            $sections[] = $this->buildScopeReply();
-        }
-
-        $fallbackReply = implode("\n\n", array_values(array_filter($sections)));
-        $reply = $this->buildReplyWithAi(
-            $message,
-            $normalized,
-            $fallbackReply,
-            $destinationCards,
-            $productCards,
-            $isGreeting,
-            $asksFeatures,
-            $asksScope,
-            $mentionsTunisia,
-            $username,
-            $conversationHistory,
-        );
 
         return [
-            'reply' => $reply !== '' ? $reply : $fallbackReply,
-            'destinations' => $destinationCards,
-            'products' => $productCards,
+            'reply' => $reply,
+            'destinations' => [],
+            'products' => [],
         ];
     }
 
     private function buildScopeReply(): string
     {
-        return implode("\n", [
-            'Je suis Tuni-Bot.',
-            'Je peux repondre uniquement sur :',
-            '- la Tunisie',
-            '- les destinations disponibles dans TuniVoyage',
-            '- les produits disponibles dans la boutique',
-            '- les fonctionnalites de l application TuniVoyage',
-            'Exemples : "Quelles destinations sont disponibles a Djerba ?", "Quels produits sont en stock ?", "Quelles sont les fonctionnalites de TuniVoyage ?".',
-        ]);
+        return 'Je suis Tuni-Bot. Je reponds uniquement aux sujets concernant la Tunisie.';
     }
 
     private function buildOutOfScopeReply(): string
     {
-        return 'Je suis Tuni-Bot et je reponds uniquement aux questions sur la Tunisie, les destinations disponibles, la boutique TuniVoyage et les fonctionnalites de l application.';
-    }
-
-    private function buildFeaturesReply(string $normalizedMessage): string
-    {
-        $selectedLabels = $this->resolveFeatureLabels($normalizedMessage);
-        $selectedFeatures = array_values(array_filter(
-            self::APP_FEATURES,
-            fn (array $feature): bool => in_array(
-                trim((string) ($feature['label'] ?? '')),
-                $selectedLabels,
-                true
-            )
-        ));
-
-        if ($selectedFeatures === []) {
-            $selectedFeatures = self::APP_FEATURES;
-        }
-
-        $lines = ['Voici les principales fonctionnalites de TuniVoyage :'];
-
-        foreach ($selectedFeatures as $feature) {
-            $lines[] = sprintf('- %s : %s', (string) $feature['label'], (string) $feature['description']);
-        }
-
-        $lines[] = 'Je peux aussi vous montrer des destinations disponibles ou des produits en boutique.';
-
-        return implode("\n", $lines);
-    }
-
-    /**
-     * @param array<int, array<string, mixed>> $destinationCards
-     */
-    private function buildDestinationReply(array $destinationCards): string
-    {
-        $count = count($destinationCards);
-
-        if ($count === 0) {
-            return 'Je n ai pas trouve de destination disponible correspondant a votre demande. Essayez un nom de ville, une region ou un type de voyage.';
-        }
-
-        if ($count === 1) {
-            $destinationName = (string) ($destinationCards[0]['nom'] ?? 'cette destination');
-
-            return sprintf('J ai trouve %s parmi les destinations disponibles. Vous pouvez consulter le detail ou reserver.', $destinationName);
-        }
-
-        return sprintf('J ai trouve %d destinations disponibles qui correspondent a votre demande.', $count);
-    }
-
-    /**
-     * @param array<int, array<string, mixed>> $productCards
-     */
-    private function buildProductReply(array $productCards): string
-    {
-        $count = count($productCards);
-
-        if ($count === 0) {
-            return 'Je n ai pas trouve de produit disponible correspondant a votre demande dans la boutique TuniVoyage.';
-        }
-
-        if ($count === 1) {
-            $productName = (string) ($productCards[0]['nom'] ?? 'ce produit');
-
-            return sprintf('J ai trouve %s dans la boutique TuniVoyage. Vous pouvez consulter sa fiche ou le commander.', $productName);
-        }
-
-        return sprintf('J ai trouve %d produits disponibles dans la boutique TuniVoyage.', $count);
-    }
-
-    private function buildTunisiaReply(string $normalizedMessage): string
-    {
-        if ($this->containsAny($normalizedMessage, ['capitale'])) {
-            return 'La capitale de la Tunisie est Tunis.';
-        }
-
-        if ($this->containsAny($normalizedMessage, ['climat', 'meteo', 'saison', 'quand partir'])) {
-            return 'La Tunisie propose un climat mediterraneen au nord et plus aride vers le sud. Le printemps et l automne sont souvent tres agreables pour voyager.';
-        }
-
-        if ($this->containsAny($normalizedMessage, ['cuisine', 'gastronomie', 'plat', 'plats', 'manger'])) {
-            return 'La cuisine tunisienne est connue notamment pour le couscous, le brik, la harissa, le lablabi et plusieurs specialites regionales.';
-        }
-
-        if ($this->containsAny($normalizedMessage, ['culture', 'histoire', 'medina', 'patrimoine', 'tradition', 'traditions'])) {
-            return 'La Tunisie se distingue par ses medinas, ses sites antiques, son artisanat et un patrimoine qui melange influences mediterraneennes, arabes et sahariennes.';
-        }
-
-        if ($this->containsAny($normalizedMessage, ['plage', 'mer', 'ile', 'iles'])) {
-            return 'La Tunisie offre aussi de belles zones cotieres comme Hammamet, Sousse, Monastir ou Djerba.';
-        }
-
-        return 'La Tunisie combine mer, desert, villes historiques, culture et artisanat. Sur TuniVoyage, vous pouvez ensuite consulter les destinations disponibles, reserver un voyage ou explorer la boutique.';
-    }
-
-    /**
-     * @param array<int, array<string, mixed>> $destinationCards
-     * @param array<int, array<string, mixed>> $productCards
-     * @param array<int, array<string, mixed>> $conversationHistory
-     */
-    private function buildReplyWithAi(
-        string $message,
-        string $normalizedMessage,
-        string $fallbackReply,
-        array $destinationCards,
-        array $productCards,
-        bool $isGreeting,
-        bool $asksFeatures,
-        bool $asksScope,
-        bool $mentionsTunisia,
-        ?string $username,
-        array $conversationHistory,
-    ): string {
-        if (!$this->groqAiService->isConfigured()) {
-            return $fallbackReply;
-        }
-
-        if ($asksScope) {
-            return $fallbackReply;
-        }
-
-        $hasCatalogData = $destinationCards !== [] || $productCards !== [];
-        $shouldUseAi = $hasCatalogData || $asksFeatures || ($mentionsTunisia && !$isGreeting);
-        if (!$shouldUseAi) {
-            return $fallbackReply;
-        }
-
-        $featureLabels = $asksFeatures ? $this->resolveFeatureLabels($normalizedMessage) : [];
-
-        return $this->groqAiService->composeDestinationAssistantReply(
-            message: $message,
-            username: $username,
-            history: $conversationHistory,
-            context: [
-                'intent' => [
-                    'greeting' => $isGreeting,
-                    'asks_features' => $asksFeatures,
-                    'mentions_tunisia' => $mentionsTunisia,
-                    'has_catalog_data' => $hasCatalogData,
-                ],
-                'features' => $featureLabels,
-                'destinations' => $destinationCards,
-                'products' => $productCards,
-            ],
-            fallbackReply: $fallbackReply,
-        );
-    }
-
-    /**
-     * @return array<int, string>
-     */
-    private function resolveFeatureLabels(string $normalizedMessage): array
-    {
-        $selectedFeatures = array_values(array_filter(
-            self::APP_FEATURES,
-            fn (array $feature): bool => $this->containsAny(
-                $normalizedMessage,
-                array_map('strval', $feature['keywords'] ?? [])
-            )
-        ));
-
-        if ($selectedFeatures === []) {
-            $selectedFeatures = self::APP_FEATURES;
-        }
-
-        $labels = array_map(
-            static fn (array $feature): string => trim((string) ($feature['label'] ?? '')),
-            $selectedFeatures
-        );
-
-        return array_values(array_filter(
-            $labels,
-            static fn (string $label): bool => $label !== ''
-        ));
-    }
-
-    /**
-     * @param Destination[] $destinations
-     * @return array<int, array<string, mixed>>
-     */
-    private function createDestinationCards(array $destinations): array
-    {
-        return array_map(function (Destination $destination): array {
-            $rawImage = trim((string) $destination->getImage());
-
-            return [
-                'id' => (int) $destination->getId(),
-                'nom' => trim((string) $destination->getNom()) !== '' ? (string) $destination->getNom() : 'Destination',
-                'ville' => trim((string) $destination->getVille()),
-                'region' => trim((string) $destination->getRegion()),
-                'type' => trim((string) ($destination->getTypeDestination()?->getNom() ?? '')),
-                'difficulte' => trim((string) $destination->getDifficulte()),
-                'duree' => trim((string) $destination->getDuree()),
-                'date_label' => $destination->getDateVoyage()?->format('d/m/Y') ?? 'A definir',
-                'description' => $this->shortenText((string) $destination->getDescription(), 140),
-                'image' => $rawImage,
-                'show_url' => $this->generateUrl('app_client_destination_show', ['id' => $destination->getId()]),
-                'reserve_url' => $this->generateUrl('app_client_reservation_new', ['destination' => $destination->getId()]),
-            ];
-        }, $destinations);
-    }
-
-    /**
-     * @param Materiel[] $products
-     * @return array<int, array<string, mixed>>
-     */
-    private function createProductCards(array $products): array
-    {
-        return array_map(function (Materiel $product): array {
-            $rawImage = trim((string) $product->getImage());
-            $stock = max(0, (int) $product->getQuantite());
-
-            return [
-                'id' => (int) $product->getId(),
-                'nom' => trim((string) $product->getNom()) !== '' ? (string) $product->getNom() : 'Produit',
-                'categorie' => trim((string) ($product->getCategorie()?->getService() ?? '')),
-                'description' => $this->shortenText((string) $product->getDescription(), 140),
-                'prix_label' => $product->getPrixLabel(),
-                'stock_label' => sprintf('%d en stock', $stock),
-                'statut' => $product->isDisponible() ? 'Disponible' : 'Indisponible',
-                'image' => $rawImage,
-                'show_url' => $this->generateUrl('app_boutique_client_show', ['id' => $product->getId()]),
-                'order_url' => $this->generateUrl('app_boutique_client_order', ['id' => $product->getId()]),
-            ];
-        }, $products);
+        return 'Je reponds uniquement aux sujets concernant la Tunisie.';
     }
 
     private function shortenText(string $text, int $maxLength): string
@@ -816,8 +428,8 @@ final class DestinationAssistantController extends AbstractController
                 'role' => $role,
                 'content' => $content,
                 'time' => $time !== '' ? $time : '--:--',
-                'destinations' => $this->sanitizeDestinationCards($entry['destinations'] ?? []),
-                'products' => $this->sanitizeProductCards($entry['products'] ?? []),
+                'destinations' => [],
+                'products' => [],
             ];
         }
 
@@ -1039,112 +651,5 @@ final class DestinationAssistantController extends AbstractController
         } catch (\Exception) {
             return 'tb_' . str_replace('.', '', uniqid('', true));
         }
-    }
-
-    /**
-     * @param mixed $rawCards
-     * @return array<int, array<string, mixed>>
-     */
-    private function sanitizeDestinationCards(mixed $rawCards): array
-    {
-        if (!is_array($rawCards)) {
-            return [];
-        }
-
-        $cards = [];
-
-        foreach ($rawCards as $card) {
-            if (!is_array($card)) {
-                continue;
-            }
-
-            $id = (int) ($card['id'] ?? 0);
-            $name = trim((string) ($card['nom'] ?? ''));
-            $showUrl = trim((string) ($card['show_url'] ?? ''));
-            $reserveUrl = trim((string) ($card['reserve_url'] ?? ''));
-
-            if ($id <= 0 || $name === '' || $showUrl === '' || $reserveUrl === '') {
-                continue;
-            }
-
-            $cards[] = [
-                'id' => $id,
-                'nom' => $name,
-                'ville' => trim((string) ($card['ville'] ?? '')),
-                'region' => trim((string) ($card['region'] ?? '')),
-                'type' => trim((string) ($card['type'] ?? '')),
-                'difficulte' => trim((string) ($card['difficulte'] ?? '')),
-                'duree' => trim((string) ($card['duree'] ?? '')),
-                'date_label' => trim((string) ($card['date_label'] ?? 'A definir')),
-                'description' => trim((string) ($card['description'] ?? '')),
-                'image' => trim((string) ($card['image'] ?? '')),
-                'show_url' => $showUrl,
-                'reserve_url' => $reserveUrl,
-            ];
-        }
-
-        return $cards;
-    }
-
-    /**
-     * @param mixed $rawCards
-     * @return array<int, array<string, mixed>>
-     */
-    private function sanitizeProductCards(mixed $rawCards): array
-    {
-        if (!is_array($rawCards)) {
-            return [];
-        }
-
-        $cards = [];
-
-        foreach ($rawCards as $card) {
-            if (!is_array($card)) {
-                continue;
-            }
-
-            $id = (int) ($card['id'] ?? 0);
-            $name = trim((string) ($card['nom'] ?? ''));
-            $showUrl = trim((string) ($card['show_url'] ?? ''));
-            $orderUrl = trim((string) ($card['order_url'] ?? ''));
-
-            if ($id <= 0 || $name === '' || $showUrl === '' || $orderUrl === '') {
-                continue;
-            }
-
-            $cards[] = [
-                'id' => $id,
-                'nom' => $name,
-                'categorie' => trim((string) ($card['categorie'] ?? '')),
-                'description' => trim((string) ($card['description'] ?? '')),
-                'prix_label' => trim((string) ($card['prix_label'] ?? '')),
-                'stock_label' => trim((string) ($card['stock_label'] ?? '')),
-                'statut' => trim((string) ($card['statut'] ?? '')),
-                'image' => trim((string) ($card['image'] ?? '')),
-                'show_url' => $showUrl,
-                'order_url' => $orderUrl,
-            ];
-        }
-
-        return $cards;
-    }
-
-    private function normalizeText(string $value): string
-    {
-        return trim(mb_strtolower(preg_replace('/\s+/u', ' ', $value) ?? ''));
-    }
-
-    /**
-     * @param array<int, string> $needles
-     */
-    private function containsAny(string $haystack, array $needles): bool
-    {
-        foreach ($needles as $needle) {
-            if ($needle !== '' && str_contains($haystack, $needle)) {
-                return true;
-            }
-        }
-
-        return false;
     }
 }

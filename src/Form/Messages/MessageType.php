@@ -3,7 +3,6 @@
 namespace App\Form\Messages;
 
 use Symfony\Component\Form\AbstractType;
-<<<<<<< HEAD
 use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Component\Form\Extension\Core\Type\HiddenType;
@@ -13,13 +12,6 @@ use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\FormEvents;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
-=======
-use Symfony\Component\Form\Extension\Core\Type\FileType;
-use Symfony\Component\Form\Extension\Core\Type\HiddenType;
-use Symfony\Component\Form\Extension\Core\Type\TextareaType;
-use Symfony\Component\Form\FormBuilderInterface;
-use Symfony\Component\OptionsResolver\OptionsResolver;
->>>>>>> origin/HEDI_WEB1
 use Symfony\Component\Validator\Constraints\File;
 use Symfony\Component\Validator\Constraints\Length;
 
@@ -31,10 +23,7 @@ class MessageType extends AbstractType
             ->add('content', TextareaType::class, [
                 'label' => false,
                 'required' => false,
-<<<<<<< HEAD
                 'empty_data' => '',
-=======
->>>>>>> origin/HEDI_WEB1
                 'attr' => [
                     'rows' => 1,
                 ],
@@ -77,7 +66,6 @@ class MessageType extends AbstractType
                             'application/vnd.oasis.opendocument.text',
                             'application/vnd.oasis.opendocument.spreadsheet',
                             'application/vnd.oasis.opendocument.presentation',
-<<<<<<< HEAD
                             'audio/webm',
                             'audio/mpeg',
                             'audio/mp3',
@@ -89,13 +77,6 @@ class MessageType extends AbstractType
                             'audio/ogg',
                             'audio/oga',
                             'video/webm',
-=======
-                            'audio/mpeg',
-                            'audio/mp3',
-                            'audio/wav',
-                            'audio/x-wav',
-                            'audio/ogg',
->>>>>>> origin/HEDI_WEB1
                             'video/mp4',
                             'video/quicktime',
                             'application/zip',
@@ -105,11 +86,7 @@ class MessageType extends AbstractType
                             'application/vnd.rar',
                             'application/x-7z-compressed',
                         ],
-<<<<<<< HEAD
                         mimeTypesMessage: 'Types autorises: images, audio, PDF, TXT, CSV, RTF, DOC/DOCX, XLS/XLSX, PPT/PPTX, ODT/ODS/ODP, video, ZIP, RAR et 7Z.'
-=======
-                        mimeTypesMessage: 'Types autorises: images, PDF, TXT, CSV, RTF, DOC/DOCX, XLS/XLSX, PPT/PPTX, ODT/ODS/ODP, audio/video, ZIP, RAR et 7Z.'
->>>>>>> origin/HEDI_WEB1
                     ),
                 ],
                 'attr' => [
@@ -120,7 +97,6 @@ class MessageType extends AbstractType
                 'mapped' => false,
                 'required' => false,
             ]);
-<<<<<<< HEAD
 
         $builder->addEventListener(FormEvents::POST_SUBMIT, function (FormEvent $event): void {
             $form = $event->getForm();
@@ -134,8 +110,6 @@ class MessageType extends AbstractType
                 $form->get('content')->addError(new FormError('Il faut taper au minimum un seul caractere ou joindre un fichier.'));
             }
         });
-=======
->>>>>>> origin/HEDI_WEB1
     }
 
     public function configureOptions(OptionsResolver $resolver): void

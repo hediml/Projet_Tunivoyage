@@ -18,10 +18,7 @@ class CommentType extends AbstractType
             ->add('content', TextareaType::class, [
                 'label' => false,
                 'required' => true,
-<<<<<<< HEAD
                 'empty_data' => '',
-=======
->>>>>>> origin/HEDI_WEB1
                 'constraints' => [
                     new NotBlank(message: 'Le contenu ne peut pas etre vide.'),
                     new Length(max: 1000, maxMessage: 'Le contenu ne doit pas depasser 1000 caracteres.'),

@@ -5,11 +5,7 @@ namespace App\Controller\Forum;
 use App\Entity\Forum\Comment;
 use App\Entity\Forum\Post;
 use App\Entity\Forum\Reaction;
-<<<<<<< HEAD
 use App\Entity\Utilisateur\User;
-=======
-use App\Entity\User;
->>>>>>> origin/HEDI_WEB1
 use App\Form\Forum\CommentType;
 use App\Form\Forum\PostType;
 use App\Repository\UserRepository;
@@ -23,22 +19,16 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
-<<<<<<< HEAD
 use Symfony\Contracts\HttpClient\HttpClientInterface;
-=======
->>>>>>> origin/HEDI_WEB1
 
 #[Route('/forum')]
 final class ForumController extends AbstractController
 {
-<<<<<<< HEAD
     public function __construct(
         private readonly HttpClientInterface $client,
     ) {
     }
 
-=======
->>>>>>> origin/HEDI_WEB1
     #[Route('/', name: 'app_forum_index', methods: ['GET'])]
     #[IsGranted('ROLE_USER')]
     public function index(
@@ -46,13 +36,10 @@ final class ForumController extends AbstractController
         ForumService $forumService,
         #[CurrentUser] ?User $viewer,
     ): Response {
-<<<<<<< HEAD
         if (!$viewer instanceof User) {
             return $this->redirectToRoute('app_login');
         }
 
-=======
->>>>>>> origin/HEDI_WEB1
         return $this->renderIndexPage($request, $forumService, $viewer, $this->createForm(PostType::class, new Post(), [
             'include_sentiment' => true,
             'sentiment_as_bar' => true,
@@ -66,13 +53,10 @@ final class ForumController extends AbstractController
         ForumService $forumService,
         #[CurrentUser] ?User $viewer,
     ): Response {
-<<<<<<< HEAD
         if (!$viewer instanceof User) {
             return $this->redirectToRoute('app_login');
         }
 
-=======
->>>>>>> origin/HEDI_WEB1
         $post = new Post();
         $form = $this->createForm(PostType::class, $post, [
             'include_sentiment' => true,
@@ -80,7 +64,6 @@ final class ForumController extends AbstractController
         ]);
         $form->handleRequest($request);
 
-<<<<<<< HEAD
         if ($this->isGranted('ROLE_ADMIN')) {
             $this->addFlash('error', 'Les administrateurs ne peuvent pas publier de messages.');
 
@@ -114,10 +97,6 @@ final class ForumController extends AbstractController
                 return $this->renderIndexPage($request, $forumService, $viewer, $form);
             }
 
-=======
-        if ($form->isSubmitted() && $form->isValid()) {
-            $forumService->createPost($post, $viewer, $form->get('imageFile')->getData());
->>>>>>> origin/HEDI_WEB1
             $this->addFlash('success', 'Publication ajoutee avec succes.');
 
             return $this->redirectToRoute('app_forum_index');
@@ -135,11 +114,7 @@ final class ForumController extends AbstractController
         #[CurrentUser] ?User $viewer,
     ): Response {
         $payload = $forumService->buildPostDetail($id, $viewer);
-<<<<<<< HEAD
         if ($payload === null) {
-=======
-        if (null === $payload) {
->>>>>>> origin/HEDI_WEB1
             throw $this->createNotFoundException();
         }
 
@@ -192,15 +167,11 @@ final class ForumController extends AbstractController
             return $this->redirectToRoute('app_forum_index');
         }
 
-<<<<<<< HEAD
         $returnTo = $this->safeReturnPath(
             (string) $request->query->get('return_to', $request->request->get('return_to', '')),
             $this->generateUrl('app_forum_show', ['id' => $post->getId()])
         );
 
-=======
-        $returnTo = $this->safeReturnPath((string) $request->query->get('return_to', $request->request->get('return_to', '')), $this->generateUrl('app_forum_show', ['id' => $post->getId()]));
->>>>>>> origin/HEDI_WEB1
         $form = $this->createForm(PostType::class, $post, [
             'include_sentiment' => true,
             'sentiment_as_bar' => true,
@@ -211,16 +182,11 @@ final class ForumController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-<<<<<<< HEAD
             $result = $forumService->updatePost(
-=======
-            $forumService->updatePost(
->>>>>>> origin/HEDI_WEB1
                 $post,
                 $form->get('imageFile')->getData(),
                 $form->has('removeImage') && (bool) $form->get('removeImage')->getData()
             );
-<<<<<<< HEAD
 
             if (is_string($result)) {
                 $this->addFlash('error', $result);
@@ -228,8 +194,6 @@ final class ForumController extends AbstractController
                 return $this->redirect($returnTo);
             }
 
-=======
->>>>>>> origin/HEDI_WEB1
             $this->addFlash('success', 'Publication mise a jour avec succes.');
 
             return $this->redirect($returnTo);
@@ -258,11 +222,7 @@ final class ForumController extends AbstractController
             return $this->redirectToRoute('app_forum_index');
         }
 
-<<<<<<< HEAD
         if ($this->isCsrfTokenValid('delete_forum_post_' . $post->getId(), (string) $request->request->get('_token'))) {
-=======
-        if ($this->isCsrfTokenValid('delete_forum_post_'.$post->getId(), (string) $request->request->get('_token'))) {
->>>>>>> origin/HEDI_WEB1
             $forumService->deletePost($post);
             $this->addFlash('success', 'Publication supprimee avec succes.');
         }
@@ -291,14 +251,10 @@ final class ForumController extends AbstractController
             }
         }
 
-<<<<<<< HEAD
         return $this->redirect($this->safeReturnPath(
             (string) $request->request->get('return_to', ''),
             $this->generateUrl('app_forum_show', ['id' => $post->getId()])
         ));
-=======
-        return $this->redirect($this->safeReturnPath((string) $request->request->get('return_to', ''), $this->generateUrl('app_forum_show', ['id' => $post->getId()])));
->>>>>>> origin/HEDI_WEB1
     }
 
     #[Route('/{id}/comments', name: 'app_forum_comment_create', methods: ['POST'], requirements: ['id' => '\d+'])]
@@ -365,11 +321,7 @@ final class ForumController extends AbstractController
         $canDelete = (int) $viewer?->getId() === (int) $comment->getUser()?->getId() || $this->isGranted('ROLE_ADMIN');
         if (!$canDelete) {
             $this->addFlash('error', 'Vous ne pouvez pas supprimer ce commentaire.');
-<<<<<<< HEAD
         } elseif ($this->isCsrfTokenValid('delete_forum_comment_' . $comment->getId(), (string) $request->request->get('_token'))) {
-=======
-        } elseif ($this->isCsrfTokenValid('delete_forum_comment_'.$comment->getId(), (string) $request->request->get('_token'))) {
->>>>>>> origin/HEDI_WEB1
             $forumService->deleteComment($comment);
             $this->addFlash('success', 'Commentaire supprime avec succes.');
         } else {
@@ -452,10 +404,7 @@ final class ForumController extends AbstractController
     }
 
     #[Route('/{id}/share', name: 'app_forum_share', methods: ['POST'], requirements: ['id' => '\d+'])]
-<<<<<<< HEAD
     #[IsGranted('ROLE_USER')]
-=======
->>>>>>> origin/HEDI_WEB1
     public function share(
         Request $request,
         Post $post,
@@ -463,7 +412,6 @@ final class ForumController extends AbstractController
         UserRepository $userRepository,
         #[CurrentUser] ?User $viewer,
     ): RedirectResponse {
-<<<<<<< HEAD
         $returnTo = $this->safeReturnPath(
             (string) $request->request->get('return_to', ''),
             $this->generateUrl('app_forum_show', ['id' => $post->getId()])
@@ -497,14 +445,6 @@ final class ForumController extends AbstractController
             $this->addFlash('error', 'Selectionnez au moins un destinataire.');
 
             return $this->redirect($returnTo);
-=======
-        $receiverIds = $request->request->all('receiver_ids');
-        $receiverIds = array_values(array_unique(array_filter(array_map('intval', is_array($receiverIds) ? $receiverIds : []), static fn (int $id): bool => $id > 0)));
-        if ($receiverIds === []) {
-            $this->addFlash('error', 'Selectionnez au moins un destinataire.');
-
-            return $this->redirect($this->safeReturnPath((string) $request->request->get('return_to', ''), $this->generateUrl('app_forum_show', ['id' => $post->getId()])));
->>>>>>> origin/HEDI_WEB1
         }
 
         $result = $forumService->sharePost(
@@ -514,7 +454,6 @@ final class ForumController extends AbstractController
             trim((string) $request->request->get('share_note', ''))
         );
 
-<<<<<<< HEAD
         if (($result['sharedCount'] ?? 0) > 0) {
             $this->addFlash(
                 'success',
@@ -531,22 +470,6 @@ final class ForumController extends AbstractController
         }
 
         return $this->redirect($returnTo);
-=======
-        if ($result['sharedCount'] > 0) {
-            $this->addFlash('success', $result['sharedCount'] > 1
-                ? sprintf('Publication partagee avec succes a %d utilisateurs.', $result['sharedCount'])
-                : 'Publication partagee avec succes.'
-            );
-        }
-
-        if ($result['errors'] !== []) {
-            $this->addFlash('error', implode(' ', array_slice($result['errors'], 0, 2)));
-        } elseif (0 === $result['sharedCount']) {
-            $this->addFlash('error', 'Impossible de partager cette publication.');
-        }
-
-        return $this->redirect($this->safeReturnPath((string) $request->request->get('return_to', ''), $this->generateUrl('app_forum_show', ['id' => $post->getId()])));
->>>>>>> origin/HEDI_WEB1
     }
 
     private function renderIndexPage(
@@ -569,26 +492,16 @@ final class ForumController extends AbstractController
         ]);
     }
 
-<<<<<<< HEAD
     private function canManagePost(Post $post, ?User $viewer): bool
     {
         return $viewer instanceof User
             && ((int) $viewer->getId() === (int) $post->getUser()?->getId() || $this->isGranted('ROLE_ADMIN'));
-=======
-    private function canManagePost(Post $post, User $viewer): bool
-    {
-        return (int) $viewer->getId() === (int) $post->getUser()?->getId() || $this->isGranted('ROLE_ADMIN');
->>>>>>> origin/HEDI_WEB1
     }
 
     private function safeReturnPath(string $candidate, string $fallback): string
     {
         $candidate = trim($candidate);
-<<<<<<< HEAD
         if ($candidate === '' || !str_starts_with($candidate, '/') || preg_match('#^https?://#i', $candidate)) {
-=======
-        if ('' === $candidate || !str_starts_with($candidate, '/') || preg_match('#^https?://#i', $candidate)) {
->>>>>>> origin/HEDI_WEB1
             return $fallback;
         }
 
@@ -607,11 +520,7 @@ final class ForumController extends AbstractController
     private function buildCommentsAnchorUrl(int $postId): string
     {
         if ($postId > 0) {
-<<<<<<< HEAD
             return $this->generateUrl('app_forum_show', ['id' => $postId]) . '#forum-comments-' . $postId;
-=======
-            return $this->generateUrl('app_forum_show', ['id' => $postId]).'#forum-comments-'.$postId;
->>>>>>> origin/HEDI_WEB1
         }
 
         return $this->generateUrl('app_forum_index');

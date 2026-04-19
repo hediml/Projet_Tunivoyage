@@ -25,10 +25,6 @@ class CategorieType extends AbstractType
     {
         $resolver->setDefaults([
             'data_class' => Categorie::class,
-<<<<<<< HEAD
-=======
-            'attr' => ['novalidate' => 'novalidate'],
->>>>>>> origin/HEDI_WEB1
         ]);
     }
 }

@@ -19,10 +19,7 @@ class PostType extends AbstractType
         $builder
             ->add('content', TextareaType::class, [
                 'label' => false,
-<<<<<<< HEAD
                 'empty_data' => '',
-=======
->>>>>>> origin/HEDI_WEB1
                 'attr' => [
                     'rows' => $options['rows'],
                     'placeholder' => $options['placeholder'],

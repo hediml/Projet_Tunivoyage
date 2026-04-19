@@ -3,7 +3,6 @@
 {% block title %}Mes reclamations{% endblock %}
 
 {% block body %}
-<<<<<<< HEAD
     <div class="module-harmony module-reclamation">
         <section class="section-head">
             <div>
@@ -56,51 +55,5 @@
             <strong>TuniVoyage unifie destinations, boutique, forum, reservations et gestion interne dans la meme interface.</strong>
             <span>Ecotourisme - Camping - Randonnee - Sejours geres localement</span>
         </div>
-=======
-    <section class="section-head">
-        <div>
-            <span class="eyebrow">Reclamations</span>
-            <h1>Mes reclamations</h1>
-        </div>
-        <a class="btn btn-primary" href="{{ path('app_reclamation_client_new') }}">Nouvelle reclamation</a>
-    </section>
-
-    <div class="panel">
-        <table class="data-table">
-            <thead>
-            <tr>
-                <th>ID</th>
-                <th>Type</th>
-                <th>Date</th>
-                <th>Statut</th>
-                <th>Reponse admin</th>
-                <th>Actions</th>
-            </tr>
-            </thead>
-            <tbody>
-            {% for reclamation in reclamations %}
-                <tr>
-                    <td>{{ reclamation.id }}</td>
-                    <td>{{ reclamation.type }}</td>
-                    <td>{{ reclamation.dateEnvoi ? reclamation.dateEnvoi|date('d/m/Y H:i') : '-' }}</td>
-                    <td><span class="pill">{{ reclamation.statutLabel }}</span></td>
-                    <td>{{ reclamation.reponseAdmin ? reclamation.reponseAdmin|length > 80 ? reclamation.reponseAdmin|slice(0, 80) ~ '...' : reclamation.reponseAdmin : '-' }}</td>
-                    <td class="action-row">
-                        <a class="btn btn-secondary btn-small" href="{{ path('app_reclamation_client_show', {'id': reclamation.id}) }}">Voir</a>
-                        <a class="btn btn-secondary btn-small" href="{{ path('app_reclamation_client_edit', {'id': reclamation.id}) }}">Modifier</a>
-                        <form method="post" action="{{ path('app_reclamation_client_delete', {'id': reclamation.id}) }}" onsubmit="return confirm('Supprimer cette reclamation ?');">
-                            <input type="hidden" name="_token" value="{{ csrf_token('delete_reclamation') }}">
-                            <button class="btn btn-danger btn-small">Supprimer</button>
-                        </form>
-                    </td>
-                </tr>
-            {% else %}
-                <tr>
-                    <td colspan="6" class="empty-cell">Aucune reclamation enregistree.</td>
-                </tr>
-            {% endfor %}
-            </tbody>
-        </table>
->>>>>>> origin/HEDI_WEB1
     </div>
 {% endblock %}

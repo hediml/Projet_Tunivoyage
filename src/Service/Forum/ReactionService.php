@@ -3,11 +3,7 @@
 namespace App\Service\Forum;
 
 use App\Entity\Forum\Reaction;
-<<<<<<< HEAD
 use App\Entity\Utilisateur\User;
-=======
-use App\Entity\User;
->>>>>>> origin/HEDI_WEB1
 use App\Repository\Forum\ReactionRepository;
 use Doctrine\ORM\EntityManagerInterface;
 

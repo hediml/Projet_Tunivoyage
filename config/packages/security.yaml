@@ -1,25 +1,12 @@
 security:
     password_hashers:
-<<<<<<< HEAD
         App\Entity\Utilisateur\User:
             algorithm: auto
-=======
-        legacy_plaintext:
-            algorithm: plaintext
-        App\Entity\User:
-            algorithm: auto
-            migrate_from:
-                - legacy_plaintext
->>>>>>> origin/HEDI_WEB1
 
     providers:
         app_user_provider:
             entity:
-<<<<<<< HEAD
                 class: App\Entity\Utilisateur\User
-=======
-                class: App\Entity\User
->>>>>>> origin/HEDI_WEB1
                 property: email
 
     firewalls:
@@ -29,7 +16,6 @@ security:
         main:
             lazy: true
             provider: app_user_provider
-<<<<<<< HEAD
             form_login:
                 login_path: app_login
                 check_path: app_login
@@ -37,9 +23,6 @@ security:
                 password_parameter: _password
                 default_target_path: app_home
                 always_use_default_target_path: false
-=======
-            custom_authenticator: App\Security\LoginFormAuthenticator
->>>>>>> origin/HEDI_WEB1
             logout:
                 path: app_logout
                 target: app_login
@@ -48,7 +31,6 @@ security:
         ROLE_ADMIN: ROLE_USER
 
     access_control:
-<<<<<<< HEAD
         - { path: ^/admin, roles: ROLE_ADMIN }
         - { path: ^/(forum|messages), roles: ROLE_USER }
         - { path: ^/(mes-favoris|mes-reservations|profil|calendrier-voyages), roles: ROLE_USER }
@@ -56,9 +38,6 @@ security:
         - { path: ^/verify, roles: PUBLIC_ACCESS }
         - { path: ^/register, roles: PUBLIC_ACCESS }
         - { path: ^/login, roles: PUBLIC_ACCESS }
-=======
-        - { path: ^/(forum|messages), roles: ROLE_USER }
->>>>>>> origin/HEDI_WEB1
 
 when@test:
     security:

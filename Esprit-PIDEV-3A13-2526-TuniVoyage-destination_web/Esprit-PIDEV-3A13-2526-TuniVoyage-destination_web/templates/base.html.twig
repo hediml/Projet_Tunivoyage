@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}TuniVoyage{% endblock %}</title>
+    <link rel="stylesheet" href="{{ asset('styles/app.css') }}">
+    <style>
+        /* MESSENGER GRID SYSTEM - UNIVERSAL FORCE */
+        .messages-layout {
+            display: grid !important;
+            grid-template-columns: 360px 1fr !important;
+            height: calc(100vh - 160px) !important;
+            min-height: 600px !important;
+            background: #fff !important;
+            border: 1px solid #e1e8ed !important;
+            overflow: hidden !important;
+            margin: 20px 0 !important;
+            border-radius: 12px !important;
+        }
+        .messages-sidebar {
+            border-right: 1px solid #e1e8ed !important;
+            display: flex !important;
+            flex-direction: column !important;
+            height: 100% !important;
+            background: #fdfdfd !important;
+        }
+        .messages-thread-panel {
+            display: flex !important;
+            flex-direction: column !important;
+            height: 100% !important;
+            background: #fff !important;
+        }
+    </style>
+</head>
+{% set is_admin_area = app.request.pathInfo starts with '/admin' %}
+{% set is_authenticated = legacy_auth.isAuthenticated() %}
+{% set is_admin = legacy_auth.isAdmin() %}
+{% set login_url = legacy_auth.getLoginUrl(app.request.requestUri) %}
+{% set profile_photo_url = legacy_auth.getProfilePhotoUrl() %}
+{% set profile_name = legacy_auth.getUsername() ?: 'Utilisateur' %}
+{% set profile_email = legacy_auth.getEmail() %}
+<body class="{{ is_admin_area ? 'admin-body' : 'client-body' }}">
+<header class="site-header {{ is_admin_area ? 'site-header-admin' : 'site-header-client' }}">
+    <div class="container header-inner">
+        <a class="brand" href="{{ is_admin_area ? legacy_auth.getAdminUrl() : legacy_auth.getPath() }}">
+            <span class="brand-copy">
+                <strong>TuniVoyage</strong>
+                <small>{{ is_admin_area ? 'Gestion voyages, reservations et communaute' : 'Destinations, reservations et communaute' }}</small>
+            </span>
+        </a>
+
+        <nav class="site-nav">
+            {% if is_admin_area %}
+                <a href="{{ legacy_auth.getAdminUrl() }}">Dashboard</a>
+                <a href="{{ path('app_destination_index') }}">Destinations</a>
+                <a href="{{ path('app_reservation_index') }}">Reservations</a>
+                <a href="{{ path('app_type_destination_index') }}">Types</a>
+                <a href="{{ legacy_auth.getPath('admin/users') }}">Utilisateurs</a>
+                <a href="{{ legacy_auth.getPath('index.php?action=admin_forum_posts') }}">Forum</a>
+                <a href="{{ legacy_auth.getPath('index.php?action=admin_messages') }}">Messages</a>
+                <a href="{{ legacy_auth.getPath() }}">Voir le site</a>
+            {% else %}
+                <a href="{{ legacy_auth.getPath() }}">Accueil</a>
+                <a href="{{ path('app_client_destination_index') }}">Destinations</a>
+                <a href="{{ path('app_boutique_client_index') }}">Boutique</a>
+                {% if is_authenticated %}
+                    <a href="{{ path('app_client_my_reservations') }}">Reservations</a>
+                {% endif %}
+                <a href="{{ path('app_client_calendar') }}">Calendrier</a>
+                <a href="{{ path('app_chatbot') }}">Chatbot IA</a>
+                <a href="{{ legacy_auth.getForumUrl() }}">Forum</a>
+                {% if is_authenticated %}
+                    <a href="{{ legacy_auth.getMessagesUrl() }}">Messages</a>
+                    <a href="{{ legacy_auth.getProfileUrl() }}">Mon profil</a>
+                {% endif %}
+                {% if is_admin %}
+                    <a href="{{ legacy_auth.getAdminUrl() }}">Administration</a>
+                {% endif %}
+            {% endif %}
+        </nav>
+
+        <div class="header-user">
+            {% if is_authenticated %}
+                <a class="header-profile-link" href="{{ legacy_auth.getProfileUrl() }}">
+                    {% if profile_photo_url %}
+                        <img class="header-avatar" src="{{ profile_photo_url }}" alt="{{ profile_name }}">
+                    {% else %}
+                        <span class="header-avatar header-avatar-fallback">{{ profile_name|slice(0, 1)|upper }}</span>
+                    {% endif %}
+                    <span class="header-profile-text">
+                        <strong>{{ profile_name }}</strong>
+                        <small>{{ profile_email ?: (is_admin ? 'Administrateur TuniVoyage' : 'Client TuniVoyage') }}</small>
+                    </span>
+                </a>
+                <a class="btn btn-danger btn-small" href="{{ legacy_auth.getLogoutUrl() }}">Deconnexion</a>
+            {% else %}
+                <a class="btn btn-secondary btn-small" href="{{ login_url }}">Connexion</a>
+                <a class="btn btn-primary btn-small" href="{{ legacy_auth.getPath('register/') }}">Inscription</a>
+            {% endif %}
+        </div>
+    </div>
+</header>
+
+<main class="container page-shell">
+    {% for label, messages in app.flashes %}
+        {% for message in messages %}
+            <script>
+                window.alert({{ message|json_encode|raw }});
+            </script>
+        {% endfor %}
+    {% endfor %}
+
+    {% block body %}{% endblock %}
+</main>
+{% block javascripts %}{% endblock %}
+</body>
+</html>
+

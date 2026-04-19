@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ order.reference ?: ('CMD-' ~ order.id) }}</title>
+    <style>
+        body {
+            font-family: DejaVu Sans, sans-serif;
+            color: #1d2939;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        h1, h2, h3 {
+            margin: 0 0 8px;
+        }
+
+        .header {
+            margin-bottom: 24px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #d0d5dd;
+        }
+
+        .muted {
+            color: #667085;
+        }
+
+        .grid {
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        .grid td {
+            width: 50%;
+            vertical-align: top;
+            padding: 6px 0;
+        }
+
+        table.lines {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        table.lines th,
+        table.lines td {
+            border: 1px solid #d0d5dd;
+            padding: 8px;
+            text-align: left;
+        }
+
+        table.lines th {
+            background: #f2f4f7;
+        }
+
+        .totals {
+            margin-top: 18px;
+            width: 100%;
+        }
+
+        .totals td {
+            padding: 6px 0;
+        }
+
+        .totals .label {
+            text-align: right;
+            padding-right: 12px;
+        }
+
+        .totals .value {
+            width: 140px;
+            text-align: right;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>TuniVoyage</h1>
+        <div class="muted">Recapitulatif de commande PDF</div>
+    </div>
+
+    <table class="grid">
+        <tr>
+            <td>
+                <h3>Commande</h3>
+                <div><strong>Reference:</strong> {{ order.reference ?: ('CMD-' ~ order.id) }}</div>
+                <div><strong>Date:</strong> {{ order.dateCommande ? order.dateCommande|date('d/m/Y H:i') : '-' }}</div>
+                <div><strong>Statut:</strong> {{ order.statutLabel }}</div>
+                <div><strong>Paiement:</strong> {{ order.modePaiement ?: '-' }}</div>
+            </td>
+            <td>
+                <h3>Client</h3>
+                <div><strong>Nom:</strong> {{ order.nom }} {{ order.prenom }}</div>
+                <div><strong>CIN:</strong> {{ order.cin ?: '-' }}</div>
+                <div><strong>Email:</strong> {{ order.email ?: '-' }}</div>
+                <div><strong>Telephone:</strong> {{ order.telephone ?: '-' }}</div>
+                <div><strong>Livraison:</strong> {{ order.localisation }}</div>
+            </td>
+        </tr>
+    </table>
+
+    <h3>Produits</h3>
+    <table class="lines">
+        <thead>
+            <tr>
+                <th>Produit</th>
+                <th>Quantite</th>
+                <th>Prix unitaire</th>
+                <th>Sous-total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for line in order.lignes %}
+                <tr>
+                    <td>{{ line.materiel ? line.materiel.nom : '-' }}</td>
+                    <td>{{ line.quantite }}</td>
+                    <td>{{ line.prixUnitaire|number_format(2, '.', ' ') }} DT</td>
+                    <td>{{ line.sousTotal|number_format(2, '.', ' ') }} DT</td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="4">Aucune ligne de commande.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <table class="totals">
+        <tr>
+            <td class="label">Montant HT</td>
+            <td class="value">{{ order.montantHT|number_format(2, '.', ' ') }} DT</td>
+        </tr>
+        <tr>
+            <td class="label">TVA</td>
+            <td class="value">{{ order.montantTVA|number_format(2, '.', ' ') }} DT</td>
+        </tr>
+        <tr>
+            <td class="label">Frais de livraison</td>
+            <td class="value">{{ order.fraisLivraison|number_format(2, '.', ' ') }} DT</td>
+        </tr>
+        <tr>
+            <td class="label">Total TTC</td>
+            <td class="value">{{ order.montantTTC|number_format(2, '.', ' ') }} DT</td>
+        </tr>
+    </table>
+</body>
+</html>

@@ -1,0 +1,64 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Confirmation commande{% endblock %}
+
+{% block body %}
+    <section class="section-head">
+        <div>
+            <span class="eyebrow">Boutique</span>
+            <h1>Commande confirmee</h1>
+            <p>Votre commande a ete enregistree avec succes dans le projet web, en reprenant le metier simple de confirmation du projet source.</p>
+        </div>
+        <div class="action-row">
+            <a class="btn btn-soft" href="{{ path('app_boutique_client_cart') }}">Panier ({{ cart_count|default(0) }})</a>
+            <a class="btn btn-secondary" href="{{ path('app_boutique_client_history') }}">Mes commandes</a>
+            <a class="btn btn-secondary" href="{{ path('app_boutique_client_order_pdf', {'id': order.id}) }}">Exporter PDF</a>
+            <a class="btn btn-primary" href="{{ path('app_boutique_client_index') }}">Retour boutique</a>
+        </div>
+    </section>
+
+    <div class="dashboard-grid">
+        <article class="panel">
+            <h2>{{ order.reference ?: 'CMD-' ~ order.id }}</h2>
+            <div class="dashboard-list">
+                <div><strong>Date:</strong> <span>{{ order.dateCommande ? order.dateCommande|date('d/m/Y H:i') : '-' }}</span></div>
+                <div><strong>Statut:</strong> <span>{{ order.statutLabel }}</span></div>
+                <div><strong>Client:</strong> <span>{{ order.nom }} {{ order.prenom }}</span></div>
+                <div><strong>Livraison:</strong> <span>{{ order.localisation }}</span></div>
+                <div><strong>Email:</strong> <span>{{ order.email ?: '-' }}</span></div>
+                <div><strong>Paiement:</strong> <span>{{ order.modePaiement ?: '-' }}</span></div>
+            </div>
+        </article>
+
+        <article class="panel">
+            <h2>Lignes de commande</h2>
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th>Produit</th>
+                    <th>Quantite</th>
+                    <th>Prix unitaire</th>
+                    <th>Sous-total</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for line in order.lignes %}
+                    <tr>
+                        <td>{{ line.materiel ? line.materiel.nom : '-' }}</td>
+                        <td>{{ line.quantite }}</td>
+                        <td>{{ line.prixUnitaire|number_format(2, '.', ' ') }} DT</td>
+                        <td>{{ line.sousTotal|number_format(2, '.', ' ') }} DT</td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="4" class="empty-cell">Aucune ligne de commande.</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            <div class="meta-line" style="margin-top: 18px;">
+                <strong>Total TTC:</strong> {{ order.montantTTC|number_format(2, '.', ' ') }} DT
+            </div>
+        </article>
+    </div>
+{% endblock %}

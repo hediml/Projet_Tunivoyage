@@ -1,0 +1,339 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ destination.nom }}{% endblock %}
+
+{% block body %}
+    {% set is_authenticated = legacy_auth.isAuthenticated() %}
+    {% set login_url = legacy_auth.getLoginUrl(app.request.requestUri) %}
+    <section class="section-head">
+        <div>
+            <span class="eyebrow">{{ destination.typeDestination ? destination.typeDestination.nom : 'Sans type' }}</span>
+            <h1>{{ destination.nom }}</h1>
+        </div>
+        <div class="action-row">
+            <a class="btn btn-secondary" href="{{ path('app_client_destination_index') }}">Retour</a>
+            {% if is_authenticated %}
+                <button class="btn btn-secondary btn-small {{ is_favorite ? 'is-favorite-active' : '' }}"
+                        type="button"
+                        data-url="{{ path('app_client_toggle_favorite', {'id': destination.id}) }}"
+                        data-id="{{ destination.id }}"
+                        data-favorite-button
+                        aria-pressed="{{ is_favorite ? 'true' : 'false' }}">
+                    {{ is_favorite ? 'Retirer des favoris' : 'Ajouter aux favoris' }}
+                </button>
+                <a class="btn btn-primary" href="{{ path('app_client_reservation_new', {'destination': destination.id}) }}">Reserver</a>
+            {% else %}
+                <a class="btn btn-primary" href="{{ login_url }}">Connexion</a>
+            {% endif %}
+        </div>
+    </section>
+
+    <div class="hero">
+        <div>
+            <div class="pill-row">
+                <span class="pill">{{ destination.region }}</span>
+                <span class="pill pill-soft">{{ destination.difficulte }}</span>
+                <span class="pill pill-soft">{{ destination.statut }}</span>
+                <span class="pill pill-soft">{{ destination.note is not null ? destination.note ~ '/5' : 'Sans avis' }}</span>
+            </div>
+            <p>{{ destination.description }}</p>
+            <div class="form-grid">
+                <div><strong>Ville:</strong> {{ destination.ville }}</div>
+                <div><strong>Adresse:</strong> {{ destination.adresse }}</div>
+                <div><strong>Date:</strong> {{ destination.dateVoyage ? destination.dateVoyage|date('d/m/Y H:i') : 'A definir' }}</div>
+                <div><strong>Duree:</strong> {{ destination.duree }}</div>
+                <div><strong>Note:</strong> {{ destination.note is not null ? destination.note : 'Non notee' }}</div>
+            </div>
+        </div>
+        <div class="trip-image">
+            {% if destination.image %}
+                <img src="{{ destination.image starts with 'http' ? destination.image : asset('uploads/destinations/' ~ destination.image) }}" alt="{{ destination.nom }}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                <div class="trip-placeholder" style="display:none;">TuniVoyage</div>
+            {% else %}
+                <div class="trip-placeholder">TuniVoyage</div>
+            {% endif %}
+        </div>
+    </div>
+
+    <section class="section-head">
+        <div>
+            <span class="eyebrow">Infos en direct</span>
+            <h2>Meteo et localisation</h2>
+        </div>
+    </section>
+
+    <div class="dashboard-grid">
+        <article class="panel live-panel">
+            <div class="live-panel__header">
+                <h3>Meteo actuelle</h3>
+                <button type="button" class="btn btn-secondary btn-small" id="weather-refresh-button">Actualiser</button>
+            </div>
+            <div id="weather-widget" class="weather-widget" data-weather-url="{{ path('app_client_destination_weather', {'id': destination.id}) }}">
+                <p class="weather-widget__status">Chargement de la meteo...</p>
+            </div>
+        </article>
+
+        <article class="panel live-panel">
+            <div class="live-panel__header">
+                <h3>Carte interactive</h3>
+            </div>
+            <div class="form-grid">
+                <div>
+                    <input type="text" id="map-search-input" value="{{ destination.adresse }}, {{ destination.ville }}, {{ destination.region }}" placeholder="Rechercher un lieu ou une adresse">
+                </div>
+                <div>
+                    <button type="button" class="btn btn-primary btn-small" id="map-search-button">Rechercher</button>
+                </div>
+            </div>
+            <div id="destination-map"
+                 class="destination-map"
+                 data-location-query="{{ destination.adresse }}, {{ destination.ville }}, {{ destination.region }}, Tunisie"
+                 data-destination-name="{{ destination.nom }}"
+                 data-destination-city="{{ destination.ville }}"
+                 data-destination-region="{{ destination.region }}"></div>
+            <p class="map-status" id="map-status">Recherche de la localisation...</p>
+        </article>
+    </div>
+
+    <section class="section-head">
+        <div>
+            <span class="eyebrow">Avis clients</span>
+            <h2>Notes et commentaires</h2>
+        </div>
+    </section>
+
+    <div class="dashboard-grid">
+        <article class="panel">
+            <h3>Moyenne</h3>
+            <div class="rating-summary">
+                <strong>{{ destination.note is not null ? destination.note ~ '/5' : '--' }}</strong>
+                <span>{{ avis_list|length }} avis</span>
+            </div>
+        </article>
+
+        <article class="panel">
+            <h3>Laisser un avis</h3>
+            {% if is_authenticated and can_review %}
+                {{ form_start(avis_form, {'attr': {'class': 'entity-form'}}) }}
+                    <div class="rating-choice-row">
+                        {% for child in avis_form.note %}
+                            <label class="star-option">
+                                {{ form_widget(child) }}
+                                <span>{{ child.vars.label }} / 5</span>
+                            </label>
+                        {% endfor %}
+                    </div>
+                    {{ form_errors(avis_form.note) }}
+                    <div class="form-grid one-col">
+                        <div>
+                            {{ form_label(avis_form.commentaire) }}
+                            {{ form_widget(avis_form.commentaire) }}
+                            {{ form_errors(avis_form.commentaire) }}
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button class="btn btn-primary" type="submit">Enregistrer mon avis</button>
+                    </div>
+                {{ form_end(avis_form) }}
+            {% else %}
+                <p>Connectez-vous pour ajouter votre note et votre commentaire.</p>
+            {% endif %}
+        </article>
+    </div>
+
+    <div class="card-grid">
+        {% for avis in avis_list %}
+            <article class="trip-card">
+                <div class="trip-body">
+                    <div class="pill-row">
+                        <span class="pill">{{ avis.user.username }}</span>
+                        <span class="pill pill-soft">{{ avis.note }}/5</span>
+                        <span class="pill pill-soft">{{ avis.createdAt ? avis.createdAt|date('d/m/Y') : '-' }}</span>
+                    </div>
+                    <p>{{ avis.commentaire ?: 'Aucun commentaire detaille.' }}</p>
+                </div>
+            </article>
+        {% else %}
+            <article class="empty-state">
+                <h3>Aucun avis pour le moment</h3>
+                <p>Soyez le premier client a partager votre experience.</p>
+            </article>
+        {% endfor %}
+    </div>
+{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    <script>
+        (() => {
+            const weatherWidget = document.getElementById('weather-widget');
+            const weatherRefreshButton = document.getElementById('weather-refresh-button');
+            const mapElement = document.getElementById('destination-map');
+            const mapSearchInput = document.getElementById('map-search-input');
+            const mapSearchButton = document.getElementById('map-search-button');
+            const mapStatus = document.getElementById('map-status');
+            const favoriteButton = document.querySelector('[data-favorite-button]');
+            let map = null;
+            let markerLayer = null;
+
+            const renderWeather = (payload) => {
+                if (!weatherWidget) {
+                    return;
+                }
+
+                const weather = payload.weather;
+                const location = payload.location;
+                weatherWidget.innerHTML = `
+                    <div class="weather-widget__top">
+                        <div>
+                            <strong>${weather.temperature ?? '--'}&deg;C</strong>
+                            <span>${weather.description ?? 'Conditions variables'}</span>
+                        </div>
+                        <div class="weather-widget__mini">Aujourd'hui</div>
+                    </div>
+                    <div class="weather-widget__grid">
+                        <div><span>Humidite</span><strong>${weather.humidity ?? '--'}%</strong></div>
+                        <div><span>Vent</span><strong>${weather.wind ?? '--'} km/h</strong></div>
+                        <div><span>Min</span><strong>${weather.min ?? '--'}&deg;C</strong></div>
+                        <div><span>Max</span><strong>${weather.max ?? '--'}&deg;C</strong></div>
+                    </div>
+                    <p class="weather-widget__location">${location.label}</p>
+                `;
+
+                updateMapView({
+                    latitude: location.latitude,
+                    longitude: location.longitude,
+                    label: location.label
+                }, true);
+            };
+
+            const loadWeather = async () => {
+                if (!weatherWidget) {
+                    return;
+                }
+
+                weatherWidget.innerHTML = '<p class="weather-widget__status">Chargement de la meteo...</p>';
+
+                try {
+                    const response = await fetch(weatherWidget.dataset.weatherUrl, {
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                    });
+                    const payload = await response.json();
+
+                    if (!response.ok) {
+                        throw new Error(payload.error || 'weather_error');
+                    }
+
+                    renderWeather(payload);
+                } catch (error) {
+                    weatherWidget.innerHTML = '<p class="weather-widget__status">Meteo indisponible pour le moment.</p>';
+                }
+            };
+
+            favoriteButton?.addEventListener('click', async () => {
+                try {
+                    const response = await fetch(favoriteButton.dataset.url, {
+                        method: 'POST',
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                    });
+                    const payload = await response.json();
+
+                    if (!response.ok || !payload.success) {
+                        throw new Error(payload.error || 'favorite_error');
+                    }
+
+                    const active = payload.action === 'added';
+                    favoriteButton.classList.toggle('is-favorite-active', active);
+                    favoriteButton.setAttribute('aria-pressed', active ? 'true' : 'false');
+                    favoriteButton.textContent = active ? 'Retirer des favoris' : 'Ajouter aux favoris';
+                } catch (error) {
+                    window.alert('Impossible de mettre a jour les favoris pour le moment.');
+                }
+            });
+
+            if (!mapElement || typeof L === 'undefined') {
+                weatherRefreshButton?.addEventListener('click', loadWeather);
+                loadWeather();
+                return;
+            }
+
+            map = L.map(mapElement, {
+                zoomControl: true,
+                scrollWheelZoom: true
+            }).setView([36.8065, 10.1815], 6);
+
+            markerLayer = L.layerGroup().addTo(map);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19,
+                attribution: '&copy; OpenStreetMap'
+            }).addTo(map);
+
+            L.control.scale({ imperial: false }).addTo(map);
+
+            const updateMapView = (result, focusOnCity = false) => {
+                if (!map || !markerLayer || !result) {
+                    return;
+                }
+
+                markerLayer.clearLayers();
+                const marker = L.marker([result.latitude, result.longitude]).addTo(markerLayer);
+                const popupLabel = result.label || `${mapElement.dataset.destinationName}, ${mapElement.dataset.destinationCity}`;
+
+                marker.bindPopup(`
+                    <strong>${mapElement.dataset.destinationName || 'Destination'}</strong><br>
+                    <span>${popupLabel}</span>
+                `).openPopup();
+
+                const zoomLevel = focusOnCity ? 13 : 11;
+                map.flyTo([result.latitude, result.longitude], zoomLevel, {
+                    animate: true,
+                    duration: 1.2
+                });
+                window.setTimeout(() => map.invalidateSize(), 250);
+                mapStatus.textContent = popupLabel;
+            };
+
+            const searchLocation = async (query) => {
+                mapStatus.textContent = 'Recherche en cours...';
+
+                try {
+                    const response = await fetch(`{{ path('app_location_search') }}?q=${encodeURIComponent(query)}`, {
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                    });
+                    const payload = await response.json();
+                    const result = payload.results?.[0];
+
+                    if (!result) {
+                        throw new Error('location_not_found');
+                    }
+
+                    updateMapView(result);
+                } catch (error) {
+                    mapStatus.textContent = 'Impossible de trouver ce lieu.';
+                }
+            };
+
+            mapSearchButton?.addEventListener('click', () => {
+                searchLocation(mapSearchInput?.value || mapElement.dataset.locationQuery || '');
+            });
+
+            mapSearchInput?.addEventListener('keydown', (event) => {
+                if (event.key === 'Enter') {
+                    event.preventDefault();
+                    searchLocation(mapSearchInput.value);
+                }
+            });
+
+            window.setTimeout(() => map.invalidateSize(), 100);
+            searchLocation(`${mapElement.dataset.destinationCity || ''}, ${mapElement.dataset.destinationRegion || ''}, Tunisie`);
+            weatherRefreshButton?.addEventListener('click', loadWeather);
+            loadWeather();
+        })();
+    </script>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes Destinations Favorites - TuniVoyage{% endblock %}
+
+{% block body %}
+<section class="favorites-showcase">
+    <div class="favorites-showcase__header">
+        <h1>Favorite Destinations</h1>
+    </div>
+
+    {% if destinations is empty %}
+        <div class="favorites-studio__empty">
+            <span class="favorites-empty-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="currentColor" focusable="false">
+                    <path d="M16.5 3c-1.64 0-3.2.72-4.28 1.93L12 5.2l-.22-.27A5.53 5.53 0 0 0 7.5 3 5.5 5.5 0 0 0 2 8.5c0 3.36 2.69 6.02 6.76 9.67L12 21.1l3.24-2.93C19.31 14.52 22 11.86 22 8.5A5.5 5.5 0 0 0 16.5 3Zm-8 16.1-.05-.05C4.61 15.59 3 13.48 3 8.5A4.5 4.5 0 0 1 7.5 4c1.34 0 2.63.6 3.48 1.63L12 6.88l1.02-1.25A4.5 4.5 0 0 1 16.5 4 4.5 4.5 0 0 1 21 8.5c0 4.98-1.61 7.09-5.45 10.55l-.05.05L12 20.3l-3.5-3.2ZM5.7 6.4l12 12-.7.7-12-12 .7-.7Z"/>
+                </svg>
+            </span>
+            <h2>No favorites yet</h2>
+            <p>Browse the destination list and tap the heart to build your personal collection.</p>
+        </div>
+    {% else %}
+        <div class="favorites-showcase__grid" id="favorites-container">
+            {% for destination in destinations %}
+                <article class="favorite-tile" id="fav-card-{{ destination.id }}">
+                    <a class="favorite-tile__link" href="{{ path('app_client_destination_show', {'id': destination.id}) }}">
+                        {% if destination.image %}
+                            <img src="{{ destination.image starts with 'http' ? destination.image : asset('uploads/destinations/' ~ destination.image) }}" alt="{{ destination.nom }}">
+                        {% else %}
+                            <span class="favorites-placeholder-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" focusable="false">
+                                    <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                                    <circle cx="9" cy="10" r="1.5"></circle>
+                                    <path d="M21 16l-5.2-5.2a1 1 0 0 0-1.4 0L7 18"></path>
+                                </svg>
+                            </span>
+                        {% endif %}
+                    </a>
+                    <button class="btn btn-favorite btn-favorite-card active"
+                            type="button"
+                            data-url="{{ path('app_client_toggle_favorite', {'id': destination.id}) }}"
+                            data-id="{{ destination.id }}"
+                            data-favorite-button
+                            aria-pressed="true"
+                            title="Retirer des favoris">
+                        <span class="favorite-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="currentColor" focusable="false">
+                                <path d="M12 21.35 10.55 20.03C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35Z"/>
+                            </svg>
+                        </span>
+                    </button>
+                    <h3 class="favorite-tile__title">{{ destination.nom }}</h3>
+                </article>
+            {% endfor %}
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,100 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Materiels boutique{% endblock %}
+
+{% block body %}
+    <section class="section-head">
+        <div>
+            <span class="eyebrow">Boutique</span>
+            <h1>Gestion des materiels</h1>
+        </div>
+        <div class="action-row">
+            <a class="btn btn-secondary" style="background: #fdf2fa; border-color: #fce7f3; color: #c11574;" href="{{ path('app_boutique_admin_stock_advisor') }}">🪄 IA Conseiller Stock</a>
+            <a class="btn btn-secondary" href="{{ path('app_boutique_admin_category_index') }}">Categories</a>
+            <a class="btn btn-secondary" href="{{ path('app_boutique_admin_order_index') }}">Commandes</a>
+            <a class="btn btn-secondary" href="{{ path('app_boutique_admin_order_dashboard') }}">Dashboard ventes</a>
+            <a class="btn btn-primary" href="{{ path('app_boutique_admin_product_new') }}">Nouveau materiel</a>
+        </div>
+    </section>
+
+    {% include 'boutique/admin/_low_stock_alert.html.twig' %}
+
+    <div class="panel">
+        <form method="get" class="entity-form">
+            <div class="form-grid">
+                <div>
+                    <label for="search">Recherche</label>
+                    <input id="search" name="search" type="text" value="{{ filters.search }}" placeholder="Nom ou description">
+                </div>
+                <div>
+                    <label for="category">Categorie</label>
+                    <select id="category" name="category">
+                        <option value="0" {{ filters.category < 1 ? 'selected' : '' }}>Toutes les categories</option>
+                        {% for category in categories %}
+                            <option value="{{ category.id }}" {{ filters.category == category.id ? 'selected' : '' }}>{{ category.service }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button class="btn btn-primary" type="submit">Filtrer</button>
+                <a class="btn btn-secondary" href="{{ path('app_boutique_admin_product_index') }}">Reinitialiser</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="panel">
+        <table class="data-table">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Image</th>
+                <th>Nom</th>
+                <th>Categorie</th>
+                <th>Prix</th>
+                <th>Quantite</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for product in products %}
+                {% set image_path = '' %}
+                {% if product.image %}
+                    {% set image_path = product.image starts with 'http' or product.image starts with '/' ? product.image : asset(product.image|trim('/')) %}
+                {% endif %}
+                <tr>
+                    <td>{{ product.id }}</td>
+                    <td>
+                        {% if image_path %}
+                            <img src="{{ image_path }}" alt="{{ product.nom }}" style="width: 80px; height: 60px; object-fit: cover; border-radius: 12px;">
+                        {% else %}
+                            <span class="pill pill-soft">Sans image</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ product.nom }}</td>
+                    <td>{{ product.categorie ? product.categorie.service : '-' }}</td>
+                    <td>{{ product.prixLabel }}</td>
+                    <td>{{ product.quantite }}</td>
+                    <td class="action-row">
+                        <a class="btn btn-secondary btn-small" href="{{ path('app_boutique_admin_product_show', {'id': product.id}) }}">Voir</a>
+                        <a class="btn btn-secondary btn-small" href="{{ path('app_boutique_admin_product_edit', {'id': product.id}) }}">Modifier</a>
+                        <form method="post" action="{{ path('app_boutique_admin_product_delete', {'id': product.id}) }}" onsubmit="return confirm('Supprimer ce materiel ?');">
+                            <input type="hidden" name="_token" value="{{ csrf_token('delete_boutique_product') }}">
+                            <button class="btn btn-danger btn-small">Supprimer</button>
+                        </form>
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="7" class="empty-cell">Aucun materiel disponible.</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    {% include 'boutique/admin/_low_stock_notification_script.html.twig' %}
+{% endblock %}

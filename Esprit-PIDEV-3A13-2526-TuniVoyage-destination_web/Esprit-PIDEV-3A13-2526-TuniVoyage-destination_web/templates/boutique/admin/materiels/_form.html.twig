@@ -1,0 +1,40 @@
+{{ form_start(form, {'attr': {'class': 'entity-form'}}) }}
+    <div class="form-grid">
+        <div>
+            {{ form_label(form.nom) }}
+            {{ form_widget(form.nom) }}
+            {{ form_errors(form.nom) }}
+        </div>
+        <div>
+            {{ form_label(form.categorie) }}
+            {{ form_widget(form.categorie) }}
+            {{ form_errors(form.categorie) }}
+        </div>
+        <div class="form-grid one-col">
+            {{ form_label(form.description) }}
+            {{ form_widget(form.description) }}
+            {{ form_errors(form.description) }}
+        </div>
+        <div>
+            {{ form_label(form.prix) }}
+            {{ form_widget(form.prix) }}
+            {{ form_errors(form.prix) }}
+        </div>
+        <div>
+            {{ form_label(form.quantite) }}
+            {{ form_widget(form.quantite) }}
+            {{ form_errors(form.quantite) }}
+        </div>
+        <div class="form-grid one-col">
+            {{ form_label(form.imageFile) }}
+            {{ form_widget(form.imageFile) }}
+            {{ form_help(form.imageFile) }}
+            {{ form_errors(form.imageFile) }}
+        </div>
+    </div>
+
+    <div class="form-actions">
+        <button class="btn btn-primary">{{ button_label|default('Enregistrer') }}</button>
+        <a class="btn btn-secondary" href="{{ path('app_boutique_admin_product_index') }}">Retour</a>
+    </div>
+{{ form_end(form) }}

@@ -1,0 +1,4 @@
+<form method="post" action="{{ path('app_type_destination_delete', {'id': type_destination.id}) }}" onsubmit="return confirm('Supprimer ce type ?');">
+    <input type="hidden" name="_token" value="{{ csrf_token('delete_type_destination_' ~ type_destination.id) }}">
+    <button class="{{ button_class|default('btn btn-danger') }}">Supprimer</button>
+</form>

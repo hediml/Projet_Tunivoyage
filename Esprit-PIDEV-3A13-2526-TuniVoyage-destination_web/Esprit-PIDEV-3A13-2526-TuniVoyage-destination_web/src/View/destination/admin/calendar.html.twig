@@ -1,0 +1,78 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Calendrier des voyages (Admin){% endblock %}
+
+{% block body %}
+    <section class="section-head">
+        <div>
+            <span class="eyebrow">Administration</span>
+            <h1>Calendrier des voyages</h1>
+        </div>
+        <div class="action-row">
+            <a class="btn btn-secondary" href="{{ path('app_destination_calendar', {'month': prev|date('n'), 'year': prev|date('Y')}) }}">Mois precedent</a>
+            <a class="btn btn-primary" href="{{ path('app_destination_calendar', {'month': next|date('n'), 'year': next|date('Y')}) }}">Mois suivant</a>
+            <a class="btn btn-primary" href="{{ path('app_destination_new') }}">Nouvelle Destination</a>
+            <a class="btn btn-outline" href="{{ path('app_destination_index') }}">Retour Liste</a>
+        </div>
+    </section>
+
+    <div class="panel calendar-panel">
+        <div class="calendar-header">
+            <h2>{{ current|date('F Y')|title }}</h2>
+        </div>
+
+        <div class="calendar-grid">
+            {% for dayName in ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'] %}
+                <div class="calendar-weekday">{{ dayName }}</div>
+            {% endfor %}
+
+            {% set startOffset = current|date('N') - 1 %}
+            {% for i in 1..startOffset %}
+                <div class="calendar-cell calendar-empty"></div>
+            {% endfor %}
+
+            {% set daysInMonth = current|date('t') %}
+            {% for day in 1..daysInMonth %}
+                {% set dayKey = current|date('Y-m-') ~ '%02d'|format(day) %}
+                {% set dayTrips = attribute(calendar_days, dayKey)|default([]) %}
+                {% set cellStyle = '' %}
+                {% if dayTrips|length > 0 and dayTrips[0].image %}
+                    {% set dayImage = dayTrips[0].image starts with 'http' ? dayTrips[0].image : asset('uploads/destinations/' ~ dayTrips[0].image) %}
+                    {% set cellStyle = "background: url('" ~ dayImage ~ "') center/cover no-repeat; border: none; overflow: hidden;" %}
+                {% endif %}
+                <div class="calendar-cell {{ dayTrips ? 'calendar-has-trip' : '' }}" {% if cellStyle %}style="{{ cellStyle }}"{% endif %}>
+                    <strong>{{ day }}</strong>
+                    {% for trip in dayTrips %}
+                        <div class="calendar-trip-admin">
+                            <a class="calendar-trip" href="{{ path('app_destination_show', {'id': trip.id}) }}" style="margin:0; flex-grow: 1;">{{ trip.nom }}</a>
+                            <div style="display:flex; gap:0.25rem;">
+                                <a href="{{ path('app_destination_edit', {'id': trip.id, 'return_to': 'calendar'}) }}" title="Modifier" class="btn-icon" style="padding:0.2rem; background:white; border-radius:4px; color:#2c5282;">
+                                    &#9998;
+                                </a>
+                                <form method="post" action="{{ path('app_destination_delete', {'id': trip.id, 'return_to': 'calendar'}) }}" onsubmit="return confirm('Supprimer cette destination ?');" style="display:inline;">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('delete_destination') }}">
+                                    <button class="btn-icon" title="Supprimer" style="padding:0.2rem; background:white; border-radius:4px; color:#c53030; border:none; cursor:pointer;">
+                                        &#128465;
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+    
+    <style>
+        .calendar-trip-admin {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 0.25rem;
+            border-radius: 4px;
+            margin-bottom: 0.25rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+    </style>
+{% endblock %}

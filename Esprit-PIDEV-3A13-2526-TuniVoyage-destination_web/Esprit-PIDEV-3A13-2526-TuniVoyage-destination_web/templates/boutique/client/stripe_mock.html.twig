@@ -1,0 +1,181 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Stripe Checkout Simulation{% endblock %}
+
+{% block stylesheets %}
+    <style>
+        :root {
+            --stripe-blurple: #635bff;
+            --stripe-dark: #0a2540;
+            --stripe-gray: #425466;
+            --stripe-light-gray: #f6f9fc;
+        }
+
+        .stripe-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--stripe-light-gray);
+            padding: 20px;
+        }
+
+        .stripe-card {
+            background: white;
+            width: 100%;
+            max-width: 900px;
+            border-radius: 8px;
+            box-shadow: 0 50px 100px -20px rgba(50, 50, 93, 0.25), 0 30px 60px -30px rgba(0, 0, 0, 0.3);
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            overflow: hidden;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .stripe-summary {
+            background: white;
+            padding: 64px;
+            border-right: 1px solid #e6ebf1;
+        }
+
+        .stripe-payment {
+            background: white;
+            padding: 64px;
+        }
+
+        .stripe-badge {
+            display: inline-block;
+            background: var(--stripe-blurple);
+            color: white;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 4px;
+            margin-bottom: 24px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .stripe-amount {
+            font-size: 48px;
+            font-weight: 700;
+            color: var(--stripe-dark);
+            margin-bottom: 32px;
+        }
+
+        .stripe-label {
+            color: var(--stripe-gray);
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .stripe-input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #e6ebf1;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            font-size: 16px;
+            transition: border-color 0.2s;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+        }
+
+        .stripe-input:focus {
+            outline: none;
+            border-color: var(--stripe-blurple);
+            box-shadow: 0 0 0 1px var(--stripe-blurple);
+        }
+
+        .stripe-btn {
+            background-color: var(--stripe-blurple);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 4px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: filter 0.2s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .stripe-btn:hover {
+            filter: brightness(1.1);
+        }
+
+        .stripe-footer {
+            margin-top: 32px;
+            font-size: 12px;
+            color: var(--stripe-gray);
+            text-align: center;
+        }
+
+        .stripe-logo {
+            font-weight: 800;
+            font-size: 20px;
+            color: #635bff;
+            margin-bottom: 40px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .stripe-logo span {
+            color: #425466;
+            font-weight: 500;
+        }
+
+        @media (max-width: 768px) {
+            .stripe-card {
+                grid-template-columns: 1fr;
+            }
+            .stripe-summary, .stripe-payment {
+                padding: 32px;
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+    <div class="stripe-container">
+        <div class="stripe-card">
+            <div class="stripe-summary">
+                <div class="stripe-logo">
+                    TuniVoyage <span>Simulateur</span>
+                </div>
+                <div class="stripe-badge">Simulation Mode</div>
+                <div class="stripe-label">Payer TuniVoyage</div>
+                <div class="stripe-amount">Paiement Boutique</div>
+                <p style="color: var(--stripe-gray);">Vous testez actuellement le flux de redirection. Aucune transaction r&eacute;elle ne sera effectu&eacute;e.</p>
+            </div>
+
+            <div class="stripe-payment">
+                <div class="stripe-label">Informations de carte (Mocked)</div>
+                <input type="text" class="stripe-input" placeholder="4242 4242 4242 4242" value="4242 4242 4242 4242" readonly>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                    <div>
+                        <input type="text" class="stripe-input" placeholder="MM / YY" value="12 / 24" readonly>
+                    </div>
+                    <div>
+                        <input type="text" class="stripe-input" placeholder="CVC" value="123" readonly>
+                    </div>
+                </div>
+                <input type="text" class="stripe-input" placeholder="Nom sur la carte" value="Ramez Hafsi" readonly>
+                
+                <a href="{{ success_url }}" class="stripe-btn" style="text-align: center; text-decoration: none; display: block;">
+                    Payer avec la carte simulation
+                </a>
+
+                <div class="stripe-footer">
+                    Paiement s&eacute;curis&eacute; par <strong>Simulation Mode</strong>
+                </div>
+                <div style="text-align: center; margin-top: 16px;">
+                    <a href="{{ cancel_url }}" style="color: var(--stripe-gray); text-decoration: none; font-size: 14px;">Annuler et retourner</a>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

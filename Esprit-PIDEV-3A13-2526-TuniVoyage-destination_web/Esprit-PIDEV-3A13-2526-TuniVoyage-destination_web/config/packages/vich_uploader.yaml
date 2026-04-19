@@ -1,0 +1,12 @@
+vich_uploader:
+    db_driver: orm
+
+    mappings:
+        boutique_images:
+            uri_prefix: /tunivoyage_uploads/boutique
+            upload_destination: '%kernel.project_dir%/public/tunivoyage_uploads/boutique'
+            namer: Vich\UploaderBundle\Naming\SmartUniqueNamer
+        destinations_images:
+            uri_prefix: /uploads/destinations
+            upload_destination: '%kernel.project_dir%/public/uploads/destinations'
+            namer: Vich\UploaderBundle\Naming\SmartUniqueNamer

@@ -990,6 +990,7 @@
     font-size: .8rem;
     font-weight: 600;
     white-space: pre-line;
+    overflow-wrap: anywhere;
 }
 
 .tv-composer-error[hidden] {

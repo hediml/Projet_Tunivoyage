@@ -1,0 +1,45 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Checkout {{ product.nom }}{% endblock %}
+
+{% block body %}
+    {% set image_path = '' %}
+    {% if product.image %}
+        {% set image_path = product.image starts with 'http' or product.image starts with '/' ? product.image : asset(product.image|trim('/')) %}
+    {% endif %}
+
+    <div class="module-harmony module-boutique">
+        <section class="section-head">
+            <div>
+                <span class="eyebrow">Boutique</span>
+                <h1>Checkout {{ product.nom }}</h1>
+                <p>Commande simple inspiree du projet Java, sans panier avance ni paiement externe.</p>
+            </div>
+        </section>
+
+        <div class="panel">
+            <div class="module-split">
+                <div class="module-info-list">
+                    <div class="module-media-frame">
+                        {% if image_path %}
+                            <img src="{{ image_path }}" alt="{{ product.nom }}">
+                        {% else %}
+                            <div class="trip-placeholder">Sans image</div>
+                        {% endif %}
+                    </div>
+                    <div class="module-info-item"><strong>Prix</strong><span>{{ product.prixLabel }}</span></div>
+                    <div class="module-info-item"><strong>Stock disponible</strong><span>{{ product.quantite }}</span></div>
+                    <div class="module-info-item"><strong>Description</strong><span>{{ product.description }}</span></div>
+                </div>
+                <div>
+                    {% include 'boutique/admin/commandes/_form.html.twig' with {
+                        form: form,
+                        button_label: 'Valider la commande',
+                        back_path: 'app_boutique_client_show',
+                        back_parameters: {'id': product.id}
+                    } %}
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

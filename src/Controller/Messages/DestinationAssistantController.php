@@ -3,7 +3,7 @@
 namespace App\Controller\Messages;
 
 use App\Entity\Utilisateur\User;
-use App\Service\AI\GeminiAiService;
+use App\Service\AI\GroqAiService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -22,7 +22,7 @@ final class DestinationAssistantController extends AbstractController
     private const MAX_CONVERSATIONS = 12;
 
     public function __construct(
-        private readonly GeminiAiService $geminiAiService,
+        private readonly GroqAiService $groqAiService,
     ) {
     }
 
@@ -147,11 +147,20 @@ final class DestinationAssistantController extends AbstractController
         }
 
         $conversation = $conversations[$conversationIndex];
-        $response = $this->buildTuniBotResponse(
-            $message,
-            $viewer->getUsername(),
-            is_array($conversation['messages'] ?? null) ? $conversation['messages'] : [],
-        );
+        try {
+            $response = $this->buildTuniBotResponse(
+                $message,
+                $viewer->getUsername(),
+                is_array($conversation['messages'] ?? null) ? $conversation['messages'] : [],
+            );
+        } catch (\Throwable $exception) {
+            $error = trim($exception->getMessage());
+
+            return $this->json([
+                'success' => false,
+                'error' => $error !== '' ? $error : 'L assistant est temporairement indisponible.',
+            ], Response::HTTP_SERVICE_UNAVAILABLE);
+        }
         $time = (new \DateTimeImmutable())->format('H:i');
 
         $userMessage = [
@@ -226,30 +235,19 @@ final class DestinationAssistantController extends AbstractController
         ?string $username = null,
         array $conversationHistory = [],
     ): array {
-        $inScopeFallback = $this->buildScopeReply();
-        $outOfScopeFallback = $this->buildOutOfScopeReply();
-        $aiReply = $this->geminiAiService->composeTunisiaAssistantReply(
+        if (!$this->groqAiService->isConfigured()) {
+            throw new \RuntimeException('La cle API Groq est manquante.');
+        }
+
+        $reply = $this->groqAiService->composeDestinationAssistantReply(
             message: $message,
             username: $username,
             history: $conversationHistory,
-            fallbackInScopeReply: $inScopeFallback,
-            fallbackOutOfScopeReply: $outOfScopeFallback,
         );
 
-        $inScope = (bool) ($aiReply['in_scope'] ?? true);
-        if (!$inScope) {
-            $outOfScopeReply = trim((string) ($aiReply['reply'] ?? ''));
-
-            return [
-                'reply' => $outOfScopeReply !== '' ? $outOfScopeReply : $outOfScopeFallback,
-                'destinations' => [],
-                'products' => [],
-            ];
-        }
-
-        $reply = trim((string) ($aiReply['reply'] ?? ''));
+        $reply = trim($reply);
         if ($reply === '') {
-            $reply = $inScopeFallback;
+            throw new \RuntimeException('Reponse IA vide.');
         }
 
         return [
@@ -257,16 +255,6 @@ final class DestinationAssistantController extends AbstractController
             'destinations' => [],
             'products' => [],
         ];
-    }
-
-    private function buildScopeReply(): string
-    {
-        return 'Je suis Tuni-Bot. Je reponds uniquement aux sujets concernant la Tunisie.';
-    }
-
-    private function buildOutOfScopeReply(): string
-    {
-        return 'Je reponds uniquement aux sujets concernant la Tunisie.';
     }
 
     private function shortenText(string $text, int $maxLength): string
@@ -410,6 +398,7 @@ final class DestinationAssistantController extends AbstractController
         }
 
         $history = [];
+        $legacyWelcomeKept = false;
 
         foreach ($rawHistory as $entry) {
             if (!is_array($entry)) {
@@ -424,6 +413,14 @@ final class DestinationAssistantController extends AbstractController
                 continue;
             }
 
+            if ($role === 'assistant' && $this->isLegacyAssistantWelcome($content)) {
+                if ($legacyWelcomeKept) {
+                    continue;
+                }
+
+                $legacyWelcomeKept = true;
+            }
+
             $history[] = [
                 'role' => $role,
                 'content' => $content,
@@ -434,6 +431,19 @@ final class DestinationAssistantController extends AbstractController
         }
 
         return array_slice($history, -self::MAX_HISTORY_ITEMS);
+    }
+
+    private function isLegacyAssistantWelcome(string $content): bool
+    {
+        $normalized = mb_strtolower(trim(preg_replace('/\s+/u', ' ', $content) ?? ''));
+
+        if ($normalized === '') {
+            return false;
+        }
+
+        return str_contains($normalized, 'je suis tuni-bot')
+            && str_contains($normalized, 'je reponds uniquement aux questions')
+            && str_contains($normalized, 'tunisie');
     }
 
     /**

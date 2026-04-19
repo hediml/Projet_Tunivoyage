@@ -67,14 +67,8 @@ final class BoutiqueController extends AbstractController
         EntityManagerInterface $entityManager,
         CommandeStockManager $commandeStockManager,
     ): Response {
-        if ($response = $this->requireLogin($request)) {
-            return $response;
-        }
-
         $user = $this->getAuthenticatedUser();
-        if (!$user instanceof User) {
-            return $this->redirectToRoute('app_login', ['redirect' => $request->getRequestUri()]);
-        }
+        // Allow guest checkout
 
         if (!$materiel->isDisponible()) {
             $this->addFlash('error', 'Ce produit est actuellement indisponible.');
@@ -102,7 +96,9 @@ final class BoutiqueController extends AbstractController
 
                 $commande->setReference($this->generateReference());
                 $commande->setDateCommande(new \DateTime());
-                $commande->setUser($user);
+                if ($user instanceof User) {
+                    $commande->setUser($user);
+                }
                 $commande->addLigne($ligne);
                 $commande->recalculateTotals();
 
@@ -112,14 +108,19 @@ final class BoutiqueController extends AbstractController
                     $entityManager->flush();
                     $this->addFlash('success', 'Commande enregistree avec succes.');
 
-                    return $this->redirectToRoute('app_boutique_client_history');
+                    // Need to check where to redirect, maybe index or user history?
+                    if ($user instanceof User) {
+                        return $this->redirectToRoute('app_boutique_client_history');
+                    } else {
+                        return $this->redirectToRoute('app_boutique_client_index');
+                    }
                 } catch (\RuntimeException $exception) {
                     $form->get('quantity')->addError(new FormError($exception->getMessage()));
                 }
             }
         }
 
-        return $this->render('boutique/client/order.html.twig', [
+        return $this->render('boutique/client/checkout.html.twig', [
             'form' => $form,
             'product' => $materiel,
         ]);
@@ -149,17 +150,23 @@ final class BoutiqueController extends AbstractController
         return sprintf('CMD-%s-%04d', date('YmdHis'), random_int(1000, 9999));
     }
 
-    private function buildPrefilledOrder(User $user): Commande
+    private function buildPrefilledOrder(?User $user): Commande
     {
         $commande = new Commande();
-        $username = trim((string) $user->getUsername());
-        $parts = preg_split('/\s+/', $username) ?: [];
-        $nom = $parts[0] ?? ($username !== '' ? $username : 'Client');
-        $prenom = trim(implode(' ', array_slice($parts, 1)));
+        if ($user !== null) {
+            $username = trim((string) $user->getUsername());
+            $parts = preg_split('/\s+/', $username) ?: [];
+            $nom = $parts[0] ?? ($username !== '' ? $username : 'Client');
+            $prenom = trim(implode(' ', array_slice($parts, 1)));
 
-        $commande->setNom($nom);
-        $commande->setPrenom($prenom !== '' ? $prenom : 'TuniVoyage');
-        $commande->setEmail((string) $user->getEmail());
+            $commande->setNom($nom);
+            $commande->setPrenom($prenom !== '' ? $prenom : 'TuniVoyage');
+            $commande->setEmail((string) $user->getEmail());
+        } else {
+            $commande->setNom('Client');
+            $commande->setPrenom('Visiteur');
+            $commande->setEmail('');
+        }
 
         return $commande;
     }

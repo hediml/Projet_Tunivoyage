@@ -17,7 +17,6 @@ services:
             float $assistantTemperature: '%env(float:GROQ_ASSISTANT_TEMPERATURE)%'
             int $assistantHistoryTurns: '%env(int:GROQ_ASSISTANT_HISTORY_TURNS)%'
             int $assistantContextItems: '%env(int:GROQ_ASSISTANT_CONTEXT_ITEMS)%'
-            string $geminiApiKey: '%env(default::GEMINI_API_KEY)%'
 
     # makes classes in src/ available to be used as services
     # this creates a service per class whose id is the fully-qualified class name

@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guide des Fonctionnalités — TuniVoyage</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1e5c52;
+            --primary-light: #2a7a6d;
+            --primary-dark: #15443e;
+            --accent: #e8b931;
+            --bg: #0f1117;
+            --bg-card: #1a1d27;
+            --bg-code: #12141c;
+            --text: #e4e6f0;
+            --text-muted: #8b8fa3;
+            --border: #2a2d3a;
+            --success: #34d399;
+            --warning: #fbbf24;
+            --danger: #f87171;
+            --info: #60a5fa;
+            --radius: 16px;
+            --radius-sm: 10px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ── Header ─────────────────────── */
+        .hero {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 50%, var(--primary-light) 100%);
+            padding: 60px 24px 50px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 30% 70%, rgba(232,185,49,0.12) 0%, transparent 50%),
+                        radial-gradient(circle at 70% 30%, rgba(255,255,255,0.06) 0%, transparent 40%);
+            animation: heroShimmer 8s ease-in-out infinite alternate;
+        }
+
+        @keyframes heroShimmer {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            100% { transform: translate(-2%, 2%) rotate(1deg); }
+        }
+
+        .hero h1 {
+            font-size: clamp(2rem, 5vw, 3.2rem);
+            font-weight: 800;
+            color: #fff;
+            position: relative;
+            margin-bottom: 12px;
+            letter-spacing: -0.02em;
+        }
+
+        .hero h1 span { color: var(--accent); }
+
+        .hero p {
+            font-size: 1.1rem;
+            color: rgba(255,255,255,0.8);
+            max-width: 640px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        /* ── Navigation ─────────────────── */
+        .toc {
+            max-width: 1100px;
+            margin: -30px auto 40px;
+            padding: 0 24px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .toc-inner {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            padding: 28px 32px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 12px;
+        }
+
+        .toc a {
+            color: var(--text);
+            text-decoration: none;
+            padding: 10px 14px;
+            border-radius: var(--radius-sm);
+            font-size: 0.92rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.2s;
+        }
+
+        .toc a:hover {
+            background: rgba(30,92,82,0.2);
+            color: var(--success);
+            transform: translateX(4px);
+        }
+
+        .toc-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        /* ── Main Content ───────────────── */
+        .content {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 24px 80px;
+        }
+
+        /* ── Feature Section ────────────── */
+        .feature {
+            margin-bottom: 56px;
+            scroll-margin-top: 32px;
+        }
+
+        .feature-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .feature-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            flex-shrink: 0;
+        }
+
+        .feature-header h2 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+        }
+
+        .feature-header .badge {
+            font-size: 0.72rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            padding: 4px 10px;
+            border-radius: 6px;
+            margin-left: auto;
+            white-space: nowrap;
+        }
+
+        /* ── Cards ──────────────────────── */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px 28px;
+            margin-bottom: 20px;
+        }
+
+        .card h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 14px;
+            color: var(--success);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card p, .card li {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            line-height: 1.75;
+        }
+
+        .card p { margin-bottom: 12px; }
+        .card p:last-child { margin-bottom: 0; }
+
+        .card ul, .card ol {
+            padding-left: 20px;
+            margin-bottom: 12px;
+        }
+
+        .card li { margin-bottom: 6px; }
+
+        /* ── Code Blocks ────────────────── */
+        .code-block {
+            background: var(--bg-code);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            overflow-x: auto;
+            margin: 16px 0;
+            position: relative;
+        }
+
+        .code-block-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 18px;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .code-lang {
+            background: rgba(30,92,82,0.3);
+            color: var(--success);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        pre {
+            padding: 18px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.82rem;
+            line-height: 1.7;
+            color: #c9d1d9;
+            overflow-x: auto;
+        }
+
+        pre .kw { color: #ff7b72; }
+        pre .fn { color: #d2a8ff; }
+        pre .str { color: #a5d6ff; }
+        pre .cm { color: #8b949e; font-style: italic; }
+        pre .var { color: #ffa657; }
+        pre .cls { color: #7ee787; }
+        pre .num { color: #79c0ff; }
+
+        /* ── Flow Diagram ───────────────── */
+        .flow {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            margin: 16px 0;
+        }
+
+        .flow-step {
+            background: rgba(30,92,82,0.2);
+            border: 1px solid rgba(30,92,82,0.4);
+            color: var(--success);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .flow-arrow {
+            color: var(--text-muted);
+            font-size: 1.2rem;
+        }
+
+        /* ── File Reference ─────────────── */
+        .file-ref {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(96,165,250,0.1);
+            color: var(--info);
+            padding: 3px 10px;
+            border-radius: 6px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.82rem;
+            font-weight: 500;
+            margin: 2px 0;
+        }
+
+        .file-ref::before {
+            content: '📄';
+            font-size: 0.9rem;
+        }
+
+        /* ── Architecture Diagram ───────── */
+        .arch-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 14px;
+            margin: 16px 0;
+        }
+
+        .arch-box {
+            background: rgba(30,92,82,0.12);
+            border: 1px solid rgba(30,92,82,0.3);
+            border-radius: var(--radius-sm);
+            padding: 16px;
+            text-align: center;
+        }
+
+        .arch-box .label {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .arch-box .name {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            color: var(--success);
+            font-weight: 500;
+        }
+
+        /* ── Callout ────────────────────── */
+        .callout {
+            border-left: 4px solid;
+            padding: 14px 18px;
+            border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+            margin: 16px 0;
+            font-size: 0.9rem;
+        }
+
+        .callout-info {
+            border-color: var(--info);
+            background: rgba(96,165,250,0.08);
+            color: var(--info);
+        }
+
+        .callout-warning {
+            border-color: var(--warning);
+            background: rgba(251,191,36,0.08);
+            color: var(--warning);
+        }
+
+        .callout-success {
+            border-color: var(--success);
+            background: rgba(52,211,153,0.08);
+            color: var(--success);
+        }
+
+        /* ── Responsive ─────────────────── */
+        @media (max-width: 640px) {
+            .toc-inner { grid-template-columns: 1fr; }
+            .feature-header { flex-wrap: wrap; }
+            .feature-header .badge { margin-left: 0; }
+            .flow { flex-direction: column; align-items: flex-start; }
+            .flow-arrow { transform: rotate(90deg); }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════ HERO ═══════════════════════════════════════════════ -->
+<header class="hero">
+    <h1>Guide des Fonctionnalités <span>TuniVoyage</span></h1>
+    <p>Documentation technique détaillée de l'implémentation des 8 fonctionnalités clés du module Messages & Forum.</p>
+</header>
+
+<!-- ═══════════════════════════════════════════════ TABLE OF CONTENTS ═══════════════════════════════════ -->
+<nav class="toc">
+    <div class="toc-inner">
+        <a href="#chatbot"><span class="toc-icon" style="background:rgba(52,211,153,0.15);">🤖</span> Chatbot Tuni-Bot</a>
+        <a href="#badwords"><span class="toc-icon" style="background:rgba(248,113,113,0.15);">🛡️</span> Gestion des Badwords</a>
+        <a href="#vocal"><span class="toc-icon" style="background:rgba(96,165,250,0.15);">🎤</span> Messages Vocaux</a>
+        <a href="#ajax"><span class="toc-icon" style="background:rgba(251,191,36,0.15);">⚡</span> Messagerie AJAX</a>
+        <a href="#share-post"><span class="toc-icon" style="background:rgba(168,85,247,0.15);">📌</span> Partage de Posts</a>
+        <a href="#rating"><span class="toc-icon" style="background:rgba(251,191,36,0.15);">⭐</span> Système de Rating</a>
+        <a href="#correction"><span class="toc-icon" style="background:rgba(52,211,153,0.15);">✏️</span> Correction de Contenu</a>
+        <a href="#traduction"><span class="toc-icon" style="background:rgba(96,165,250,0.15);">🌐</span> Traduction des Messages</a>
+    </div>
+</nav>
+
+<!-- ═══════════════════════════════════════════════ CONTENT ═══════════════════════════════════════════════ -->
+<main class="content">
+
+<!-- ─────────────────────────── 1. CHATBOT ─────────────────────────── -->
+<section class="feature" id="chatbot">
+    <div class="feature-header">
+        <div class="feature-icon" style="background:rgba(52,211,153,0.15);">🤖</div>
+        <h2>Chatbot Tuni-Bot (Groq AI)</h2>
+        <span class="badge" style="background:rgba(52,211,153,0.15);color:var(--success);">IA Générative</span>
+    </div>
+
+    <div class="card">
+        <h3>📋 Principe de fonctionnement</h3>
+        <p>Tuni-Bot est un assistant conversationnel intelligent spécialisé dans tout ce qui concerne <strong>la Tunisie</strong>. Il utilise l'API <strong>Groq</strong> (modèle LLaMA 3.3 70B) pour générer des réponses détaillées de 8 à 10 phrases couvrant l'histoire, la culture, la gastronomie, le tourisme et bien plus.</p>
+        <p>L'assistant maintient un <strong>historique multi-conversations</strong> stocké en session PHP, permettant aux utilisateurs de gérer jusqu'à 12 conversations simultanées, comme dans une interface de messagerie moderne.</p>
+
+        <div class="flow">
+            <div class="flow-step">Utilisateur tape une question</div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-step">Requête AJAX POST /tuni-bot/ask</div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-step">DestinationAssistantController</div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-step">GroqAiService::composeDestinationAssistantReply()</div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-step">API Groq (LLaMA 3.3)</div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-step">Réponse JSON au client</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>🏗️ Architecture des fichiers</h3>
+        <div class="arch-grid">
+            <div class="arch-box">
+                <div class="label">Controller</div>
+                <div class="name">DestinationAssistantController.php</div>
+            </div>
+            <div class="arch-box">
+                <div class="label">Service IA</div>
+                <div class="name">GroqAiService.php</div>
+            </div>
+            <div class="arch-box">
+                <div class="label">Template</div>
+                <div class="name">tuni_bot/index.html.twig</div>
+            </div>
+            <div class="arch-box">
+                <div class="label">Config</div>
+                <div class="name">.env (GROQ_API_KEY)</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>⚙️ Implémentation dans le code</h3>
+        <p><strong>1. Le Controller</strong> — <span class="file-ref">DestinationAssistantController.php</span> gère les routes et les échanges :</p>
+        <ul>
+            <li><code>GET /tuni-bot</code> — Affiche l'interface du chatbot, charge les conversations depuis la session</li>
+            <li><code>POST /tuni-bot/ask</code> — Reçoit la question en JSON, valide le CSRF, limite à 500 caractères</li>
+            <li><code>POST /tuni-bot/new</code> — Crée une nouvelle conversation</li>
+        </ul>
+
+        <div class="code-block">
+            <div class="code-block-header">
+                <span>DestinationAssistantController.php — Méthode buildTuniBotResponse()</span>
+                <span class="code-lang">PHP</span>
+            </div>
+<pre><span class="kw">private function</span> <span class="fn">buildTuniBotResponse</span>(
+    <span class="cls">string</span> <span class="var">$message</span>,
+    ?<span class="cls">string</span> <span class="var">$username</span> = <span class="kw">null</span>,
+    <span class="cls">array</span> <span class="var">$conversationHistory</span> = [],
+): <span class="cls">array</span> {
+    <span class="kw">if</span> (!<span class="var">$this</span>-><span class="var">groqAiService</span>-><span class="fn">isConfigured</span>()) {
+        <span class="kw">throw new</span> \<span class="cls">RuntimeException</span>(<span class="str">'La cle API Groq est manquante.'</span>);
+    }
+
+    <span class="var">$reply</span> = <span class="var">$this</span>-><span class="var">groqAiService</span>-><span class="fn">composeDestinationAssistantReply</span>(
+        <span class="var">message:</span> <span class="var">$message</span>,
+        <span class="var">username:</span> <span class="var">$username</span>,
+        <span class="var">history:</span> <span class="var">$conversationHistory</span>,
+    );
+
+    <span class="var">$reply</span> = <span class="fn">trim</span>(<span class="var">$reply</span>);
+    <span class="kw">if</span> (<span class="var">$reply</span> === <span class="str">''</span>) {
+        <span class="kw">throw new</span> \<span class="cls">RuntimeException</span>(<span class="str">'Reponse IA vide.'</span>);
+    }
+
+    <span class="kw">return</span> [<span class="str">'reply'</span> => <span class="var">$reply</span>, <span class="str">'destinations'</span> => [], <span class="str">'products'</span> => []];
+}</pre>
+        </div>
+
+        <p><strong>2. Le Service IA</strong> — <span class="file-ref">GroqAiService.php</span> gère l'appel API Groq :</p>
+        <ul>
+            <li>Construit un <strong>system prompt</strong> qui définit Tuni-Bot comme spécialiste de la Tunisie (8-10 phrases)</li>
+            <li>Normalise l'historique de conversation pour l'envoyer comme contexte au modèle</li>
+            <li>Appelle l'API <code>https://api.groq.com/openai/v1/chat/completions</code> avec Bearer token</li>
+            <li>Sanitize la réponse (strip_tags, limite à 1800 caractères)</li>
+        </ul>
+
+        <div class="code-block">
+            <div class="code-block-header">
+                <span>GroqAiService.php — Appel API Groq</span>
+                <span class="code-lang">PHP</span>
+            </div>
+<pre><span class="kw">private function</span> <span class="fn">callChat</span>(<span class="cls">array</span> <span class="var">$messages</span>, <span class="cls">float</span> <span class="var">$temperature</span>, <span class="cls">int</span> <span class="var">$maxTokens</span>): <span class="cls">string</span>
+{
+    <span class="var">$response</span> = <span class="var">$this</span>-><span class="var">httpClient</span>-><span class="fn">request</span>(<span class="str">'POST'</span>, <span class="str">'https://api.groq.com/openai/v1/chat/completions'</span>, [
+        <span class="str">'headers'</span> => [
+            <span class="str">'Authorization'</span> => <span class="str">'Bearer '</span> . <span class="var">$this</span>-><span class="var">apiKey</span>,
+            <span class="str">'Content-Type'</span>  => <span class="str">'application/json'</span>,
+        ],
+        <span class="str">'json'</span> => [
+            <span class="str">'model'</span>       => <span class="var">$this</span>-><span class="var">chatModel</span>,  <span class="cm">// llama-3.3-70b-versatile</span>
+            <span class="str">'messages'</span>    => <span class="var">$messages</span>,
+            <span class="str">'temperature'</span> => <span class="var">$temperature</span>,  <span class="cm">// 0.2</span>
+            <span class="str">'max_tokens'</span>  => <span class="var">$maxTokens</span>,   <span class="cm">// 600</span>
+        ],
+        <span class="str">'timeout'</span> => <span class="num">20</span>,
+    ]);
+
+    <span class="var">$data</span> = <span class="var">$response</span>-><span class="fn">toArray</span>();
+    <span class="kw">return</span> <span class="fn">trim</span>(<span class="var">$data</span>[<span class="str">'choices'</span>][<span class="num">0</span>][<span class="str">'message'</span>][<span class="str">'content'</span>] ?? <span class="str">''</span>);
+}</pre>
+        </div>
+
+        <div class="callout callout-info">
+            <strong>Configuration .env :</strong> GROQ_API_KEY, GROQ_CHAT_MODEL (llama-3.3-70b-versatile), GROQ_ASSISTANT_MAX_TOKENS (600), GROQ_ASSISTANT_TEMPERATURE (0.2), GROQ_ASSISTANT_HISTORY_TURNS (4).
+        </div>
+    </div>
+</section>
+
+<!-- ─────────────────────────── 2. BADWORDS ─────────────────────────── -->
+<section class="feature" id="badwords">
+    <div class="feature-header">
+        <div class="feature-icon" style="background:rgba(248,113,113,0.15);">🛡️</div>
+        <h2>Gestion des Bad Words</h2>
+        <span class="badge" style="background:rgba(248,113,113,0.15);color:var(--danger);">Modération</span>
+    </div>
+
+    <div class="card">
+        <h3>📋 Principe de fonctionnement</h3>
+        <p>Le système de filtrage de contenu protège la plateforme contre les <strong>mots inappropriés</strong>. Chaque message (forum ou messagerie) passe par le <code>ContentFilterService</code> qui applique trois niveaux d'action :</p>
+        <ul>
+            <li><strong>Replace</strong> — Le mot interdit est remplacé par des astérisques <code>****</code> et le message est publié</li>
+            <li><strong>Block</strong> — Le message entier est bloqué et l'utilisateur reçoit un avertissement</li>
+            <li><strong>Moderate</strong> — Le message est mis en attente d'approbation par un modérateur</li>
+        </ul>
+
+        <div class="flow">
+            <div class="flow-step">Utilisateur envoie un message</div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-step">ContentFilterService::filterContent()</div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-step">Regex \b{mot}\b sur chaque bad word</div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-step">Action: replace / block / moderate</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>🏗️ Architecture des fichiers</h3>
+        <div class="arch-grid">
+            <div class="arch-box">
+                <div class="label">Service</div>
+                <div class="name">ContentFilterService.php</div>
+            </div>
+            <div class="arch-box">
+                <div class="label">Entity</div>
+                <div class="name">BadWord.php</div>
+            </div>
+            <div class="arch-box">
+                <div class="label">Repository</div>
+                <div class="name">BadWordRepository.php</div>
+            </div>
+            <div class="arch-box">
+                <div class="label">Table BDD</div>
+                <div class="name">bad_words</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>⚙️ Implémentation dans le code</h3>
+        <p><strong>1. L'entité BadWord</strong> — <span class="file-ref">Entity/Forum/BadWord.php</span> stocke chaque mot interdit dans la table <code>bad_words</code> :</p>
+        <ul>
+            <li><code>word</code> — Le mot interdit (stocké en minuscules, unique)</li>
+            <li><code>isActive</code> — Si le mot est activement filtré (défaut: true)</li>
+            <li><code>action</code> — L'action à appliquer: 'replace', 'block' ou 'moderate'</li>
+        </ul>
+
+        <div class="code-block">
+            <div class="code-block-header">
+                <span>BadWord.php — Entité Doctrine</span>
+                <span class="code-lang">PHP</span>
+            </div>
+<pre><span class="kw">#[ORM\Entity</span>(<span class="var">repositoryClass:</span> <span class="cls">BadWordRepository</span>::<span class="kw">class</span>)<span class="kw">]</span>
+<span class="kw">#[ORM\Table</span>(<span class="var">name:</span> <span class="str">'bad_words'</span>)<span class="kw">]</span>
+<span class="kw">class</span> <span class="cls">BadWord</span>
+{
+    <span class="kw">#[ORM\Column</span>(<span class="var">length:</span> <span class="num">100</span>, <span class="var">unique:</span> <span class="kw">true</span>)<span class="kw">]</span>
+    <span class="kw">private</span> <span class="cls">string</span> <span class="var">$word</span> = <span class="str">''</span>;
+
+    <span class="kw">#[ORM\Column</span>(<span class="var">options:</span> [<span class="str">'default'</span> => <span class="kw">true</span>])<span class="kw">]</span>
+    <span class="kw">private</span> <span class="cls">bool</span> <span class="var">$isActive</span> = <span class="kw">true</span>;
+
+    <span class="kw">#[ORM\Column</span>(<span class="var">length:</span> <span class="num">50</span>)<span class="kw">]</span>
+    <span class="kw">private</span> <span class="cls">string</span> <span class="var">$action</span> = <span class="str">'replace'</span>;  <span class="cm">// 'replace', 'block', 'moderate'</span>
+}</pre>
+        </div>
+
+        <p><strong>2. Le Service ContentFilterService</strong> — <span class="file-ref">Service/Forum/ContentFilterService.php</span> :</p>
+        <ul>
+            <li>Charge les bad words depuis la BDD via <code>BadWordRepository::findActiveWords()</code></li>
+            <li>Inclut une <strong>liste par défaut</strong> codée en dur (fallback si la BDD est vide)</li>
+            <li>Utilise une <strong>regex word-boundary</strong> <code>/\b{mot}\b/iu</code> pour matcher les mots complets (insensible à la casse)</li>
+            <li>Applique une logique de <strong>priorité d'action</strong> : block > moderate > replace</li>
+            <li>Cache les résultats en mémoire pour éviter les requêtes répétées</li>
+        </ul>
+
+        <div class="code-block">
+            <div class="code-block-header">
+                <span>ContentFilterService.php — Filtrage de contenu</span>
+                <span class="code-lang">PHP</span>
+            </div>
+<pre><span class="kw">public function</span> <span class="fn">filterContent</span>(<span class="cls">string</span> <span class="var">$content</span>): <span class="cls">array</span>
+{
+    <span class="kw">foreach</span> (<span class="var">$this</span>-><span class="fn">getBadWords</span>() <span class="kw">as</span> <span class="var">$badWord</span>) {
+        <span class="var">$pattern</span> = <span class="str">'/\b'</span> . <span class="fn">preg_quote</span>(<span class="var">$word</span>) . <span class="str">'\b/iu'</span>;
+
+        <span class="kw">if</span> (<span class="var">$action</span> === <span class="str">'block'</span>) {
+            <span class="kw">return</span> [<span class="str">'isClean'</span> => <span class="kw">false</span>, <span class="str">'action'</span> => <span class="str">'block'</span>];  <span class="cm">// BLOQUE immédiatement</span>
+        }
+
+        <span class="kw">if</span> (<span class="var">$action</span> === <span class="str">'replace'</span>) {
+            <span class="var">$replacement</span> = <span class="fn">str_repeat</span>(<span class="str">'*'</span>, <span class="fn">mb_strlen</span>(<span class="var">$word</span>));
+            <span class="var">$filteredContent</span> = <span class="fn">preg_replace</span>(<span class="var">$pattern</span>, <span class="var">$replacement</span>, <span class="var">$filteredContent</span>);
+        }
+    }
+    <span class="kw">return</span> [<span class="str">'isClean'</span> => <span class="kw">true</span>, <span class="str">'filteredContent'</span> => <span class="var">$filteredContent</span>];
+}</pre>
+        </div>
+
+        <p><strong>3. Intégration dans MessagingService</strong> — <span class="file-ref">Service/Messages/MessagingService.php</span> appelle le filtre avant chaque envoi :</p>
+
+        <div class="code-block">
+            <div class="code-block-header">
+                <span>MessagingService.php — Utilisation du filtre dans sendMessage()</span>
+                <span class="code-lang">PHP</span>
+            </div>
+<pre><span class="var">$filterResult</span> = <span class="var">$this</span>-><span class="var">contentFilter</span>-><span class="fn">filterContent</span>(<span class="var">$cleanContent</span>);
+
+<span class="kw">if</span> (<span class="var">$filterResult</span>[<span class="str">'action'</span>] === <span class="str">'block'</span>) {
+    <span class="kw">return</span> <span class="str">'Contenu inapproprie detecte. Veuillez modifier votre message.'</span>;
+}
+
+<span class="kw">if</span> (<span class="var">$filterResult</span>[<span class="str">'action'</span>] === <span class="str">'replace'</span>) {
+    <span class="var">$cleanContent</span> = <span class="var">$filterResult</span>[<span class="str">'filteredContent'</span>]; <span class="cm">// Mots remplacés par ***</span>
+}</pre>
+        </div>
+    </div>
+</section>
+
+<!-- ─────────────────────────── 3. VOCAL ─────────────────────────── -->
+<section class="feature" id="vocal">
+    <div class="feature-header">
+        <div class="feature-icon" style="background:rgba(96,165,250,0.15);">🎤</div>
+        <h2>Messages Vocaux</h2>
+        <span class="badge" style="background:rgba(96,165,250,0.15);color:var(--info);">Multimédia</span>
+    </div>
+
+    <div class="card">
+        <h3>📋 Principe de fonctionnement</h3>
+        <p>Les utilisateurs peuvent <strong>enregistrer et envoyer des messages vocaux</strong> directement dans la messagerie. L'enregistrement utilise l'API <strong>MediaRecorder</strong> du navigateur pour capturer l'audio du microphone, puis l'envoie comme une pièce jointe au format WebM.</p>
+
+        <div class="flow">
+            <div class="flow-step">Clic sur 🎤</div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-step">navigator.mediaDevices.getUserMedia()</div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-step">MediaRecorder enregistre</div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-step">Clic ⏹ → Blob audio/webm</div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-step">FormData + fetch POST</div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-step">MessagingService::sendMessage()</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>⚙️ Implémentation dans le code</h3>
+        <p><strong>1. Côté Frontend</strong> — <span class="file-ref">templates/messages/chat.html.twig</span> contient le script d'enregistrement :</p>
+
+        <div class="code-block">
+            <div class="code-block-header">
+                <span>chat.html.twig — Enregistrement vocal (JavaScript)</span>
+                <span class="code-lang">JavaScript</span>
+            </div>
+<pre><span class="kw">let</span> <span class="var">mediaRecorder</span>, <span class="var">audioChunks</span> = [], <span class="var">isRecording</span> = <span class="kw">false</span>;
+
+<span class="kw">async function</span> <span class="fn">toggleVoiceRecording</span>() {
+    <span class="kw">if</span> (!<span class="var">isRecording</span>) {
+        <span class="cm">// Demander l'accès au microphone</span>
+        <span class="kw">const</span> <span class="var">stream</span> = <span class="kw">await</span> <span class="var">navigator</span>.<span class="var">mediaDevices</span>.<span class="fn">getUserMedia</span>({ <span class="var">audio:</span> <span class="kw">true</span> });
+        <span class="var">mediaRecorder</span> = <span class="kw">new</span> <span class="cls">MediaRecorder</span>(<span class="var">stream</span>, { <span class="var">mimeType:</span> <span class="str">'audio/webm'</span> });
+        <span class="var">audioChunks</span> = [];
+        <span class="var">mediaRecorder</span>.<span class="var">ondataavailable</span> = <span class="var">e</span> => <span class="var">audioChunks</span>.<span class="fn">push</span>(<span class="var">e</span>.<span class="var">data</span>);
+        <span class="var">mediaRecorder</span>.<span class="var">onstop</span> = <span class="fn">sendVoiceMessage</span>;
+        <span class="var">mediaRecorder</span>.<span class="fn">start</span>();
+        <span class="var">isRecording</span> = <span class="kw">true</span>;
+        <span class="var">recordBtn</span>.<span class="var">textContent</span> = <span class="str">'⏹'</span>; <span class="cm">// Change l'icône</span>
+    } <span class="kw">else</span> {
+        <span class="var">mediaRecorder</span>.<span class="fn">stop</span>();
+        <span class="var">isRecording</span> = <span class="kw">false</span>;
+        <span class="var">recordBtn</span>.<span class="var">textContent</span> = <span class="str">'🎤'</span>;
+    }
+}
+
+<span class="kw">async function</span> <span class="fn">sendVoiceMessage</span>() {
+    <span class="kw">const</span> <span class="var">blob</span> = <span class="kw">new</span> <span class="cls">Blob</span>(<span class="var">audioChunks</span>, { <span class="var">type:</span> <span class="str">'audio/webm'</span> });
+    <span class="kw">const</span> <span class="var">fd</span> = <span class="kw">new</span> <span class="cls">FormData</span>(<span class="var">form</span>);
+    <span class="var">fd</span>.<span class="fn">append</span>(<span class="str">'attachment'</span>, <span class="var">blob</span>, <span class="str">'voice-'</span> + <span class="cls">Date</span>.<span class="fn">now</span>() + <span class="str">'.webm'</span>);
+    <span class="kw">const</span> <span class="var">res</span> = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="var">form</span>.<span class="var">action</span>, { <span class="var">method:</span> <span class="str">'POST'</span>, <span class="var">body:</span> <span class="var">fd</span> });
+}</pre>
+        </div>
+
+        <p><strong>2. Côté Backend</strong> — <span class="file-ref">MessagingService.php</span> détecte automatiquement les fichiers audio :</p>
+        <ul>
+            <li>Vérifie le MIME type via <code>MediaPathResolver::isAudio()</code></li>
+            <li>Stocke le fichier dans <code>public/uploads/messages/</code> via <code>SocialUploadStorage</code></li>
+            <li>Ajoute un <strong>metadata JSON</strong> <code>{"is_voice": true}</code> au message</li>
+        </ul>
+
+        <p><strong>3. Lecture côté client</strong> — <span class="file-ref">_chat_scripts.html.twig</span> génère un <strong>lecteur vocal visuel</strong> avec des barres d'onde animées, un bouton play/pause, et l'affichage de la durée.</p>
+    </div>
+</section>
+
+<!-- ─────────────────────────── 4. AJAX ─────────────────────────── -->
+<section class="feature" id="ajax">
+    <div class="feature-header">
+        <div class="feature-icon" style="background:rgba(251,191,36,0.15);">⚡</div>
+        <h2>Messagerie AJAX (Temps Réel)</h2>
+        <span class="badge" style="background:rgba(251,191,36,0.15);color:var(--warning);">Temps Réel</span>
+    </div>
+
+    <div class="card">
+        <h3>📋 Principe de fonctionnement</h3>
+        <p>La messagerie utilise <strong>AJAX via l'API Fetch</strong> pour envoyer et recevoir les messages <strong>sans rechargement de page</strong>. Un système de <strong>polling</strong> (interrogation périodique toutes les 3 secondes) récupère les nouveaux messages.</p>
+
+        <div class="flow">
+            <div class="flow-step">Envoi : fetch(POST /messages/send/{id})</div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-step">Serveur persiste le message</div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-step">Réponse JSON {success, messages}</div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-step">appendMessage() dans le DOM</div>
+        </div>
+        <br>
+        <div class="flow">
+            <div class="flow-step">Polling : setInterval(syncMessages, 3000)</div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-step">GET /messages/sync/{id}?last_id=X</div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-step">Serveur retourne les messages > last_id</div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-step">Nouveaux messages insérés dans le chat</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>⚙️ Implémentation dans le code</h3>
+        <p><strong>1. Envoi de message</strong> — <span class="file-ref">_chat_scripts.html.twig</span> intercepte le formulaire :</p>
+
+        <div class="code-block">
+            <div class="code-block-header">
+                <span>_chat_scripts.html.twig — Envoi AJAX</span>
+                <span class="code-lang">JavaScript</span>
+            </div>
+<pre><span class="var">chatForm</span>.<span class="fn">addEventListener</span>(<span class="str">'submit'</span>, <span class="var">event</span> => {
+    <span class="var">event</span>.<span class="fn">preventDefault</span>();
+    <span class="kw">const</span> <span class="var">formData</span> = <span class="kw">new</span> <span class="cls">FormData</span>(<span class="var">chatForm</span>);
+
+    <span class="fn">fetch</span>(<span class="var">sendUrl</span>, {
+        <span class="var">method:</span> <span class="str">'POST'</span>,
+        <span class="var">body:</span> <span class="var">formData</span>,
+        <span class="var">credentials:</span> <span class="str">'same-origin'</span>,
+        <span class="var">headers:</span> { <span class="str">'X-Requested-With'</span>: <span class="str">'XMLHttpRequest'</span> }
+    })
+    .<span class="fn">then</span>(<span class="var">data</span> => {
+        <span class="kw">if</span> (<span class="var">data</span>.<span class="var">success</span>) {
+            <span class="var">data</span>.<span class="var">messages</span>.<span class="fn">forEach</span>(<span class="fn">appendMessage</span>); <span class="cm">// Insère sans recharger</span>
+            <span class="var">chatBox</span>.<span class="var">scrollTop</span> = <span class="var">chatBox</span>.<span class="var">scrollHeight</span>;
+        }
+    });
+});</pre>
+        </div>
+
+        <p><strong>2. Polling (synchronisation)</strong> — Un <code>setInterval</code> appelle <code>syncMessages()</code> toutes les 3 secondes :</p>
+
+        <div class="code-block">
+            <div class="code-block-header">
+                <span>_chat_scripts.html.twig — Polling</span>
+                <span class="code-lang">JavaScript</span>
+            </div>
+<pre><span class="kw">function</span> <span class="fn">syncMessages</span>() {
+    <span class="fn">fetch</span>(<span class="var">syncUrl</span> + <span class="str">'?last_id='</span> + <span class="var">lastId</span>, {
+        <span class="var">credentials:</span> <span class="str">'same-origin'</span>,
+        <span class="var">headers:</span> { <span class="str">'X-Requested-With'</span>: <span class="str">'XMLHttpRequest'</span> }
+    })
+    .<span class="fn">then</span>(<span class="var">r</span> => <span class="var">r</span>.<span class="fn">json</span>())
+    .<span class="fn">then</span>(<span class="var">messages</span> => {
+        <span class="var">messages</span>.<span class="fn">forEach</span>(<span class="fn">appendMessage</span>);  <span class="cm">// Insère seulement les nouveaux</span>
+    });
+}
+
+<span class="fn">setInterval</span>(<span class="fn">syncMessages</span>, <span class="num">3000</span>); <span class="cm">// Toutes les 3 secondes</span></pre>
+        </div>
+
+        <p><strong>3. Protection contre les doublons</strong> — Un <code>Set</code> JavaScript (<code>renderedMessageIds</code>) trace les IDs déjà affichés pour éviter les duplications entre l'envoi et le polling.</p>
+
+        <div class="callout callout-success">
+            <strong>Avantage :</strong> L'expérience utilisateur est fluide — les messages apparaissent immédiatement sans rechargement. Le polling assure que les messages de l'autre utilisateur sont reçus en quasi temps réel.
+        </div>
+    </div>
+</section>
+
+<!-- ─────────────────────────── 5. SHARE POST ─────────────────────────── -->
+<section class="feature" id="share-post">
+    <div class="feature-header">
+        <div class="feature-icon" style="background:rgba(168,85,247,0.15);">📌</div>
+        <h2>Partage de Posts dans les Messages</h2>
+        <span class="badge" style="background:rgba(168,85,247,0.15);color:#a855f7;">Social</span>
+    </div>
+
+    <div class="card">
+        <h3>📋 Principe de fonctionnement</h3>
+        <p>Les utilisateurs peuvent <strong>partager des publications du forum</strong> directement dans une conversation privée. Le post est envoyé comme un message spécial contenant un aperçu du contenu (auteur, texte, image) avec un lien vers le post original.</p>
+
+        <div class="flow">
+            <div class="flow-step">Bouton "Partager" sur un Post</div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-step">Sélection des destinataires</div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-step">ForumController → MessagingService::sharePost()</div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-step">Création Message + PostShare</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>⚙️ Implémentation dans le code</h3>
+        <p><strong>1. Le Service MessagingService</strong> — <span class="file-ref">MessagingService.php</span> :</p>
+
+        <div class="code-block">
+            <div class="code-block-header">
+                <span>MessagingService.php — sharePost()</span>
+                <span class="code-lang">PHP</span>
+            </div>
+<pre><span class="kw">public function</span> <span class="fn">sharePost</span>(<span class="cls">Post</span> <span class="var">$post</span>, <span class="cls">User</span> <span class="var">$sender</span>, <span class="cls">array</span> <span class="var">$receivers</span>, ?<span class="cls">string</span> <span class="var">$note</span>): <span class="cls">array</span>
+{
+    <span class="kw">foreach</span> (<span class="var">$receivers</span> <span class="kw">as</span> <span class="var">$receiver</span>) {
+        <span class="cm">// Crée un message avec le post partagé</span>
+        <span class="var">$result</span> = <span class="var">$this</span>-><span class="fn">sendMessage</span>(<span class="var">$sender</span>, <span class="var">$receiver</span>, <span class="var">$note</span>, <span class="kw">null</span>, <span class="var">$post</span>, <span class="kw">false</span>);
+
+        <span class="cm">// Crée l'enregistrement PostShare</span>
+        <span class="var">$share</span> = <span class="kw">new</span> <span class="cls">PostShare</span>();
+        <span class="var">$share</span>-><span class="fn">setPost</span>(<span class="var">$post</span>)
+              -><span class="fn">setSharedBy</span>(<span class="var">$sender</span>)
+              -><span class="fn">setSharedWith</span>(<span class="var">$receiver</span>)
+              -><span class="fn">setMessage</span>(<span class="var">$result</span>-><span class="fn">getContent</span>());
+    }
+    <span class="var">$this</span>-><span class="var">entityManager</span>-><span class="fn">flush</span>();
+}</pre>
+        </div>
+
+        <p><strong>2. Affichage côté client</strong> — <span class="file-ref">_chat_scripts.html.twig</span> rend un aperçu cliquable du post :</p>
+
+        <div class="code-block">
+            <div class="code-block-header">
+                <span>_chat_scripts.html.twig — renderSharedPost()</span>
+                <span class="code-lang">JavaScript</span>
+            </div>
+<pre><span class="kw">function</span> <span class="fn">renderSharedPost</span>(<span class="var">message</span>) {
+    <span class="kw">return</span> <span class="str">'&lt;a href="'</span> + <span class="var">postUrl</span> + <span class="str">'" class="tv-shared-post"&gt;'</span> +
+        <span class="str">'&lt;span class="tv-shared-post-kicker"&gt;📌 Post partagé&lt;/span&gt;'</span> +
+        <span class="str">'&lt;strong&gt;'</span> + <span class="var">message</span>.<span class="var">shared_post_username</span> + <span class="str">'&lt;/strong&gt;'</span> +
+        <span class="str">'&lt;span&gt;'</span> + <span class="var">content</span> + <span class="str">'&lt;/span&gt;'</span> +
+    <span class="str">'&lt;/a&gt;'</span>;
+}</pre>
+        </div>
+    </div>
+</section>
+
+<!-- ─────────────────────────── 6. RATING ─────────────────────────── -->
+<section class="feature" id="rating">
+    <div class="feature-header">
+        <div class="feature-icon" style="background:rgba(251,191,36,0.15);">⭐</div>
+        <h2>Système de Rating (Notes 1-5 étoiles)</h2>
+        <span class="badge" style="background:rgba(251,191,36,0.15);color:var(--warning);">Forum</span>
+    </div>
+
+    <div class="card">
+        <h3>📋 Principe de fonctionnement</h3>
+        <p>Chaque publication du forum peut recevoir une <strong>note de 1 à 5 étoiles</strong> par les utilisateurs connectés. Le système est basé sur une relation <strong>ManyToOne</strong> entre Rating, Post et User avec une contrainte d'unicité (un utilisateur = une note par post).</p>
+        <ul>
+            <li><strong>Soumettre / Mettre à jour</strong> — POST <code>/forum/rating/{postId}</code></li>
+            <li><strong>Consulter les stats</strong> — GET <code>/forum/rating/stats/{postId}</code> (moyenne, distribution, note de l'utilisateur)</li>
+            <li><strong>Supprimer</strong> — DELETE <code>/forum/rating/{postId}</code></li>
+            <li><strong>Top rated</strong> — GET <code>/forum/rating/top-rated</code></li>
+        </ul>
+    </div>
+
+    <div class="card">
+        <h3>🏗️ Architecture des fichiers</h3>
+        <div class="arch-grid">
+            <div class="arch-box">
+                <div class="label">Controller</div>
+                <div class="name">RatingController.php</div>
+            </div>
+            <div class="arch-box">
+                <div class="label">Service</div>
+                <div class="name">RatingService.php</div>
+            </div>
+            <div class="arch-box">
+                <div class="label">Entity</div>
+                <div class="name">Rating.php</div>
+            </div>
+            <div class="arch-box">
+                <div class="label">Table BDD</div>
+                <div class="name">post_ratings</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>⚙️ Implémentation dans le code</h3>
+        <p><strong>1. L'entité Rating</strong> — <span class="file-ref">Entity/Forum/Rating.php</span> :</p>
+        <ul>
+            <li>Relation <code>ManyToOne</code> vers <code>Post</code> et <code>User</code></li>
+            <li>Contrainte unique : <code>unique_user_post_rating(post_id, user_id)</code></li>
+            <li>Valeur contrainte entre 1 et 5 via <code>setValue()</code></li>
+        </ul>
+
+        <p><strong>2. Le Service RatingService</strong> — <span class="file-ref">Service/Forum/RatingService.php</span> :</p>
+
+        <div class="code-block">
+            <div class="code-block-header">
+                <span>RatingService.php — Soumission d'une note</span>
+                <span class="code-lang">PHP</span>
+            </div>
+<pre><span class="kw">public function</span> <span class="fn">submitRating</span>(<span class="cls">Post</span> <span class="var">$post</span>, <span class="cls">User</span> <span class="var">$user</span>, <span class="cls">int</span> <span class="var">$value</span>): <span class="cls">array</span>
+{
+    <span class="var">$this</span>-><span class="fn">validateRatingValue</span>(<span class="var">$value</span>); <span class="cm">// Exception si < 1 ou > 5</span>
+
+    <span class="var">$existingRating</span> = <span class="var">$this</span>-><span class="fn">findUserRatingForPost</span>(<span class="var">$post</span>, <span class="var">$user</span>);
+
+    <span class="kw">if</span> (<span class="var">$existingRating</span>) {
+        <span class="var">$existingRating</span>-><span class="fn">setValue</span>(<span class="var">$value</span>); <span class="cm">// Met à jour</span>
+    } <span class="kw">else</span> {
+        <span class="var">$rating</span> = <span class="kw">new</span> <span class="cls">Rating</span>();
+        <span class="var">$rating</span>-><span class="fn">setPost</span>(<span class="var">$post</span>)-><span class="fn">setUser</span>(<span class="var">$user</span>)-><span class="fn">setValue</span>(<span class="var">$value</span>);
+        <span class="var">$this</span>-><span class="var">em</span>-><span class="fn">persist</span>(<span class="var">$rating</span>); <span class="cm">// Nouvelle note</span>
+    }
+    <span class="var">$this</span>-><span class="var">em</span>-><span class="fn">flush</span>();
+    <span class="kw">return</span> <span class="var">$this</span>-><span class="fn">getRatingStats</span>(<span class="var">$post</span>, <span class="var">$value</span>); <span class="cm">// Retourne les stats mises à jour</span>
+}</pre>
+        </div>
+
+        <p><strong>3. Statistiques</strong> — <code>getRatingStats()</code> retourne la moyenne, le nombre total de votes, et la distribution (combien de votes pour chaque étoile 1-5).</p>
+    </div>
+</section>
+
+<!-- ─────────────────────────── 7. CORRECTION ─────────────────────────── -->
+<section class="feature" id="correction">
+    <div class="feature-header">
+        <div class="feature-icon" style="background:rgba(52,211,153,0.15);">✏️</div>
+        <h2>Correction de Contenu du Forum (IA)</h2>
+        <span class="badge" style="background:rgba(52,211,153,0.15);color:var(--success);">IA Groq</span>
+    </div>
+
+    <div class="card">
+        <h3>📋 Principe de fonctionnement</h3>
+        <p>Avant de publier un post sur le forum, l'utilisateur peut cliquer sur un bouton <strong>"Corriger"</strong> qui envoie le texte à l'API Groq pour une <strong>correction automatique de l'orthographe et de la grammaire</strong>. La correction se fait dans la langue originale du texte (détection automatique).</p>
+
+        <div class="flow">
+            <div class="flow-step">Clic "Corriger" dans le formulaire</div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-step">POST /forum/ai/correct (AJAX)</div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-step">AiCorrectionController</div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-step">API Groq (prompt de correction)</div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-step">Texte corrigé renvoyé au formulaire</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>⚙️ Implémentation dans le code</h3>
+        <p>Deux implémentations existent dans le projet :</p>
+
+        <p><strong>1. Via GroqAiService</strong> — <span class="file-ref">Controller/Forum/AiController.php</span> utilise le service injecté :</p>
+
+        <div class="code-block">
+            <div class="code-block-header">
+                <span>AiController.php — Correction via service</span>
+                <span class="code-lang">PHP</span>
+            </div>
+<pre><span class="kw">#[Route</span>(<span class="str">'/forum/ai/correct'</span>, <span class="var">methods:</span> [<span class="str">'POST'</span>])<span class="kw">]</span>
+<span class="kw">public function</span> <span class="fn">correct</span>(<span class="cls">Request</span> <span class="var">$request</span>, <span class="cls">GroqAiService</span> <span class="var">$groqService</span>): <span class="cls">JsonResponse</span>
+{
+    <span class="var">$content</span> = <span class="var">$request</span>-><span class="var">request</span>-><span class="fn">get</span>(<span class="str">'content'</span>);
+    <span class="var">$result</span> = <span class="var">$groqService</span>-><span class="fn">correctContent</span>(<span class="var">$content</span>);
+    <span class="kw">return</span> <span class="var">$this</span>-><span class="fn">json</span>([
+        <span class="str">'corrected'</span> => <span class="var">$result</span>[<span class="str">'corrected'</span>],
+        <span class="str">'changes'</span>   => <span class="var">$result</span>[<span class="str">'changes'</span>]  <span class="cm">// true si des corrections ont été faites</span>
+    ]);
+}</pre>
+        </div>
+
+        <p><strong>2. Le prompt IA</strong> — <span class="file-ref">GroqAiService.php</span> envoie ce prompt système à Groq :</p>
+
+        <div class="code-block">
+            <div class="code-block-header">
+                <span>AiCorrectionController.php — Prompt de correction</span>
+                <span class="code-lang">PHP</span>
+            </div>
+<pre><span class="str">'system'</span> => <span class="str">'You are a multilingual spelling and grammar corrector.
+Detect the language of the user\'s text automatically.
+Correct spelling, grammar, and make the text more natural and fluid.
+Always reply in the SAME language as the user\'s original text.
+Never translate to French unless the original text is in French.
+Respond ONLY with the corrected text, no explanations.'</span></pre>
+        </div>
+
+        <div class="callout callout-info">
+            <strong>Détails :</strong> La comparaison <code>strcasecmp(corrected, original)</code> détermine si des changements ont été apportés. Le frontend met à jour le textarea du formulaire avec le texte corrigé.
+        </div>
+    </div>
+</section>
+
+<!-- ─────────────────────────── 8. TRADUCTION ─────────────────────────── -->
+<section class="feature" id="traduction">
+    <div class="feature-header">
+        <div class="feature-icon" style="background:rgba(96,165,250,0.15);">🌐</div>
+        <h2>Traduction des Messages</h2>
+        <span class="badge" style="background:rgba(96,165,250,0.15);color:var(--info);">IA Groq</span>
+    </div>
+
+    <div class="card">
+        <h3>📋 Principe de fonctionnement</h3>
+        <p>L'utilisateur peut <strong>traduire le dernier message reçu</strong> en français en cliquant sur le bouton 🌐 dans la zone de composition. La traduction utilise l'API Groq pour une traduction naturelle et contextuelle. Le résultat apparaît en dessous du message original avec le label "Traduction".</p>
+
+        <div class="flow">
+            <div class="flow-step">Clic 🌐 dans la messagerie</div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-step">POST /messages/translate-text (AJAX)</div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-step">TranslateController</div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-step">GroqAiService::translateText()</div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-step">API Groq traduit</div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-step">Bloc traduction inséré sous le message</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>🏗️ Architecture des fichiers</h3>
+        <div class="arch-grid">
+            <div class="arch-box">
+                <div class="label">Controller</div>
+                <div class="name">TranslateController.php</div>
+            </div>
+            <div class="arch-box">
+                <div class="label">Service</div>
+                <div class="name">GroqAiService.php</div>
+            </div>
+            <div class="arch-box">
+                <div class="label">Frontend</div>
+                <div class="name">chat.html.twig</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>⚙️ Implémentation dans le code</h3>
+        <p><strong>1. Le Controller</strong> — <span class="file-ref">TranslateController.php</span> :</p>
+
+        <div class="code-block">
+            <div class="code-block-header">
+                <span>TranslateController.php — Endpoint de traduction</span>
+                <span class="code-lang">PHP</span>
+            </div>
+<pre><span class="kw">#[Route</span>(<span class="str">'/messages/translate-text'</span>, <span class="var">methods:</span> [<span class="str">'POST'</span>])<span class="kw">]</span>
+<span class="kw">public function</span> <span class="fn">translate</span>(<span class="cls">Request</span> <span class="var">$request</span>, <span class="cls">GroqAiService</span> <span class="var">$groqService</span>): <span class="cls">JsonResponse</span>
+{
+    <span class="var">$text</span>       = <span class="var">$payload</span>[<span class="str">'text'</span>];     <span class="cm">// Texte à traduire</span>
+    <span class="var">$targetLang</span> = <span class="var">$payload</span>[<span class="str">'lang'</span>];     <span class="cm">// Langue cible (défaut: 'fr')</span>
+
+    <span class="kw">return</span> <span class="var">$this</span>-><span class="fn">json</span>([
+        <span class="str">'success'</span>    => <span class="kw">true</span>,
+        <span class="str">'translated'</span> => <span class="var">$groqService</span>-><span class="fn">translateText</span>(<span class="var">$text</span>, <span class="var">$targetLang</span>),
+    ]);
+}</pre>
+        </div>
+
+        <p><strong>2. Le Service GroqAiService::translateText()</strong> :</p>
+
+        <div class="code-block">
+            <div class="code-block-header">
+                <span>GroqAiService.php — Traduction</span>
+                <span class="code-lang">PHP</span>
+            </div>
+<pre><span class="kw">public function</span> <span class="fn">translateText</span>(<span class="cls">string</span> <span class="var">$content</span>, <span class="cls">string</span> <span class="var">$targetLang</span> = <span class="str">'fr'</span>): <span class="cls">string</span>
+{
+    <span class="var">$prompt</span> = <span class="str">"Translate the following text into {$languageName}.
+Return only the translated text, with no quotes and no explanation.
+If the text is already in {$languageName}, return it unchanged.
+Preserve line breaks, mentions, URLs, and emojis.
+
+{$content}"</span>;
+
+    <span class="kw">return</span> <span class="fn">trim</span>(<span class="var">$this</span>-><span class="fn">callApi</span>(<span class="var">$prompt</span>));
+}</pre>
+        </div>
+
+        <p><strong>3. Côté Frontend</strong> — <span class="file-ref">chat.html.twig</span> gère l'affichage avec cache et toggle :</p>
+
+        <div class="code-block">
+            <div class="code-block-header">
+                <span>chat.html.twig — Requête de traduction</span>
+                <span class="code-lang">JavaScript</span>
+            </div>
+<pre><span class="var">translateLastSenderBtn</span>.<span class="fn">addEventListener</span>(<span class="str">'click'</span>, <span class="kw">async function</span>() {
+    <span class="kw">const</span> <span class="var">bubbleText</span> = <span class="fn">findLastSenderMessageTextElement</span>();
+    <span class="kw">const</span> <span class="var">sourceText</span> = <span class="var">bubbleText</span>.<span class="var">dataset</span>.<span class="var">translateSourceText</span>;
+
+    <span class="cm">// Cache la traduction pour éviter des appels API répétés</span>
+    <span class="kw">let</span> <span class="var">translatedText</span> = <span class="var">bubble</span>.<span class="var">dataset</span>.<span class="var">translatedText</span>;
+    <span class="kw">if</span> (!<span class="var">translatedText</span>) {
+        <span class="var">translatedText</span> = <span class="kw">await</span> <span class="fn">requestTranslation</span>(<span class="var">sourceText</span>, <span class="str">'fr'</span>);
+        <span class="var">bubble</span>.<span class="var">dataset</span>.<span class="var">translatedText</span> = <span class="var">translatedText</span>; <span class="cm">// Mise en cache</span>
+    }
+
+    <span class="cm">// Insère un bloc "Traduction" sous le message original</span>
+    <span class="var">translationBlock</span>.<span class="var">innerHTML</span> = <span class="str">'&lt;span&gt;Traduction&lt;/span&gt;'</span> + <span class="var">translatedText</span>;
+    <span class="var">bubbleText</span>.<span class="fn">insertAdjacentElement</span>(<span class="str">'afterend'</span>, <span class="var">translationBlock</span>);
+});</pre>
+        </div>
+
+        <div class="callout callout-success">
+            <strong>Langues supportées :</strong> Français, Anglais, Espagnol, Allemand, Italien. La traduction est mise en cache côté client (dataset) pour éviter les appels API inutiles. Le bouton 🌐 fonctionne en toggle (afficher/masquer).
+        </div>
+    </div>
+</section>
+
+</main>
+
+<!-- ═══════════════════════════════════ FOOTER ═══════════════════════════════════ -->
+<footer style="text-align:center;padding:40px 24px;color:var(--text-muted);font-size:0.85rem;border-top:1px solid var(--border);">
+    <p><strong>TuniVoyage</strong> — Guide des Fonctionnalités Techniques</p>
+    <p style="margin-top:6px;">Généré le 19 Avril 2026 • Symfony 7 • PHP 8.2 • Groq AI (LLaMA 3.3 70B)</p>
+</footer>
+
+</body>
+</html>

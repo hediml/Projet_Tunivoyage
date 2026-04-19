@@ -49,18 +49,6 @@ class Post
     #[ORM\Column(name: 'image_path', length: 255, nullable: true)]
     private ?string $imagePath = null;
 
-    #[ORM\Column(name: 'detected_landmark', length: 255, nullable: true)]
-    private ?string $detectedLandmark = null;
-
-    #[ORM\Column(name: 'landmark_latitude', type: 'float', nullable: true)]
-    private ?float $landmarkLatitude = null;
-
-    #[ORM\Column(name: 'landmark_longitude', type: 'float', nullable: true)]
-    private ?float $landmarkLongitude = null;
-
-    #[ORM\Column(name: 'detected_location', length: 255, nullable: true)]
-    private ?string $detectedLocation = null;
-
     #[ORM\Column(name: 'emotion_type', length: 20, nullable: true)]
     private ?string $emotionType = null;
 
@@ -144,54 +132,6 @@ class Post
     public function setImagePath(?string $imagePath): self
     {
         $this->imagePath = $imagePath ? trim($imagePath) : null;
-
-        return $this;
-    }
-
-    public function getDetectedLandmark(): ?string
-    {
-        return $this->detectedLandmark;
-    }
-
-    public function setDetectedLandmark(?string $detectedLandmark): self
-    {
-        $this->detectedLandmark = $detectedLandmark ? trim($detectedLandmark) : null;
-
-        return $this;
-    }
-
-    public function getLandmarkLatitude(): ?float
-    {
-        return $this->landmarkLatitude;
-    }
-
-    public function setLandmarkLatitude(?float $landmarkLatitude): self
-    {
-        $this->landmarkLatitude = $landmarkLatitude;
-
-        return $this;
-    }
-
-    public function getLandmarkLongitude(): ?float
-    {
-        return $this->landmarkLongitude;
-    }
-
-    public function setLandmarkLongitude(?float $landmarkLongitude): self
-    {
-        $this->landmarkLongitude = $landmarkLongitude;
-
-        return $this;
-    }
-
-    public function getDetectedLocation(): ?string
-    {
-        return $this->detectedLocation;
-    }
-
-    public function setDetectedLocation(?string $detectedLocation): self
-    {
-        $this->detectedLocation = $detectedLocation ? trim($detectedLocation) : null;
 
         return $this;
     }

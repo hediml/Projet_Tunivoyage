@@ -4,22 +4,8 @@ namespace App\Service\Forum;
 
 use App\Repository\Forum\BadWordRepository;
 
-final class ContentFilterService
+class ContentFilterService
 {
-    /**
-     * @var array<int, array{word: string, action: string}>
-     */
-    private const DEFAULT_BAD_WORDS = [
-        ['word' => 'merde', 'action' => 'replace'],
-        ['word' => 'putain', 'action' => 'replace'],
-        ['word' => 'con', 'action' => 'replace'],
-        ['word' => 'connard', 'action' => 'block'],
-        ['word' => 'connasse', 'action' => 'block'],
-        ['word' => 'fuck', 'action' => 'replace'],
-        ['word' => 'shit', 'action' => 'replace'],
-        ['word' => 'bitch', 'action' => 'block'],
-    ];
-
     /**
      * @var array<int, array{word: string, action: string}>
      */
@@ -28,12 +14,20 @@ final class ContentFilterService
     private string $replacementChar = '*';
 
     public function __construct(
-        private readonly BadWordRepository $badWordRepository,
+        private readonly ?BadWordRepository $badWordRepository = null,
+        private readonly ?MlContentModerationService $mlContentModerationService = null,
     ) {
     }
 
     /**
-     * @return array{isClean: bool, filteredContent: string, violations: array<int, string>, action: ?string}
+     * Filter content using ML model for badword detection.
+     *
+     * Flow:
+     *  1. ML model scans the message for bad words from the dataset → returns detected words + actions.
+     *  2. For each detected word: block or replace with asterisks.
+     *  3. Fallback to DB/dictionary if ML is unavailable.
+     *
+     * @return array{isClean: bool, filteredContent: string, violations: array<int, string>, action: ?string, ml?: array<string, mixed>}
      */
     public function filterContent(string $content): array
     {
@@ -41,9 +35,68 @@ final class ContentFilterService
         $violations = [];
         $finalAction = null;
 
+        // ────────────────────────────────────────────────────────────
+        // STEP 1 — ML model scan (primary engine)
+        // ────────────────────────────────────────────────────────────
+        $mlResult = null;
+        if ($this->mlContentModerationService !== null) {
+            $mlResult = $this->mlContentModerationService->moderate($content);
+        }
+
+        if ($mlResult !== null && $mlResult['action'] !== 'allow') {
+            // ML detected bad words — process each one
+            foreach ($mlResult['detected_words'] ?? [] as $detected) {
+                $word = trim((string) ($detected['word'] ?? ''));
+                if ($word === '') {
+                    continue;
+                }
+
+                $wordAction = strtolower(trim((string) ($detected['action'] ?? 'replace')));
+                $violations[] = $word;
+                $finalAction = $this->pickStricterAction($finalAction, $wordAction);
+
+                // If block → immediate return
+                if ($wordAction === 'block') {
+                    return [
+                        'isClean' => false,
+                        'filteredContent' => $content,
+                        'violations' => array_values(array_unique($violations)),
+                        'action' => 'block',
+                        'ml' => $mlResult,
+                    ];
+                }
+
+                // If replace → replace with asterisks
+                if ($wordAction === 'replace') {
+                    $pattern = '/\b' . preg_quote($word, '/') . '\b/iu';
+                    $replacement = str_repeat($this->replacementChar, mb_strlen($word));
+                    $filteredContent = (string) preg_replace($pattern, $replacement, $filteredContent);
+                }
+            }
+
+            // If overall ML action is block (from strictest)
+            if ($finalAction === 'block') {
+                return [
+                    'isClean' => false,
+                    'filteredContent' => $content,
+                    'violations' => array_values(array_unique($violations)),
+                    'action' => 'block',
+                    'ml' => $mlResult,
+                ];
+            }
+        }
+
+        // ────────────────────────────────────────────────────────────
+        // STEP 2 — Dictionary fallback (if ML missed something or is off)
+        // ────────────────────────────────────────────────────────────
         foreach ($this->getBadWords() as $badWord) {
             $word = trim((string) ($badWord['word'] ?? ''));
             if ($word === '') {
+                continue;
+            }
+
+            // Skip words already caught by ML
+            if (in_array($word, $violations, true)) {
                 continue;
             }
 
@@ -57,7 +110,7 @@ final class ContentFilterService
             $violations[] = $word;
             $finalAction = $this->pickStricterAction($finalAction, $action);
 
-            if ($action === 'block') {
+            if ($finalAction === 'block') {
                 return [
                     'isClean' => false,
                     'filteredContent' => $content,
@@ -72,12 +125,17 @@ final class ContentFilterService
             }
         }
 
+        // ────────────────────────────────────────────────────────────
+        // STEP 3 — Combine results
+        // ────────────────────────────────────────────────────────────
+        $isClean = $violations === [] || $finalAction === 'replace';
+
         return [
-            'isClean' => $violations === [] || $finalAction === 'replace',
+            'isClean' => $isClean,
             'filteredContent' => $filteredContent,
             'violations' => array_values(array_unique($violations)),
             'action' => $finalAction,
-        ];
+        ] + ($mlResult !== null ? ['ml' => $mlResult] : []);
     }
 
     public function clearCache(): void
@@ -94,14 +152,18 @@ final class ContentFilterService
             return $this->cachedWords;
         }
 
-        try {
-            $words = $this->badWordRepository->findActiveWords();
-        } catch (\Throwable) {
-            $words = [];
+        $words = [];
+        if ($this->badWordRepository instanceof BadWordRepository) {
+            try {
+                $words = $this->badWordRepository->findActiveWords();
+            } catch (\Throwable) {
+                $words = [];
+            }
         }
 
+        // If DB is empty, load directly from CSV dataset
         if ($words === []) {
-            $words = self::DEFAULT_BAD_WORDS;
+            $words = $this->loadWordsFromCsv();
         }
 
         $normalized = [];
@@ -120,6 +182,45 @@ final class ContentFilterService
         $this->cachedWords = array_values($normalized);
 
         return $this->cachedWords;
+    }
+
+    /**
+     * Load bad words directly from the ML CSV dataset file.
+     *
+     * @return array<int, array{word: string, action: string}>
+     */
+    private function loadWordsFromCsv(): array
+    {
+        $csvPath = dirname(__DIR__, 2) . '/../ml/dataset_forum_messages.csv';
+        if (!file_exists($csvPath)) {
+            return [];
+        }
+
+        $handle = fopen($csvPath, 'r');
+        if ($handle === false) {
+            return [];
+        }
+
+        $words = [];
+        $header = fgetcsv($handle); // skip header
+
+        while (($row = fgetcsv($handle)) !== false) {
+            if (count($row) < 2) {
+                continue;
+            }
+
+            $word = strtolower(trim($row[0]));
+            $action = strtolower(trim($row[1]));
+            if ($word === '' || $action === '') {
+                continue;
+            }
+
+            $words[] = ['word' => $word, 'action' => $action];
+        }
+
+        fclose($handle);
+
+        return $words;
     }
 
     private function normalizeAction(string $action): string

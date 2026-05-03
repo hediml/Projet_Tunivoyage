@@ -32,9 +32,9 @@ class Post
     #[ORM\Column(length: 500)]
     #[Assert\NotBlank(message: 'Le contenu ne peut pas etre vide.')]
     #[Assert\Length(
-        min: 5,
+        min: 4,
         max: 500,
-        minMessage: 'Le contenu doit contenir au moins 5 caracteres.',
+        minMessage: 'Le contenu doit contenir au moins 4 caracteres.',
         maxMessage: 'Le contenu ne doit pas depasser 500 caracteres.'
     )]
     private string $content = '';

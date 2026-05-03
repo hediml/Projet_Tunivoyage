@@ -1,7 +1,6 @@
 <?php
 
-namespace App\Form;
-
+namespace App\Form\Destination;
 use App\Entity\Destination\TypeDestination;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;

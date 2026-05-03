@@ -21,11 +21,6 @@ final class RatingController extends AbstractController
     ) {
     }
 
-    /**
-     * Soumet ou met à jour une note pour un post.
-     *
-     * @return JsonResponse{success: bool, average: float, count: int, userRating: int, message?: string}
-     */
     #[Route('/{id}', name: 'app_forum_rate', methods: ['POST'])]
     #[IsGranted('ROLE_USER')]
     public function rate(
@@ -33,9 +28,12 @@ final class RatingController extends AbstractController
         Post $post,
         #[CurrentUser] ?User $user
     ): JsonResponse {
+        if (!$user instanceof User) {
+            return $this->json(['error' => 'Utilisateur non authentifie.'], Response::HTTP_UNAUTHORIZED);
+        }
+
         try {
             $value = (int) $request->request->get('value', 0);
-
             $stats = $this->ratingService->submitRating($post, $user, $value);
 
             return $this->json([
@@ -49,63 +47,57 @@ final class RatingController extends AbstractController
         }
     }
 
-    /**
-     * Récupère les statistiques de ratings pour un post.
-     *
-     * @return JsonResponse{average: float, count: int, distribution: array, userRating?: int}
-     */
     #[Route('/stats/{id}', name: 'app_forum_rating_stats', methods: ['GET'])]
     public function getStats(
         Post $post,
         #[CurrentUser] ?User $user = null
     ): JsonResponse {
+        $stats = $this->buildStatsFromPost($post);
+
         $userRating = $user ? $this->ratingService->getUserRating($post, $user) : null;
-        $stats = $this->ratingService->getRatingStats($post, $userRating);
+        if ($userRating !== null) {
+            $stats['userRating'] = $userRating;
+        }
 
         return $this->json($stats);
     }
 
-    /**
-     * Supprime la note d'un utilisateur pour un post.
-     */
     #[Route('/{id}', name: 'app_forum_delete_rating', methods: ['DELETE'])]
     #[IsGranted('ROLE_USER')]
     public function deleteRating(
         Post $post,
         #[CurrentUser] ?User $user
     ): JsonResponse {
+        if (!$user instanceof User) {
+            return $this->json(['error' => 'Utilisateur non authentifie.'], Response::HTTP_UNAUTHORIZED);
+        }
+
         $deleted = $this->ratingService->deleteRating($post, $user);
 
         if (!$deleted) {
-            return $this->json(['error' => 'Aucune note trouvée'], Response::HTTP_NOT_FOUND);
+            return $this->json(['error' => 'Aucune note trouvee'], Response::HTTP_NOT_FOUND);
         }
 
-        $stats = $this->ratingService->getRatingStats($post);
+        $stats = $this->buildStatsFromPost($post);
 
         return $this->json([
             'success' => true,
-            'message' => 'Note supprimée',
+            'message' => 'Note supprimee',
             'average' => $stats['average'],
             'count' => $stats['count'],
         ]);
     }
 
-    /**
-     * Récupère les posts les mieux notés.
-     *
-     * @return JsonResponse{posts: array<{id: int, content: string, average: float, count: int}>}
-     */
     #[Route('/top-rated', name: 'app_forum_top_rated', methods: ['GET'])]
     public function getTopRated(Request $request): JsonResponse
     {
         $limit = (int) $request->query->get('limit', 10);
         $minAverage = $request->query->get('minAverage') ? (float) $request->query->get('minAverage') : null;
-
         $posts = $this->ratingService->getTopRatedPosts($limit, $minAverage);
 
         $data = [];
         foreach ($posts as $post) {
-            $stats = $this->ratingService->getRatingStats($post);
+            $stats = $this->buildStatsFromPost($post);
             $data[] = [
                 'id' => $post->getId(),
                 'content' => substr($post->getContent(), 0, 100),
@@ -115,5 +107,28 @@ final class RatingController extends AbstractController
         }
 
         return $this->json(['posts' => $data]);
+    }
+
+    /**
+     * @return array{average: float, count: int, distribution: array<int, int>}
+     */
+    private function buildStatsFromPost(Post $post): array
+    {
+        $ratings = $post->getRatings();
+        $count = count($ratings);
+        $distribution = [1 => 0, 2 => 0, 3 => 0, 4 => 0, 5 => 0];
+        $sum = 0;
+
+        foreach ($ratings as $rating) {
+            $value = $rating->getValue();
+            $sum += $value;
+            ++$distribution[$value];
+        }
+
+        return [
+            'average' => $count > 0 ? round($sum / $count, 2) : 0.0,
+            'count' => $count,
+            'distribution' => $distribution,
+        ];
     }
 }

@@ -15,9 +15,9 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 final class DestinationAssistantController extends AbstractController
 {
-    private const LEGACY_SESSION_KEY = 'destination_assistant_history';
     private const CONVERSATIONS_SESSION_KEY = 'destination_assistant_conversations';
     private const ACTIVE_CONVERSATION_SESSION_KEY = 'destination_assistant_active_conversation_id';
+    private const LEGACY_SESSION_KEY = 'destination_assistant_history';
     private const MAX_HISTORY_ITEMS = 20;
     private const MAX_CONVERSATIONS = 12;
 

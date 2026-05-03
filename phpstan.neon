@@ -1,0 +1,11 @@
+parameters:
+    level: 8
+    paths:
+        - src/Service/Forum/ForumService.php
+        - src/Controller/Forum/ForumController.php
+    treatPhpDocTypesAsCertain: false
+    ignoreErrors:
+        - '#Access to an undefined property#'
+        - '#Call to an undefined method#'
+        - '#PHPDoc tag @return has invalid value#'
+        - '#missingType.iterableValue#'

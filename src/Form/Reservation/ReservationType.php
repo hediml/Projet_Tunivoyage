@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Form;
+namespace App\Form\Reservation;
 
 use App\Entity\Destination\Destination;
 use App\Entity\Reservation\Reservation;

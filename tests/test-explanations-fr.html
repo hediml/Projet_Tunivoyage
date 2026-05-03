@@ -1,0 +1,333 @@
+﻿<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Explications Des Tests PHPUnit (Francais)</title>
+  <style>body{font-family:Segoe UI,Arial,sans-serif;margin:24px;line-height:1.45;color:#1f2937}h1{margin-bottom:8px}h2{margin-top:28px}p{max-width:950px}table{width:100%;border-collapse:collapse;margin-top:8px}th,td{border:1px solid #d1d5db;padding:8px;vertical-align:top}th{background:#f3f4f6;text-align:left}code{background:#f9fafb;padding:1px 4px;display:inline-block;white-space:pre-wrap;word-break:break-word}td:nth-child(1){width:70px}td:nth-child(2){width:48%}</style>
+</head>
+<body>
+  <h1>Explications Ligne Par Ligne Des Tests</h1>
+  <p>Ce document explique chaque ligne de vos fichiers de test (controller et service) dans un style pedagogique conforme au workshop PHPUnit/TestCase.</p>
+  <h2>tests/Controller/Forum/RatingControllerTest.php</h2>
+  <table>
+    <thead><tr><th>Ligne</th><th>Code</th><th>Explication (FR)</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td><code>&lt;?php</code></td><td>Balise d ouverture PHP: elle indique que ce fichier contient du code PHP.</td></tr>
+      <tr><td>2</td><td><code></code></td><td>Ligne vide pour aerer le code et le rendre plus lisible.</td></tr>
+      <tr><td>3</td><td><code>namespace App\Tests\Controller\Forum;</code></td><td>Declaration du namespace: elle organise la classe de test dans l arborescence du projet.</td></tr>
+      <tr><td>4</td><td><code></code></td><td>Ligne vide pour aerer le code et le rendre plus lisible.</td></tr>
+      <tr><td>5</td><td><code>use App\Controller\Forum\RatingController;</code></td><td>Import d une classe externe pour pouvoir l utiliser sans nom complet.</td></tr>
+      <tr><td>6</td><td><code>use App\Entity\Forum\Post;</code></td><td>Import d une classe externe pour pouvoir l utiliser sans nom complet.</td></tr>
+      <tr><td>7</td><td><code>use App\Entity\Utilisateur\User;</code></td><td>Import d une classe externe pour pouvoir l utiliser sans nom complet.</td></tr>
+      <tr><td>8</td><td><code>use App\Service\Forum\RatingService;</code></td><td>Import d une classe externe pour pouvoir l utiliser sans nom complet.</td></tr>
+      <tr><td>9</td><td><code>use PHPUnit\Framework\TestCase;</code></td><td>Import d une classe externe pour pouvoir l utiliser sans nom complet.</td></tr>
+      <tr><td>10</td><td><code>use Psr\Container\ContainerInterface;</code></td><td>Import d une classe externe pour pouvoir l utiliser sans nom complet.</td></tr>
+      <tr><td>11</td><td><code>use Symfony\Component\HttpFoundation\Request;</code></td><td>Import d une classe externe pour pouvoir l utiliser sans nom complet.</td></tr>
+      <tr><td>12</td><td><code>use Symfony\Component\HttpFoundation\Response;</code></td><td>Import d une classe externe pour pouvoir l utiliser sans nom complet.</td></tr>
+      <tr><td>13</td><td><code></code></td><td>Ligne vide pour aerer le code et le rendre plus lisible.</td></tr>
+      <tr><td>14</td><td><code>class RatingControllerTest extends TestCase</code></td><td>Declaration de la classe de test PHPUnit. Le fait d etendre TestCase donne acces aux assertions et aux mocks.</td></tr>
+      <tr><td>15</td><td><code>{</code></td><td>Ouverture d un bloc de code (classe, methode, condition, etc.).</td></tr>
+      <tr><td>16</td><td><code>    public function testValidRate()</code></td><td>Debut d un scenario de test: ce cas sera execute automatiquement par PHPUnit.</td></tr>
+      <tr><td>17</td><td><code>    {</code></td><td>Ouverture d un bloc de code (classe, methode, condition, etc.).</td></tr>
+      <tr><td>18</td><td><code>        $service = $this-&gt;createMock(RatingService::class);</code></td><td>Creation d un mock: on simule une dependance pour tester uniquement la logique cible.</td></tr>
+      <tr><td>19</td><td><code></code></td><td>Ligne vide pour aerer le code et le rendre plus lisible.</td></tr>
+      <tr><td>20</td><td><code>        $post = (new Post())-&gt;setContent(&#39;Post controller test&#39;);</code></td><td>Creation d un objet metier de test (donnees d entree du scenario).</td></tr>
+      <tr><td>21</td><td><code>        $user = new User();</code></td><td>Creation d un objet metier de test (donnees d entree du scenario).</td></tr>
+      <tr><td>22</td><td><code>        $request = new Request([], [&#39;value&#39; =&gt; 4]);</code></td><td>Creation d une requete HTTP artificielle pour simuler un appel controller.</td></tr>
+      <tr><td>23</td><td><code></code></td><td>Ligne vide pour aerer le code et le rendre plus lisible.</td></tr>
+      <tr><td>24</td><td><code>        $service-&gt;method(&#39;submitRating&#39;)-&gt;willReturn([</code></td><td>Configuration d une methode du mock (comportement attendu pendant le test).</td></tr>
+      <tr><td>25</td><td><code>            &#39;average&#39; =&gt; 4.0,</code></td><td>Instruction de preparation, d execution ou de verification du scenario de test.</td></tr>
+      <tr><td>26</td><td><code>            &#39;count&#39; =&gt; 1,</code></td><td>Instruction de preparation, d execution ou de verification du scenario de test.</td></tr>
+      <tr><td>27</td><td><code>        ]);</code></td><td>Instruction de preparation, d execution ou de verification du scenario de test.</td></tr>
+      <tr><td>28</td><td><code></code></td><td>Ligne vide pour aerer le code et le rendre plus lisible.</td></tr>
+      <tr><td>29</td><td><code>        $controller = new RatingController($service);</code></td><td>Instruction de preparation, d execution ou de verification du scenario de test.</td></tr>
+      <tr><td>30</td><td><code>        $this-&gt;setContainerForJson($controller);</code></td><td>Instruction de preparation, d execution ou de verification du scenario de test.</td></tr>
+      <tr><td>31</td><td><code></code></td><td>Ligne vide pour aerer le code et le rendre plus lisible.</td></tr>
+      <tr><td>32</td><td><code>        $response = $controller-&gt;rate($request, $post, $user);</code></td><td>Execution de la methode controller testee avec les donnees du scenario.</td></tr>
+      <tr><td>33</td><td><code>        $data = json_decode((string) $response-&gt;getContent(), true);</code></td><td>Transformation de la reponse JSON en tableau PHP afin de verifier son contenu plus facilement.</td></tr>
+      <tr><td>34</td><td><code></code></td><td>Ligne vide pour aerer le code et le rendre plus lisible.</td></tr>
+      <tr><td>35</td><td><code>        $this-&gt;assertSame(Response::HTTP_OK, $response-&gt;getStatusCode());</code></td><td>Assertion stricte (valeur + type). Elle garantit que le resultat est exactement celui attendu.</td></tr>
+      <tr><td>36</td><td><code>        $this-&gt;assertTrue($data[&#39;success&#39;]);</code></td><td>Verification qu une condition est vraie (ex: success = true).</td></tr>
+      <tr><td>37</td><td><code>        $this-&gt;assertSame(4, $data[&#39;userRating&#39;]);</code></td><td>Assertion stricte (valeur + type). Elle garantit que le resultat est exactement celui attendu.</td></tr>
+      <tr><td>38</td><td><code>    }</code></td><td>Fermeture du bloc de code ouvert precedemment.</td></tr>
+      <tr><td>39</td><td><code></code></td><td>Ligne vide pour aerer le code et le rendre plus lisible.</td></tr>
+      <tr><td>40</td><td><code>    public function testInvalidRate()</code></td><td>Debut d un scenario de test: ce cas sera execute automatiquement par PHPUnit.</td></tr>
+      <tr><td>41</td><td><code>    {</code></td><td>Ouverture d un bloc de code (classe, methode, condition, etc.).</td></tr>
+      <tr><td>42</td><td><code>        $service = $this-&gt;createMock(RatingService::class);</code></td><td>Creation d un mock: on simule une dependance pour tester uniquement la logique cible.</td></tr>
+      <tr><td>43</td><td><code></code></td><td>Ligne vide pour aerer le code et le rendre plus lisible.</td></tr>
+      <tr><td>44</td><td><code>        $post = (new Post())-&gt;setContent(&#39;Post controller test&#39;);</code></td><td>Creation d un objet metier de test (donnees d entree du scenario).</td></tr>
+      <tr><td>45</td><td><code>        $user = new User();</code></td><td>Creation d un objet metier de test (donnees d entree du scenario).</td></tr>
+      <tr><td>46</td><td><code>        $request = new Request([], [&#39;value&#39; =&gt; 8]);</code></td><td>Creation d une requete HTTP artificielle pour simuler un appel controller.</td></tr>
+      <tr><td>47</td><td><code></code></td><td>Ligne vide pour aerer le code et le rendre plus lisible.</td></tr>
+      <tr><td>48</td><td><code>        $service-&gt;method(&#39;submitRating&#39;)</code></td><td>Configuration d une methode du mock (comportement attendu pendant le test).</td></tr>
+      <tr><td>49</td><td><code>            -&gt;willThrowException(new \InvalidArgumentException(&#39;Note invalide&#39;));</code></td><td>Le mock lancera une exception pour tester le cas d erreur.</td></tr>
+      <tr><td>50</td><td><code></code></td><td>Ligne vide pour aerer le code et le rendre plus lisible.</td></tr>
+      <tr><td>51</td><td><code>        $controller = new RatingController($service);</code></td><td>Instruction de preparation, d execution ou de verification du scenario de test.</td></tr>
+      <tr><td>52</td><td><code>        $this-&gt;setContainerForJson($controller);</code></td><td>Instruction de preparation, d execution ou de verification du scenario de test.</td></tr>
+      <tr><td>53</td><td><code></code></td><td>Ligne vide pour aerer le code et le rendre plus lisible.</td></tr>
+      <tr><td>54</td><td><code>        $response = $controller-&gt;rate($request, $post, $user);</code></td><td>Execution de la methode controller testee avec les donnees du scenario.</td></tr>
+      <tr><td>55</td><td><code>        $data = json_decode((string) $response-&gt;getContent(), true);</code></td><td>Transformation de la reponse JSON en tableau PHP afin de verifier son contenu plus facilement.</td></tr>
+      <tr><td>56</td><td><code></code></td><td>Ligne vide pour aerer le code et le rendre plus lisible.</td></tr>
+      <tr><td>57</td><td><code>        $this-&gt;assertSame(Response::HTTP_BAD_REQUEST, $response-&gt;getStatusCode());</code></td><td>Assertion stricte (valeur + type). Elle garantit que le resultat est exactement celui attendu.</td></tr>
+      <tr><td>58</td><td><code>        $this-&gt;assertSame(&#39;Note invalide&#39;, $data[&#39;error&#39;]);</code></td><td>Assertion stricte (valeur + type). Elle garantit que le resultat est exactement celui attendu.</td></tr>
+      <tr><td>59</td><td><code>    }</code></td><td>Fermeture du bloc de code ouvert precedemment.</td></tr>
+      <tr><td>60</td><td><code></code></td><td>Ligne vide pour aerer le code et le rendre plus lisible.</td></tr>
+      <tr><td>61</td><td><code>    public function testDeleteRatingSuccess()</code></td><td>Debut d un scenario de test: ce cas sera execute automatiquement par PHPUnit.</td></tr>
+      <tr><td>62</td><td><code>    {</code></td><td>Ouverture d un bloc de code (classe, methode, condition, etc.).</td></tr>
+      <tr><td>63</td><td><code>        $service = $this-&gt;createMock(RatingService::class);</code></td><td>Creation d un mock: on simule une dependance pour tester uniquement la logique cible.</td></tr>
+      <tr><td>64</td><td><code></code></td><td>Ligne vide pour aerer le code et le rendre plus lisible.</td></tr>
+      <tr><td>65</td><td><code>        $post = (new Post())-&gt;setContent(&#39;Post controller test&#39;);</code></td><td>Creation d un objet metier de test (donnees d entree du scenario).</td></tr>
+      <tr><td>66</td><td><code>        $user = new User();</code></td><td>Creation d un objet metier de test (donnees d entree du scenario).</td></tr>
+      <tr><td>67</td><td><code></code></td><td>Ligne vide pour aerer le code et le rendre plus lisible.</td></tr>
+      <tr><td>68</td><td><code>        $service-&gt;method(&#39;deleteRating&#39;)-&gt;willReturn(true);</code></td><td>Configuration d une methode du mock (comportement attendu pendant le test).</td></tr>
+      <tr><td>69</td><td><code>        $service-&gt;method(&#39;getRatingStats&#39;)-&gt;willReturn([</code></td><td>Configuration d une methode du mock (comportement attendu pendant le test).</td></tr>
+      <tr><td>70</td><td><code>            &#39;average&#39; =&gt; 3.5,</code></td><td>Instruction de preparation, d execution ou de verification du scenario de test.</td></tr>
+      <tr><td>71</td><td><code>            &#39;count&#39; =&gt; 2,</code></td><td>Instruction de preparation, d execution ou de verification du scenario de test.</td></tr>
+      <tr><td>72</td><td><code>            &#39;distribution&#39; =&gt; [1 =&gt; 0, 2 =&gt; 0, 3 =&gt; 1, 4 =&gt; 1, 5 =&gt; 0],</code></td><td>Instruction de preparation, d execution ou de verification du scenario de test.</td></tr>
+      <tr><td>73</td><td><code>        ]);</code></td><td>Instruction de preparation, d execution ou de verification du scenario de test.</td></tr>
+      <tr><td>74</td><td><code></code></td><td>Ligne vide pour aerer le code et le rendre plus lisible.</td></tr>
+      <tr><td>75</td><td><code>        $controller = new RatingController($service);</code></td><td>Instruction de preparation, d execution ou de verification du scenario de test.</td></tr>
+      <tr><td>76</td><td><code>        $this-&gt;setContainerForJson($controller);</code></td><td>Instruction de preparation, d execution ou de verification du scenario de test.</td></tr>
+      <tr><td>77</td><td><code></code></td><td>Ligne vide pour aerer le code et le rendre plus lisible.</td></tr>
+      <tr><td>78</td><td><code>        $response = $controller-&gt;deleteRating($post, $user);</code></td><td>Execution de la methode controller testee avec les donnees du scenario.</td></tr>
+      <tr><td>79</td><td><code>        $data = json_decode((string) $response-&gt;getContent(), true);</code></td><td>Transformation de la reponse JSON en tableau PHP afin de verifier son contenu plus facilement.</td></tr>
+      <tr><td>80</td><td><code></code></td><td>Ligne vide pour aerer le code et le rendre plus lisible.</td></tr>
+      <tr><td>81</td><td><code>        $this-&gt;assertSame(Response::HTTP_OK, $response-&gt;getStatusCode());</code></td><td>Assertion stricte (valeur + type). Elle garantit que le resultat est exactement celui attendu.</td></tr>
+      <tr><td>82</td><td><code>        $this-&gt;assertTrue($data[&#39;success&#39;]);</code></td><td>Verification qu une condition est vraie (ex: success = true).</td></tr>
+      <tr><td>83</td><td><code>        $this-&gt;assertSame(3.5, $data[&#39;average&#39;]);</code></td><td>Assertion stricte (valeur + type). Elle garantit que le resultat est exactement celui attendu.</td></tr>
+      <tr><td>84</td><td><code>        $this-&gt;assertSame(2, $data[&#39;count&#39;]);</code></td><td>Assertion stricte (valeur + type). Elle garantit que le resultat est exactement celui attendu.</td></tr>
+      <tr><td>85</td><td><code>    }</code></td><td>Fermeture du bloc de code ouvert precedemment.</td></tr>
+      <tr><td>86</td><td><code></code></td><td>Ligne vide pour aerer le code et le rendre plus lisible.</td></tr>
+      <tr><td>87</td><td><code>    public function testDeleteRatingNotFound()</code></td><td>Debut d un scenario de test: ce cas sera execute automatiquement par PHPUnit.</td></tr>
+      <tr><td>88</td><td><code>    {</code></td><td>Ouverture d un bloc de code (classe, methode, condition, etc.).</td></tr>
+      <tr><td>89</td><td><code>        $service = $this-&gt;createMock(RatingService::class);</code></td><td>Creation d un mock: on simule une dependance pour tester uniquement la logique cible.</td></tr>
+      <tr><td>90</td><td><code></code></td><td>Ligne vide pour aerer le code et le rendre plus lisible.</td></tr>
+      <tr><td>91</td><td><code>        $post = (new Post())-&gt;setContent(&#39;Post controller test&#39;);</code></td><td>Creation d un objet metier de test (donnees d entree du scenario).</td></tr>
+      <tr><td>92</td><td><code>        $user = new User();</code></td><td>Creation d un objet metier de test (donnees d entree du scenario).</td></tr>
+      <tr><td>93</td><td><code></code></td><td>Ligne vide pour aerer le code et le rendre plus lisible.</td></tr>
+      <tr><td>94</td><td><code>        $service-&gt;method(&#39;deleteRating&#39;)-&gt;willReturn(false);</code></td><td>Configuration d une methode du mock (comportement attendu pendant le test).</td></tr>
+      <tr><td>95</td><td><code></code></td><td>Ligne vide pour aerer le code et le rendre plus lisible.</td></tr>
+      <tr><td>96</td><td><code>        $controller = new RatingController($service);</code></td><td>Instruction de preparation, d execution ou de verification du scenario de test.</td></tr>
+      <tr><td>97</td><td><code>        $this-&gt;setContainerForJson($controller);</code></td><td>Instruction de preparation, d execution ou de verification du scenario de test.</td></tr>
+      <tr><td>98</td><td><code></code></td><td>Ligne vide pour aerer le code et le rendre plus lisible.</td></tr>
+      <tr><td>99</td><td><code>        $response = $controller-&gt;deleteRating($post, $user);</code></td><td>Execution de la methode controller testee avec les donnees du scenario.</td></tr>
+      <tr><td>100</td><td><code>        $data = json_decode((string) $response-&gt;getContent(), true);</code></td><td>Transformation de la reponse JSON en tableau PHP afin de verifier son contenu plus facilement.</td></tr>
+      <tr><td>101</td><td><code></code></td><td>Ligne vide pour aerer le code et le rendre plus lisible.</td></tr>
+      <tr><td>102</td><td><code>        $this-&gt;assertSame(Response::HTTP_NOT_FOUND, $response-&gt;getStatusCode());</code></td><td>Assertion stricte (valeur + type). Elle garantit que le resultat est exactement celui attendu.</td></tr>
+      <tr><td>103</td><td><code>        $this-&gt;assertArrayHasKey(&#39;error&#39;, $data);</code></td><td>Verification qu une cle existe bien dans le tableau de reponse.</td></tr>
+      <tr><td>104</td><td><code>    }</code></td><td>Fermeture du bloc de code ouvert precedemment.</td></tr>
+      <tr><td>105</td><td><code></code></td><td>Ligne vide pour aerer le code et le rendre plus lisible.</td></tr>
+      <tr><td>106</td><td><code>    private function setContainerForJson(RatingController $controller): void</code></td><td>Methode utilitaire privee: elle evite de dupliquer du code commun entre plusieurs tests.</td></tr>
+      <tr><td>107</td><td><code>    {</code></td><td>Ouverture d un bloc de code (classe, methode, condition, etc.).</td></tr>
+      <tr><td>108</td><td><code>        $container = $this-&gt;createMock(ContainerInterface::class);</code></td><td>Creation d un mock: on simule une dependance pour tester uniquement la logique cible.</td></tr>
+      <tr><td>109</td><td><code>        $container-&gt;method(&#39;has&#39;)-&gt;with(&#39;serializer&#39;)-&gt;willReturn(false);</code></td><td>Configuration d une methode du mock (comportement attendu pendant le test).</td></tr>
+      <tr><td>110</td><td><code>        $controller-&gt;setContainer($container);</code></td><td>Injection d un container minimal pour permettre a AbstractController de generer une JsonResponse dans le test.</td></tr>
+      <tr><td>111</td><td><code>    }</code></td><td>Fermeture du bloc de code ouvert precedemment.</td></tr>
+      <tr><td>112</td><td><code>}</code></td><td>Fermeture du bloc de code ouvert precedemment.</td></tr>
+    </tbody>
+  </table>
+  <h2>tests/Controller/Forum/ContentFilterControllerTest.php</h2>
+  <table>
+    <thead><tr><th>Ligne</th><th>Code</th><th>Explication (FR)</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td><code>&lt;?php</code></td><td>Balise d ouverture PHP: elle indique que ce fichier contient du code PHP.</td></tr>
+      <tr><td>2</td><td><code></code></td><td>Ligne vide pour aerer le code et le rendre plus lisible.</td></tr>
+      <tr><td>3</td><td><code>namespace App\Tests\Controller\Forum;</code></td><td>Declaration du namespace: elle organise la classe de test dans l arborescence du projet.</td></tr>
+      <tr><td>4</td><td><code></code></td><td>Ligne vide pour aerer le code et le rendre plus lisible.</td></tr>
+      <tr><td>5</td><td><code>use App\Controller\Forum\ContentFilterController;</code></td><td>Import d une classe externe pour pouvoir l utiliser sans nom complet.</td></tr>
+      <tr><td>6</td><td><code>use App\Repository\Forum\BadWordRepository;</code></td><td>Import d une classe externe pour pouvoir l utiliser sans nom complet.</td></tr>
+      <tr><td>7</td><td><code>use App\Service\Forum\ContentFilterService;</code></td><td>Import d une classe externe pour pouvoir l utiliser sans nom complet.</td></tr>
+      <tr><td>8</td><td><code>use PHPUnit\Framework\TestCase;</code></td><td>Import d une classe externe pour pouvoir l utiliser sans nom complet.</td></tr>
+      <tr><td>9</td><td><code>use Psr\Container\ContainerInterface;</code></td><td>Import d une classe externe pour pouvoir l utiliser sans nom complet.</td></tr>
+      <tr><td>10</td><td><code>use Symfony\Component\HttpFoundation\Request;</code></td><td>Import d une classe externe pour pouvoir l utiliser sans nom complet.</td></tr>
+      <tr><td>11</td><td><code>use Symfony\Component\HttpFoundation\Response;</code></td><td>Import d une classe externe pour pouvoir l utiliser sans nom complet.</td></tr>
+      <tr><td>12</td><td><code></code></td><td>Ligne vide pour aerer le code et le rendre plus lisible.</td></tr>
+      <tr><td>13</td><td><code>class ContentFilterControllerTest extends TestCase</code></td><td>Declaration de la classe de test PHPUnit. Le fait d etendre TestCase donne acces aux assertions et aux mocks.</td></tr>
+      <tr><td>14</td><td><code>{</code></td><td>Ouverture d un bloc de code (classe, methode, condition, etc.).</td></tr>
+      <tr><td>15</td><td><code>    public function testCheckWithCleanContent()</code></td><td>Debut d un scenario de test: ce cas sera execute automatiquement par PHPUnit.</td></tr>
+      <tr><td>16</td><td><code>    {</code></td><td>Ouverture d un bloc de code (classe, methode, condition, etc.).</td></tr>
+      <tr><td>17</td><td><code>        $repository = $this-&gt;createMock(BadWordRepository::class);</code></td><td>Creation d un mock: on simule une dependance pour tester uniquement la logique cible.</td></tr>
+      <tr><td>18</td><td><code>        $repository-&gt;method(&#39;findActiveWords&#39;)-&gt;willReturn([</code></td><td>Configuration d une methode du mock (comportement attendu pendant le test).</td></tr>
+      <tr><td>19</td><td><code>            [&#39;word&#39; =&gt; &#39;connard&#39;, &#39;action&#39; =&gt; &#39;block&#39;],</code></td><td>Instruction de preparation, d execution ou de verification du scenario de test.</td></tr>
+      <tr><td>20</td><td><code>        ]);</code></td><td>Instruction de preparation, d execution ou de verification du scenario de test.</td></tr>
+      <tr><td>21</td><td><code></code></td><td>Ligne vide pour aerer le code et le rendre plus lisible.</td></tr>
+      <tr><td>22</td><td><code>        $service = new ContentFilterService($repository);</code></td><td>Instruction de preparation, d execution ou de verification du scenario de test.</td></tr>
+      <tr><td>23</td><td><code>        $controller = new ContentFilterController($service);</code></td><td>Instruction de preparation, d execution ou de verification du scenario de test.</td></tr>
+      <tr><td>24</td><td><code>        $this-&gt;setContainerForJson($controller);</code></td><td>Instruction de preparation, d execution ou de verification du scenario de test.</td></tr>
+      <tr><td>25</td><td><code></code></td><td>Ligne vide pour aerer le code et le rendre plus lisible.</td></tr>
+      <tr><td>26</td><td><code>        $request = new Request([], [&#39;content&#39; =&gt; &#39;Bonjour&#39;]);</code></td><td>Creation d une requete HTTP artificielle pour simuler un appel controller.</td></tr>
+      <tr><td>27</td><td><code>        $response = $controller-&gt;check($request);</code></td><td>Execution de la methode controller testee avec les donnees du scenario.</td></tr>
+      <tr><td>28</td><td><code>        $data = json_decode((string) $response-&gt;getContent(), true);</code></td><td>Transformation de la reponse JSON en tableau PHP afin de verifier son contenu plus facilement.</td></tr>
+      <tr><td>29</td><td><code></code></td><td>Ligne vide pour aerer le code et le rendre plus lisible.</td></tr>
+      <tr><td>30</td><td><code>        $this-&gt;assertSame(Response::HTTP_OK, $response-&gt;getStatusCode());</code></td><td>Assertion stricte (valeur + type). Elle garantit que le resultat est exactement celui attendu.</td></tr>
+      <tr><td>31</td><td><code>        $this-&gt;assertTrue($data[&#39;isClean&#39;]);</code></td><td>Verification qu une condition est vraie (ex: success = true).</td></tr>
+      <tr><td>32</td><td><code>    }</code></td><td>Fermeture du bloc de code ouvert precedemment.</td></tr>
+      <tr><td>33</td><td><code></code></td><td>Ligne vide pour aerer le code et le rendre plus lisible.</td></tr>
+      <tr><td>34</td><td><code>    public function testCheckWithBlockedContent()</code></td><td>Debut d un scenario de test: ce cas sera execute automatiquement par PHPUnit.</td></tr>
+      <tr><td>35</td><td><code>    {</code></td><td>Ouverture d un bloc de code (classe, methode, condition, etc.).</td></tr>
+      <tr><td>36</td><td><code>        $repository = $this-&gt;createMock(BadWordRepository::class);</code></td><td>Creation d un mock: on simule une dependance pour tester uniquement la logique cible.</td></tr>
+      <tr><td>37</td><td><code>        $repository-&gt;method(&#39;findActiveWords&#39;)-&gt;willReturn([</code></td><td>Configuration d une methode du mock (comportement attendu pendant le test).</td></tr>
+      <tr><td>38</td><td><code>            [&#39;word&#39; =&gt; &#39;connard&#39;, &#39;action&#39; =&gt; &#39;block&#39;],</code></td><td>Instruction de preparation, d execution ou de verification du scenario de test.</td></tr>
+      <tr><td>39</td><td><code>        ]);</code></td><td>Instruction de preparation, d execution ou de verification du scenario de test.</td></tr>
+      <tr><td>40</td><td><code></code></td><td>Ligne vide pour aerer le code et le rendre plus lisible.</td></tr>
+      <tr><td>41</td><td><code>        $service = new ContentFilterService($repository);</code></td><td>Instruction de preparation, d execution ou de verification du scenario de test.</td></tr>
+      <tr><td>42</td><td><code>        $controller = new ContentFilterController($service);</code></td><td>Instruction de preparation, d execution ou de verification du scenario de test.</td></tr>
+      <tr><td>43</td><td><code>        $this-&gt;setContainerForJson($controller);</code></td><td>Instruction de preparation, d execution ou de verification du scenario de test.</td></tr>
+      <tr><td>44</td><td><code></code></td><td>Ligne vide pour aerer le code et le rendre plus lisible.</td></tr>
+      <tr><td>45</td><td><code>        $request = new Request([], [&#39;content&#39; =&gt; &#39;Tu es un connard&#39;]);</code></td><td>Creation d une requete HTTP artificielle pour simuler un appel controller.</td></tr>
+      <tr><td>46</td><td><code>        $response = $controller-&gt;check($request);</code></td><td>Execution de la methode controller testee avec les donnees du scenario.</td></tr>
+      <tr><td>47</td><td><code>        $data = json_decode((string) $response-&gt;getContent(), true);</code></td><td>Transformation de la reponse JSON en tableau PHP afin de verifier son contenu plus facilement.</td></tr>
+      <tr><td>48</td><td><code></code></td><td>Ligne vide pour aerer le code et le rendre plus lisible.</td></tr>
+      <tr><td>49</td><td><code>        $this-&gt;assertSame(Response::HTTP_OK, $response-&gt;getStatusCode());</code></td><td>Assertion stricte (valeur + type). Elle garantit que le resultat est exactement celui attendu.</td></tr>
+      <tr><td>50</td><td><code>        $this-&gt;assertFalse($data[&#39;isClean&#39;]);</code></td><td>Verification qu une condition est fausse (ex: contenu bloque).</td></tr>
+      <tr><td>51</td><td><code>        $this-&gt;assertSame(&#39;block&#39;, $data[&#39;action&#39;]);</code></td><td>Assertion stricte (valeur + type). Elle garantit que le resultat est exactement celui attendu.</td></tr>
+      <tr><td>52</td><td><code>    }</code></td><td>Fermeture du bloc de code ouvert precedemment.</td></tr>
+      <tr><td>53</td><td><code></code></td><td>Ligne vide pour aerer le code et le rendre plus lisible.</td></tr>
+      <tr><td>54</td><td><code>    private function setContainerForJson(ContentFilterController $controller): void</code></td><td>Methode utilitaire privee: elle evite de dupliquer du code commun entre plusieurs tests.</td></tr>
+      <tr><td>55</td><td><code>    {</code></td><td>Ouverture d un bloc de code (classe, methode, condition, etc.).</td></tr>
+      <tr><td>56</td><td><code>        $container = $this-&gt;createMock(ContainerInterface::class);</code></td><td>Creation d un mock: on simule une dependance pour tester uniquement la logique cible.</td></tr>
+      <tr><td>57</td><td><code>        $container-&gt;method(&#39;has&#39;)-&gt;with(&#39;serializer&#39;)-&gt;willReturn(false);</code></td><td>Configuration d une methode du mock (comportement attendu pendant le test).</td></tr>
+      <tr><td>58</td><td><code>        $controller-&gt;setContainer($container);</code></td><td>Injection d un container minimal pour permettre a AbstractController de generer une JsonResponse dans le test.</td></tr>
+      <tr><td>59</td><td><code>    }</code></td><td>Fermeture du bloc de code ouvert precedemment.</td></tr>
+      <tr><td>60</td><td><code>}</code></td><td>Fermeture du bloc de code ouvert precedemment.</td></tr>
+    </tbody>
+  </table>
+  <h2>tests/Service/Forum/RatingServiceTest.php</h2>
+  <table>
+    <thead><tr><th>Ligne</th><th>Code</th><th>Explication (FR)</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td><code>&lt;?php</code></td><td>Balise d ouverture PHP: elle indique que ce fichier contient du code PHP.</td></tr>
+      <tr><td>2</td><td><code></code></td><td>Ligne vide pour aerer le code et le rendre plus lisible.</td></tr>
+      <tr><td>3</td><td><code>namespace App\Tests\Service\Forum;</code></td><td>Declaration du namespace: elle organise la classe de test dans l arborescence du projet.</td></tr>
+      <tr><td>4</td><td><code></code></td><td>Ligne vide pour aerer le code et le rendre plus lisible.</td></tr>
+      <tr><td>5</td><td><code>use App\Entity\Forum\Post;</code></td><td>Import d une classe externe pour pouvoir l utiliser sans nom complet.</td></tr>
+      <tr><td>6</td><td><code>use App\Entity\Forum\Rating;</code></td><td>Import d une classe externe pour pouvoir l utiliser sans nom complet.</td></tr>
+      <tr><td>7</td><td><code>use App\Entity\Utilisateur\User;</code></td><td>Import d une classe externe pour pouvoir l utiliser sans nom complet.</td></tr>
+      <tr><td>8</td><td><code>use App\Repository\Forum\RatingRepository;</code></td><td>Import d une classe externe pour pouvoir l utiliser sans nom complet.</td></tr>
+      <tr><td>9</td><td><code>use App\Service\Forum\RatingService;</code></td><td>Import d une classe externe pour pouvoir l utiliser sans nom complet.</td></tr>
+      <tr><td>10</td><td><code>use Doctrine\ORM\EntityManagerInterface;</code></td><td>Import d une classe externe pour pouvoir l utiliser sans nom complet.</td></tr>
+      <tr><td>11</td><td><code>use PHPUnit\Framework\TestCase;</code></td><td>Import d une classe externe pour pouvoir l utiliser sans nom complet.</td></tr>
+      <tr><td>12</td><td><code></code></td><td>Ligne vide pour aerer le code et le rendre plus lisible.</td></tr>
+      <tr><td>13</td><td><code>class RatingServiceTest extends TestCase</code></td><td>Declaration de la classe de test PHPUnit. Le fait d etendre TestCase donne acces aux assertions et aux mocks.</td></tr>
+      <tr><td>14</td><td><code>{</code></td><td>Ouverture d un bloc de code (classe, methode, condition, etc.).</td></tr>
+      <tr><td>15</td><td><code>    public function testValidRating()</code></td><td>Debut d un scenario de test: ce cas sera execute automatiquement par PHPUnit.</td></tr>
+      <tr><td>16</td><td><code>    {</code></td><td>Ouverture d un bloc de code (classe, methode, condition, etc.).</td></tr>
+      <tr><td>17</td><td><code>        $em = $this-&gt;createMock(EntityManagerInterface::class);</code></td><td>Creation d un mock: on simule une dependance pour tester uniquement la logique cible.</td></tr>
+      <tr><td>18</td><td><code>        $repo = $this-&gt;createMock(RatingRepository::class);</code></td><td>Creation d un mock: on simule une dependance pour tester uniquement la logique cible.</td></tr>
+      <tr><td>19</td><td><code></code></td><td>Ligne vide pour aerer le code et le rendre plus lisible.</td></tr>
+      <tr><td>20</td><td><code>        $post = (new Post())-&gt;setContent(&#39;Post test valide&#39;);</code></td><td>Creation d un objet metier de test (donnees d entree du scenario).</td></tr>
+      <tr><td>21</td><td><code>        $user = new User();</code></td><td>Creation d un objet metier de test (donnees d entree du scenario).</td></tr>
+      <tr><td>22</td><td><code></code></td><td>Ligne vide pour aerer le code et le rendre plus lisible.</td></tr>
+      <tr><td>23</td><td><code>        $existingRating = (new Rating())</code></td><td>Creation d un objet metier de test (donnees d entree du scenario).</td></tr>
+      <tr><td>24</td><td><code>            -&gt;setPost($post)</code></td><td>Instruction de preparation, d execution ou de verification du scenario de test.</td></tr>
+      <tr><td>25</td><td><code>            -&gt;setUser($user)</code></td><td>Instruction de preparation, d execution ou de verification du scenario de test.</td></tr>
+      <tr><td>26</td><td><code>            -&gt;setValue(3);</code></td><td>Instruction de preparation, d execution ou de verification du scenario de test.</td></tr>
+      <tr><td>27</td><td><code></code></td><td>Ligne vide pour aerer le code et le rendre plus lisible.</td></tr>
+      <tr><td>28</td><td><code>        $post-&gt;getRatings()-&gt;add($existingRating);</code></td><td>Instruction de preparation, d execution ou de verification du scenario de test.</td></tr>
+      <tr><td>29</td><td><code></code></td><td>Ligne vide pour aerer le code et le rendre plus lisible.</td></tr>
+      <tr><td>30</td><td><code>        $em-&gt;method(&#39;getRepository&#39;)-&gt;willReturn($repo);</code></td><td>Configuration d une methode du mock (comportement attendu pendant le test).</td></tr>
+      <tr><td>31</td><td><code>        $repo-&gt;method(&#39;findOneBy&#39;)-&gt;willReturn($existingRating);</code></td><td>Configuration d une methode du mock (comportement attendu pendant le test).</td></tr>
+      <tr><td>32</td><td><code>        $em-&gt;expects($this-&gt;once())-&gt;method(&#39;flush&#39;);</code></td><td>Configuration d une methode du mock (comportement attendu pendant le test).</td></tr>
+      <tr><td>33</td><td><code></code></td><td>Ligne vide pour aerer le code et le rendre plus lisible.</td></tr>
+      <tr><td>34</td><td><code>        $service = new RatingService($em);</code></td><td>Instruction de preparation, d execution ou de verification du scenario de test.</td></tr>
+      <tr><td>35</td><td><code>        $result = $service-&gt;submitRating($post, $user, 5);</code></td><td>Execution de la methode service testee pour valider la regle metier.</td></tr>
+      <tr><td>36</td><td><code></code></td><td>Ligne vide pour aerer le code et le rendre plus lisible.</td></tr>
+      <tr><td>37</td><td><code>        $this-&gt;assertSame(5.0, $result[&#39;average&#39;]);</code></td><td>Assertion stricte (valeur + type). Elle garantit que le resultat est exactement celui attendu.</td></tr>
+      <tr><td>38</td><td><code>        $this-&gt;assertSame(1, $result[&#39;count&#39;]);</code></td><td>Assertion stricte (valeur + type). Elle garantit que le resultat est exactement celui attendu.</td></tr>
+      <tr><td>39</td><td><code>        $this-&gt;assertSame(5, $result[&#39;userRating&#39;]);</code></td><td>Assertion stricte (valeur + type). Elle garantit que le resultat est exactement celui attendu.</td></tr>
+      <tr><td>40</td><td><code>    }</code></td><td>Fermeture du bloc de code ouvert precedemment.</td></tr>
+      <tr><td>41</td><td><code></code></td><td>Ligne vide pour aerer le code et le rendre plus lisible.</td></tr>
+      <tr><td>42</td><td><code>    public function testRatingBelowMinimum()</code></td><td>Debut d un scenario de test: ce cas sera execute automatiquement par PHPUnit.</td></tr>
+      <tr><td>43</td><td><code>    {</code></td><td>Ouverture d un bloc de code (classe, methode, condition, etc.).</td></tr>
+      <tr><td>44</td><td><code>        $this-&gt;expectException(\InvalidArgumentException::class);</code></td><td>On annonce explicitement qu une exception est attendue: si elle est lancee, le test est considere correct.</td></tr>
+      <tr><td>45</td><td><code></code></td><td>Ligne vide pour aerer le code et le rendre plus lisible.</td></tr>
+      <tr><td>46</td><td><code>        $em = $this-&gt;createMock(EntityManagerInterface::class);</code></td><td>Creation d un mock: on simule une dependance pour tester uniquement la logique cible.</td></tr>
+      <tr><td>47</td><td><code>        $service = new RatingService($em);</code></td><td>Instruction de preparation, d execution ou de verification du scenario de test.</td></tr>
+      <tr><td>48</td><td><code></code></td><td>Ligne vide pour aerer le code et le rendre plus lisible.</td></tr>
+      <tr><td>49</td><td><code>        $post = (new Post())-&gt;setContent(&#39;Post test invalide&#39;);</code></td><td>Creation d un objet metier de test (donnees d entree du scenario).</td></tr>
+      <tr><td>50</td><td><code>        $user = new User();</code></td><td>Creation d un objet metier de test (donnees d entree du scenario).</td></tr>
+      <tr><td>51</td><td><code></code></td><td>Ligne vide pour aerer le code et le rendre plus lisible.</td></tr>
+      <tr><td>52</td><td><code>        $service-&gt;submitRating($post, $user, 0);</code></td><td>Execution de la methode service testee pour valider la regle metier.</td></tr>
+      <tr><td>53</td><td><code>    }</code></td><td>Fermeture du bloc de code ouvert precedemment.</td></tr>
+      <tr><td>54</td><td><code></code></td><td>Ligne vide pour aerer le code et le rendre plus lisible.</td></tr>
+      <tr><td>55</td><td><code>    public function testRatingAboveMaximum()</code></td><td>Debut d un scenario de test: ce cas sera execute automatiquement par PHPUnit.</td></tr>
+      <tr><td>56</td><td><code>    {</code></td><td>Ouverture d un bloc de code (classe, methode, condition, etc.).</td></tr>
+      <tr><td>57</td><td><code>        $this-&gt;expectException(\InvalidArgumentException::class);</code></td><td>On annonce explicitement qu une exception est attendue: si elle est lancee, le test est considere correct.</td></tr>
+      <tr><td>58</td><td><code></code></td><td>Ligne vide pour aerer le code et le rendre plus lisible.</td></tr>
+      <tr><td>59</td><td><code>        $em = $this-&gt;createMock(EntityManagerInterface::class);</code></td><td>Creation d un mock: on simule une dependance pour tester uniquement la logique cible.</td></tr>
+      <tr><td>60</td><td><code>        $service = new RatingService($em);</code></td><td>Instruction de preparation, d execution ou de verification du scenario de test.</td></tr>
+      <tr><td>61</td><td><code></code></td><td>Ligne vide pour aerer le code et le rendre plus lisible.</td></tr>
+      <tr><td>62</td><td><code>        $post = (new Post())-&gt;setContent(&#39;Post test invalide&#39;);</code></td><td>Creation d un objet metier de test (donnees d entree du scenario).</td></tr>
+      <tr><td>63</td><td><code>        $user = new User();</code></td><td>Creation d un objet metier de test (donnees d entree du scenario).</td></tr>
+      <tr><td>64</td><td><code></code></td><td>Ligne vide pour aerer le code et le rendre plus lisible.</td></tr>
+      <tr><td>65</td><td><code>        $service-&gt;submitRating($post, $user, 6);</code></td><td>Execution de la methode service testee pour valider la regle metier.</td></tr>
+      <tr><td>66</td><td><code>    }</code></td><td>Fermeture du bloc de code ouvert precedemment.</td></tr>
+      <tr><td>67</td><td><code>}</code></td><td>Fermeture du bloc de code ouvert precedemment.</td></tr>
+    </tbody>
+  </table>
+  <h2>tests/Service/Forum/ContentFilterServiceTest.php</h2>
+  <table>
+    <thead><tr><th>Ligne</th><th>Code</th><th>Explication (FR)</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td><code>&lt;?php</code></td><td>Balise d ouverture PHP: elle indique que ce fichier contient du code PHP.</td></tr>
+      <tr><td>2</td><td><code></code></td><td>Ligne vide pour aerer le code et le rendre plus lisible.</td></tr>
+      <tr><td>3</td><td><code>namespace App\Tests\Service\Forum;</code></td><td>Declaration du namespace: elle organise la classe de test dans l arborescence du projet.</td></tr>
+      <tr><td>4</td><td><code></code></td><td>Ligne vide pour aerer le code et le rendre plus lisible.</td></tr>
+      <tr><td>5</td><td><code>use App\Repository\Forum\BadWordRepository;</code></td><td>Import d une classe externe pour pouvoir l utiliser sans nom complet.</td></tr>
+      <tr><td>6</td><td><code>use App\Service\Forum\ContentFilterService;</code></td><td>Import d une classe externe pour pouvoir l utiliser sans nom complet.</td></tr>
+      <tr><td>7</td><td><code>use PHPUnit\Framework\TestCase;</code></td><td>Import d une classe externe pour pouvoir l utiliser sans nom complet.</td></tr>
+      <tr><td>8</td><td><code></code></td><td>Ligne vide pour aerer le code et le rendre plus lisible.</td></tr>
+      <tr><td>9</td><td><code>class ContentFilterServiceTest extends TestCase</code></td><td>Declaration de la classe de test PHPUnit. Le fait d etendre TestCase donne acces aux assertions et aux mocks.</td></tr>
+      <tr><td>10</td><td><code>{</code></td><td>Ouverture d un bloc de code (classe, methode, condition, etc.).</td></tr>
+      <tr><td>11</td><td><code>    public function testValidContent()</code></td><td>Debut d un scenario de test: ce cas sera execute automatiquement par PHPUnit.</td></tr>
+      <tr><td>12</td><td><code>    {</code></td><td>Ouverture d un bloc de code (classe, methode, condition, etc.).</td></tr>
+      <tr><td>13</td><td><code>        $repository = $this-&gt;createMock(BadWordRepository::class);</code></td><td>Creation d un mock: on simule une dependance pour tester uniquement la logique cible.</td></tr>
+      <tr><td>14</td><td><code>        $repository-&gt;method(&#39;findActiveWords&#39;)-&gt;willReturn([</code></td><td>Configuration d une methode du mock (comportement attendu pendant le test).</td></tr>
+      <tr><td>15</td><td><code>            [&#39;word&#39; =&gt; &#39;connard&#39;, &#39;action&#39; =&gt; &#39;block&#39;],</code></td><td>Instruction de preparation, d execution ou de verification du scenario de test.</td></tr>
+      <tr><td>16</td><td><code>            [&#39;word&#39; =&gt; &#39;merde&#39;, &#39;action&#39; =&gt; &#39;replace&#39;],</code></td><td>Instruction de preparation, d execution ou de verification du scenario de test.</td></tr>
+      <tr><td>17</td><td><code>        ]);</code></td><td>Instruction de preparation, d execution ou de verification du scenario de test.</td></tr>
+      <tr><td>18</td><td><code></code></td><td>Ligne vide pour aerer le code et le rendre plus lisible.</td></tr>
+      <tr><td>19</td><td><code>        $service = new ContentFilterService($repository);</code></td><td>Instruction de preparation, d execution ou de verification du scenario de test.</td></tr>
+      <tr><td>20</td><td><code>        $result = $service-&gt;filterContent(&#39;Bonjour tout le monde&#39;);</code></td><td>Execution de la methode service testee pour valider la regle metier.</td></tr>
+      <tr><td>21</td><td><code></code></td><td>Ligne vide pour aerer le code et le rendre plus lisible.</td></tr>
+      <tr><td>22</td><td><code>        $this-&gt;assertTrue($result[&#39;isClean&#39;]);</code></td><td>Verification qu une condition est vraie (ex: success = true).</td></tr>
+      <tr><td>23</td><td><code>        $this-&gt;assertSame([], $result[&#39;violations&#39;]);</code></td><td>Assertion stricte (valeur + type). Elle garantit que le resultat est exactement celui attendu.</td></tr>
+      <tr><td>24</td><td><code>        $this-&gt;assertSame(&#39;Bonjour tout le monde&#39;, $result[&#39;filteredContent&#39;]);</code></td><td>Assertion stricte (valeur + type). Elle garantit que le resultat est exactement celui attendu.</td></tr>
+      <tr><td>25</td><td><code>    }</code></td><td>Fermeture du bloc de code ouvert precedemment.</td></tr>
+      <tr><td>26</td><td><code></code></td><td>Ligne vide pour aerer le code et le rendre plus lisible.</td></tr>
+      <tr><td>27</td><td><code>    public function testBlockedContent()</code></td><td>Debut d un scenario de test: ce cas sera execute automatiquement par PHPUnit.</td></tr>
+      <tr><td>28</td><td><code>    {</code></td><td>Ouverture d un bloc de code (classe, methode, condition, etc.).</td></tr>
+      <tr><td>29</td><td><code>        $repository = $this-&gt;createMock(BadWordRepository::class);</code></td><td>Creation d un mock: on simule une dependance pour tester uniquement la logique cible.</td></tr>
+      <tr><td>30</td><td><code>        $repository-&gt;method(&#39;findActiveWords&#39;)-&gt;willReturn([</code></td><td>Configuration d une methode du mock (comportement attendu pendant le test).</td></tr>
+      <tr><td>31</td><td><code>            [&#39;word&#39; =&gt; &#39;connard&#39;, &#39;action&#39; =&gt; &#39;block&#39;],</code></td><td>Instruction de preparation, d execution ou de verification du scenario de test.</td></tr>
+      <tr><td>32</td><td><code>        ]);</code></td><td>Instruction de preparation, d execution ou de verification du scenario de test.</td></tr>
+      <tr><td>33</td><td><code></code></td><td>Ligne vide pour aerer le code et le rendre plus lisible.</td></tr>
+      <tr><td>34</td><td><code>        $service = new ContentFilterService($repository);</code></td><td>Instruction de preparation, d execution ou de verification du scenario de test.</td></tr>
+      <tr><td>35</td><td><code>        $result = $service-&gt;filterContent(&#39;Tu es un connard&#39;);</code></td><td>Execution de la methode service testee pour valider la regle metier.</td></tr>
+      <tr><td>36</td><td><code></code></td><td>Ligne vide pour aerer le code et le rendre plus lisible.</td></tr>
+      <tr><td>37</td><td><code>        $this-&gt;assertFalse($result[&#39;isClean&#39;]);</code></td><td>Verification qu une condition est fausse (ex: contenu bloque).</td></tr>
+      <tr><td>38</td><td><code>        $this-&gt;assertSame(&#39;block&#39;, $result[&#39;action&#39;]);</code></td><td>Assertion stricte (valeur + type). Elle garantit que le resultat est exactement celui attendu.</td></tr>
+      <tr><td>39</td><td><code>        $this-&gt;assertSame([&#39;connard&#39;], $result[&#39;violations&#39;]);</code></td><td>Assertion stricte (valeur + type). Elle garantit que le resultat est exactement celui attendu.</td></tr>
+      <tr><td>40</td><td><code>    }</code></td><td>Fermeture du bloc de code ouvert precedemment.</td></tr>
+      <tr><td>41</td><td><code></code></td><td>Ligne vide pour aerer le code et le rendre plus lisible.</td></tr>
+      <tr><td>42</td><td><code>    public function testReplaceContent()</code></td><td>Debut d un scenario de test: ce cas sera execute automatiquement par PHPUnit.</td></tr>
+      <tr><td>43</td><td><code>    {</code></td><td>Ouverture d un bloc de code (classe, methode, condition, etc.).</td></tr>
+      <tr><td>44</td><td><code>        $repository = $this-&gt;createMock(BadWordRepository::class);</code></td><td>Creation d un mock: on simule une dependance pour tester uniquement la logique cible.</td></tr>
+      <tr><td>45</td><td><code>        $repository-&gt;method(&#39;findActiveWords&#39;)-&gt;willReturn([</code></td><td>Configuration d une methode du mock (comportement attendu pendant le test).</td></tr>
+      <tr><td>46</td><td><code>            [&#39;word&#39; =&gt; &#39;merde&#39;, &#39;action&#39; =&gt; &#39;replace&#39;],</code></td><td>Instruction de preparation, d execution ou de verification du scenario de test.</td></tr>
+      <tr><td>47</td><td><code>        ]);</code></td><td>Instruction de preparation, d execution ou de verification du scenario de test.</td></tr>
+      <tr><td>48</td><td><code></code></td><td>Ligne vide pour aerer le code et le rendre plus lisible.</td></tr>
+      <tr><td>49</td><td><code>        $service = new ContentFilterService($repository);</code></td><td>Instruction de preparation, d execution ou de verification du scenario de test.</td></tr>
+      <tr><td>50</td><td><code>        $result = $service-&gt;filterContent(&#39;C est une merde&#39;);</code></td><td>Execution de la methode service testee pour valider la regle metier.</td></tr>
+      <tr><td>51</td><td><code></code></td><td>Ligne vide pour aerer le code et le rendre plus lisible.</td></tr>
+      <tr><td>52</td><td><code>        $this-&gt;assertTrue($result[&#39;isClean&#39;]);</code></td><td>Verification qu une condition est vraie (ex: success = true).</td></tr>
+      <tr><td>53</td><td><code>        $this-&gt;assertSame(&#39;replace&#39;, $result[&#39;action&#39;]);</code></td><td>Assertion stricte (valeur + type). Elle garantit que le resultat est exactement celui attendu.</td></tr>
+      <tr><td>54</td><td><code>        $this-&gt;assertStringContainsString(&#39;*****&#39;, $result[&#39;filteredContent&#39;]);</code></td><td>Verification qu un texte contient une sous-chaine attendue (ex: mot masque).</td></tr>
+      <tr><td>55</td><td><code>    }</code></td><td>Fermeture du bloc de code ouvert precedemment.</td></tr>
+      <tr><td>56</td><td><code>}</code></td><td>Fermeture du bloc de code ouvert precedemment.</td></tr>
+    </tbody>
+  </table>
+</body>
+</html>
+

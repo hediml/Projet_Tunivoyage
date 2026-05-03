@@ -17,7 +17,7 @@ use App\Service\Shared\SocialUploadStorage;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
-final class ForumService
+class ForumService
 {
     public function __construct(
         private readonly PostRepository $postRepository,
@@ -108,10 +108,10 @@ final class ForumService
             $post->getContent(),
             500,
             'Le contenu ne peut pas etre vide.',
-            'Le contenu doit contenir au moins 5 caracteres.',
+            'Le contenu doit contenir au moins 4 caracteres.',
             'Le contenu ne doit pas depasser 500 caracteres.',
             'Contenu inapproprie detecte. Veuillez modifier votre publication.',
-            5
+            4
         );
 
         if (isset($validatedContent['error'])) {
@@ -138,10 +138,10 @@ final class ForumService
             $post->getContent(),
             500,
             'Le contenu ne peut pas etre vide.',
-            'Le contenu doit contenir au moins 5 caracteres.',
+            'Le contenu doit contenir au moins 4 caracteres.',
             'Le contenu ne doit pas depasser 500 caracteres.',
             'Contenu inapproprie detecte. Veuillez modifier votre publication.',
-            5
+            4
         );
 
         if (isset($validatedContent['error'])) {

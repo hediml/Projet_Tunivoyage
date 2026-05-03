@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deep Dive Technique | TuniVoyage Architecture</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-base: #0a0a0a;
+            --bg-surface: #171717;
+            --bg-surface-hover: #262626;
+            --text-primary: #ededed;
+            --text-secondary: #a3a3a3;
+            --accent-primary: #3b82f6; /* Blue */
+            --accent-success: #10b981; /* Green */
+            --accent-warning: #f59e0b; /* Orange */
+            --accent-purple: #8b5cf6; /* Purple */
+            --border-color: #333333;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-base);
+            color: var(--text-primary);
+            line-height: 1.7;
+            padding: 0;
+            margin: 0;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 4rem 2rem;
+        }
+
+        header {
+            margin-bottom: 4rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 2rem;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            letter-spacing: -0.02em;
+            color: #ffffff;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            font-weight: 400;
+        }
+
+        section {
+            margin-bottom: 5rem;
+        }
+
+        h2 {
+            font-size: 1.75rem;
+            font-weight: 600;
+            margin-bottom: 2rem;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        h2::before {
+            content: '';
+            display: inline-block;
+            width: 4px;
+            height: 1.5rem;
+            border-radius: 2px;
+        }
+
+        .section-phpunit h2::before { background-color: var(--accent-primary); }
+        .section-phpstan h2::before { background-color: var(--accent-purple); }
+        .section-ml h2::before { background-color: var(--accent-success); }
+
+        h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin: 2.5rem 0 1rem;
+            color: #e5e5e5;
+        }
+
+        p {
+            margin-bottom: 1.5rem;
+            color: var(--text-secondary);
+        }
+
+        ul {
+            margin-bottom: 1.5rem;
+            padding-left: 1.5rem;
+            color: var(--text-secondary);
+        }
+
+        li {
+            margin-bottom: 0.5rem;
+        }
+
+        pre {
+            background-color: #000000;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1.5rem;
+            overflow-x: auto;
+            margin: 2rem 0;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.5);
+        }
+
+        code {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            color: #d4d4d4;
+        }
+
+        .keyword { color: #569cd6; } /* Blue */
+        .string { color: #ce9178; }  /* Orange/Brown */
+        .function { color: #dcdcaa; } /* Yellow */
+        .comment { color: #6a9955; font-style: italic; } /* Green */
+        .type { color: #4ec9b0; } /* Teal */
+        .variable { color: #9cdcfe; } /* Light Blue */
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .card {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1.5rem;
+        }
+
+        .card h4 {
+            color: #ffffff;
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.1rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-family: 'JetBrains Mono', monospace;
+            background: rgba(255,255,255,0.1);
+            color: var(--text-primary);
+        }
+
+        .architecture-diagram {
+            background-color: #000000;
+            border: 1px solid var(--border-color);
+            padding: 2rem;
+            border-radius: 8px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            white-space: pre;
+            overflow-x: auto;
+            margin: 2rem 0;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Technical Deep Dive</h1>
+            <p class="subtitle">Analyse architecturale approfondie des moteurs d'Analyse Statique, d'Automatisation des Tests et d'Intelligence Artificielle de TuniVoyage.</p>
+        </header>
+
+        <!-- PHPUNIT SECTION -->
+        <section class="section-phpunit">
+            <h2>1. Moteur de Test Automatisé : PHPUnit & Architecture Isolé</h2>
+            <p>Le système de test de TuniVoyage ne se contente pas de vérifier les sorties, il isole le comportement métier du Framework Symfony en injectant des "Stubs" et des "Mocks". Cela garantit des tests purs (Unit Tests) qui s'exécutent en millisecondes.</p>
+
+            <div class="grid-2">
+                <div class="card">
+                    <h4>Dependency Injection & Mocking</h4>
+                    <p>Pour tester `ContentFilterService`, nous ne devons pas faire de vraies requêtes HTTP ni interroger la base de données réelle. Nous utilisons `MockHttpClient` fourni par Symfony pour court-circuiter la couche réseau.</p>
+                </div>
+                <div class="card">
+                    <h4>Cycle de vie de l'Assertion</h4>
+                    <p>Chaque appel `assertSame()` déclenche une comparaison stricte de type (`===`). PHPUnit utilise l'API Reflection de PHP pour introspecter les objets et générer des Diff textuels précis en cas d'échec.</p>
+                </div>
+            </div>
+
+            <h3>Examen du code: Isoler l'API ML HTTP</h3>
+            <pre><code><span class="comment">// 1. Création d'une réponse HTTP factice en mémoire</span>
+<span class="variable">$responsePayload</span> = <span class="function">json_encode</span>([
+    <span class="string">'label'</span> => <span class="string">'toxic'</span>,
+    <span class="string">'score'</span> => <span class="keyword">0.94</span>,
+    <span class="string">'action'</span> => <span class="string">'block'</span>,
+    <span class="string">'detected_words'</span> => [
+        [<span class="string">'word'</span> => <span class="string">'agressive'</span>, <span class="string">'action'</span> => <span class="string">'block'</span>]
+    ]
+]);
+
+<span class="comment">// 2. MockHttpClient intercepte l'appel curl sous-jacent et retourne la payload</span>
+<span class="variable">$client</span> = <span class="keyword">new</span> <span class="type">MockHttpClient</span>(<span class="keyword">new</span> <span class="type">MockResponse</span>(<span class="variable">$responsePayload</span>));
+
+<span class="comment">// 3. Injection de la dépendance dans le constructeur (Constructor Injection)</span>
+<span class="variable">$mlService</span> = <span class="keyword">new</span> <span class="type">MlContentModerationService</span>(
+    httpClient: <span class="variable">$client</span>,
+    localApiUrl: <span class="string">'http://ml.test'</span>, <span class="comment">// URL fictive, jamais atteinte</span>
+    enabled: <span class="keyword">true</span>,
+);</code></pre>
+            <p>Mécanique interne : Lorsque `MlContentModerationService::moderate()` appelle `$this->httpClient->request()`, le `MockHttpClient` prend le relais. Il ne fait pas de DNS resolution ni d'ouverture de socket TCP. Il retourne instantanément le buffer mémoire configuré, garantissant un test déterministe.</p>
+        </section>
+
+        <!-- PHPSTAN SECTION -->
+        <section class="section-phpstan">
+            <h2>2. Analyse Lexicale Statique : PHPStan</h2>
+            <p>PHPStan est un analyseur statique qui construit un <strong>Abstract Syntax Tree (AST)</strong> du code source via le parser `nikic/php-parser`. Il simule l'exécution de toutes les branches logiques (Control Flow Graph) sans exécuter le code.</p>
+
+            <h3>Mécanismes de Sécurité au Compile-Time</h3>
+            <ul>
+                <li><strong>Type Inference & Generics :</strong> En PHP natif, un array n'a pas de type pour ses éléments. PHPStan lit les PHPDoc (ex: <span class="badge">/** @return array&lt;int, array{word: string, action: string}&gt; */</span>) pour inférer dynamiquement la structure des tableaux multidimensionnels. Si le code tente d'accéder à `$array['invalid_key']`, PHPStan lève une erreur.</li>
+                <li><strong>Analyse des Flots de Contrôle (Control Flow Analysis) :</strong> PHPStan calcule les "Narrowing types". Si `$x` est défini comme `?string` (string ou null), après une instruction `if ($x === null) return;`, PHPStan sait de manière déterministe que `$x` est strictement `string` pour le reste de la portée lexicale.</li>
+            </ul>
+
+            <h3>Exemple de Generics dans ContentFilterService</h3>
+            <pre><code><span class="comment">/**
+ * @return array{isClean: bool, filteredContent: string, violations: array&lt;int, string&gt;}
+ */</span>
+<span class="keyword">public function</span> <span class="function">filterContent</span>(<span class="type">string</span> <span class="variable">$content</span>): <span class="type">array</span>
+{
+    <span class="comment">// PHPStan garantit que chaque clé de ce tableau retourné 
+    // respectera STRICTEMENT le type défini dans le bloc PHPDoc ci-dessus.</span>
+}</code></pre>
+        </section>
+
+        <!-- ML MODEL SECTION -->
+        <section class="section-ml">
+            <h2>3. Machine Learning & Traitement NLP : L'Architecture Modération</h2>
+            <p>Le sous-système Python repose sur un traitement de Langage Naturel (NLP) combiné à un serveur asynchrone bas niveau (`BaseHTTPRequestHandler`). Il offre des temps de réponse sous la milliseconde pour le filtrage lexical.</p>
+
+            <div class="architecture-diagram">
+[CLIENT] --> [SYMFONY SERVICE] -- HTTP POST JSON --> [PYTHON HTTP SERVER]
+                                                           |
+                                                           v
+                                                  [BadWordDetector Class]
+                                                           |
+                                                   +-------+-------+
+                                                   |               |
+                                              Tokenization      Regex Match
+                                             (O(N) search)    (O(N*M) search)
+                                                   |               |
+                                                   +-------+-------+
+                                                           |
+                                                   [Action Resolver]
+                                              (Strictest action prevails)
+                                                           |
+                                                           v
+[CLIENT] <-- [SYMFONY SERVICE] <--- HTTP RESPONSE JSON ----+
+            </div>
+
+            <h3>A. Compilation Lexicale (Regex Optimization)</h3>
+            <p>Le script d'entraînement (<code>train_model.py</code>) ne fait pas de la simple recherche de chaîne. Il compile des expressions régulières (Regex) en bytecode C au moment du démarrage pour optimiser les performances de matching via l'automate fini (DFA).</p>
+            <pre><code><span class="comment"># Dans la méthode fit() de BadWordDetector</span>
+<span class="keyword">self</span>.patterns[word] = re.<span class="function">compile</span>(
+    <span class="string">r'\b'</span> + re.<span class="function">escape</span>(word) + <span class="string">r'\b'</span>,
+    re.IGNORECASE | re.UNICODE
+)</code></pre>
+            <p>Explication technique : 
+                <br>- <code>\b</code> : Détecte les limites de mots (Word Boundaries). Empêche le mot "con" d'être faussement détecté à l'intérieur de "re<strong>con</strong>naître".
+                <br>- <code>re.UNICODE</code> : Assure que le traitement des frontières de mots inclut correctement les caractères accentués français (ex: é, à, ç).
+                <br>- <code>re.escape()</code> : Sécurise les entrées en échappant automatiquement tout métacaractère Regex potentiellement présent dans le mot du dataset.
+            </p>
+
+            <h3>B. Implémentation du Serveur HTTP Bas Niveau</h3>
+            <p>L'API ne s'appuie pas sur un framework lourd comme Django ou Flask. Elle hérite directement de <code>http.server.BaseHTTPRequestHandler</code> pour une gestion mémoire minimale, évitant l'overhead du routage WSGI complet.</p>
+
+            <pre><code><span class="keyword">class</span> <span class="type">ModerationHandler</span>(<span class="type">BaseHTTPRequestHandler</span>):
+    <span class="keyword">def</span> <span class="function">_read_json</span>(<span class="keyword">self</span>):
+        <span class="comment"># Lecture stricte du buffer par sa longueur exacte</span>
+        length = <span class="function">int</span>(<span class="keyword">self</span>.headers.<span class="function">get</span>(<span class="string">"Content-Length"</span>, <span class="string">"0"</span>))
+        body = <span class="keyword">self</span>.rfile.<span class="function">read</span>(length).<span class="function">decode</span>(<span class="string">"utf-8"</span>)
+        <span class="keyword">return</span> json.<span class="function">loads</span>(body)
+
+    <span class="keyword">def</span> <span class="function">send_json</span>(<span class="keyword">self</span>, payload, status=<span class="keyword">200</span>):
+        <span class="comment"># Encodage UTF-8 forcé pour préserver les caractères internationaux</span>
+        body = json.<span class="function">dumps</span>(payload, ensure_ascii=<span class="keyword">False</span>).<span class="function">encode</span>(<span class="string">"utf-8"</span>)
+        <span class="keyword">self</span>.<span class="function">send_response</span>(status)
+        <span class="keyword">self</span>.<span class="function">send_header</span>(<span class="string">"Content-Length"</span>, <span class="function">str</span>(<span class="function">len</span>(body)))
+        <span class="keyword">self</span>.<span class="function">end_headers</span>()
+        <span class="keyword">self</span>.wfile.<span class="function">write</span>(body)</code></pre>
+            
+            <h3>C. Algorithme de Filtrage (filter_text)</h3>
+            <p>Si la décision du modèle est <code>replace</code>, le système effectue un remplacement contextuel de la longueur exacte du mot détecté. Complexité : O(N * M) où N est la taille du texte et M le nombre de mots du dictionnaire ciblés.</p>
+            <pre><code><span class="comment"># Remplacement dynamique par la longueur exacte du mot interdit</span>
+replacement = <span class="string">"*"</span> * <span class="function">len</span>(word)
+pattern = re.<span class="function">compile</span>(<span class="string">r'\b'</span> + re.<span class="function">escape</span>(word) + <span class="string">r'\b'</span>, re.IGNORECASE)
+filtered = pattern.<span class="function">sub</span>(replacement, filtered)</code></pre>
+            <p>L'utilisation de <code>sub()</code> sur une regex pré-compilée garantit que les majuscules ("MERDE") seront correctement ciblées sans déformer la structure du message d'origine, tout en masquant la chaîne offensive de manière proportionnelle ("*****").</p>
+        </section>
+
+    </div>
+</body>
+</html>

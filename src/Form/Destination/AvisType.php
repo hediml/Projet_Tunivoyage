@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Form;
+namespace App\Form\Destination;
 
 use App\Entity\Destination\Avis;
 use Symfony\Component\Form\AbstractType;

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Form;
+namespace App\Form\Utilisateur;
 
 use App\Entity\Utilisateur\User;
 use Symfony\Component\Form\AbstractType;

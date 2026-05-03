@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DestinationAssistantController - Code Explanation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+        
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 40px 30px;
+        }
+        
+        .block {
+            margin-bottom: 40px;
+            border-left: 5px solid #667eea;
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .block:hover {
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+        }
+        
+        .block-title {
+            font-size: 1.5em;
+            color: #667eea;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            user-select: none;
+        }
+        
+        .block-title::before {
+            content: "▼";
+            display: inline-block;
+            transition: transform 0.3s ease;
+            font-size: 0.8em;
+        }
+        
+        .block.collapsed .block-title::before {
+            transform: rotate(-90deg);
+        }
+        
+        .block-content {
+            display: none;
+        }
+        
+        .block.active .block-content {
+            display: block;
+        }
+        
+        .utility {
+            background: #e8eaf6;
+            padding: 15px;
+            margin: 15px 0;
+            border-left: 4px solid #667eea;
+            border-radius: 4px;
+        }
+        
+        .utility-title {
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 8px;
+        }
+        
+        .utility-text {
+            color: #555;
+            font-size: 0.95em;
+        }
+        
+        .code-block {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 6px;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            line-height: 1.4;
+        }
+        
+        .key-line {
+            background: #3d3d3d;
+            padding: 8px 12px;
+            margin: 8px 0;
+            border-left: 3px solid #f92672;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .key-line-marker {
+            color: #f92672;
+            font-weight: bold;
+            min-width: 100px;
+        }
+        
+        .key-line-description {
+            color: #a6e22e;
+            flex: 1;
+        }
+        
+        .key-line-code {
+            color: #e6db74;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .parameters {
+            background: #fff3e0;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+            border-left: 4px solid #ff9800;
+        }
+        
+        .parameters-title {
+            font-weight: bold;
+            color: #ff9800;
+            margin-bottom: 8px;
+        }
+        
+        .param {
+            margin: 8px 0;
+            padding: 8px;
+            background: white;
+            border-radius: 3px;
+            font-size: 0.9em;
+        }
+        
+        .param-name {
+            color: #ff9800;
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .param-desc {
+            color: #666;
+            margin-left: 10px;
+        }
+        
+        .flow {
+            background: #f0f4ff;
+            padding: 15px;
+            margin: 15px 0;
+            border-left: 4px solid #2196f3;
+            border-radius: 4px;
+        }
+        
+        .flow-title {
+            font-weight: bold;
+            color: #2196f3;
+            margin-bottom: 10px;
+        }
+        
+        .flow-step {
+            margin: 8px 0;
+            padding-left: 20px;
+            position: relative;
+        }
+        
+        .flow-step::before {
+            content: "→";
+            position: absolute;
+            left: 0;
+            color: #2196f3;
+            font-weight: bold;
+        }
+        
+        .important {
+            background: #ffebee;
+            padding: 15px;
+            margin: 15px 0;
+            border-left: 4px solid #f44336;
+            border-radius: 4px;
+        }
+        
+        .important-title {
+            font-weight: bold;
+            color: #f44336;
+            margin-bottom: 8px;
+        }
+        
+        .section-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 20px;
+            margin: 0 -25px 20px -25px;
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+        
+        .method-signature {
+            background: #ecf0f1;
+            padding: 12px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            margin: 10px 0;
+            font-size: 0.9em;
+            overflow-x: auto;
+            color: #2c3e50;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.85em;
+            font-weight: bold;
+            margin-right: 8px;
+        }
+        
+        .badge-public {
+            background: #4caf50;
+            color: white;
+        }
+        
+        .badge-private {
+            background: #f44336;
+            color: white;
+        }
+        
+        .badge-route {
+            background: #2196f3;
+            color: white;
+        }
+        
+        .badge-security {
+            background: #ff9800;
+            color: white;
+        }
+        
+        footer {
+            background: #f5f5f5;
+            padding: 20px 30px;
+            text-align: center;
+            color: #666;
+            border-top: 1px solid #ddd;
+        }
+        
+        .toc {
+            background: #f5f5f5;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            border: 2px solid #667eea;
+        }
+        
+        .toc-title {
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+        
+        .toc-list {
+            list-style: none;
+        }
+        
+        .toc-list li {
+            padding: 5px 0;
+        }
+        
+        .toc-list a {
+            color: #667eea;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        
+        .toc-list a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🤖 DestinationAssistantController</h1>
+            <p>Complete Code Structure & Functionality Explanation</p>
+        </header>
+        
+        <div class="content">
+            <!-- Table of Contents -->
+            <div class="toc">
+                <div class="toc-title">📋 Table of Contents</div>
+                <ul class="toc-list">
+                    <li><a onclick="scrollToSection('setup')">Class Setup & Constants</a></li>
+                    <li><a onclick="scrollToSection('routes')">Route Handlers (index, newChat, ask)</a></li>
+                    <li><a onclick="scrollToSection('payload')">Payload & Message Extraction</a></li>
+                    <li><a onclick="scrollToSection('welcome')">Welcome Messages</a></li>
+                    <li><a onclick="scrollToSection('ai-response')">AI Response Generation</a></li>
+                    <li><a onclick="scrollToSection('conversation-management')">Conversation Management</a></li>
+                    <li><a onclick="scrollToSection('session-storage')">Session Storage</a></li>
+                    <li><a onclick="scrollToSection('discovery')">Conversation Discovery & Sorting</a></li>
+                    <li><a onclick="scrollToSection('summary')">Summary Building & Formatting</a></li>
+                    <li><a onclick="scrollToSection('utilities')">Utility Methods</a></li>
+                </ul>
+            </div>
+
+            <!-- Block 1: Setup -->
+            <div id="setup" class="block active">
+                <div class="block-title">1️⃣ Class Setup & Constants</div>
+                <div class="block-content">
+                    <div class="section-header">Namespace & Dependencies</div>
+                    <div class="code-block">namespace App\Controller\Messages;
+
+use App\Entity\Utilisateur\User;
+use App\Service\AI\GroqAiService;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+// ... other imports</div>
+
+                    <div class="utility">
+                        <div class="utility-title">🎯 Utility:</div>
+                        <div class="utility-text">
+                            Establishes the namespace and imports all required classes:
+                            <ul style="margin-left: 15px; margin-top: 10px;">
+                                <li><strong>User Entity</strong> - For authentication</li>
+                                <li><strong>GroqAiService</strong> - For AI-powered responses</li>
+                                <li><strong>AbstractController</strong> - Symfony controller base</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="section-header">Class Constants</div>
+                    <div class="code-block">private const LEGACY_SESSION_KEY = 'destination_assistant_history';
+private const CONVERSATIONS_SESSION_KEY = 'destination_assistant_conversations';
+private const ACTIVE_CONVERSATION_SESSION_KEY = 'destination_assistant_active_conversation_id';
+private const MAX_HISTORY_ITEMS = 20;
+private const MAX_CONVERSATIONS = 12;</div>
+
+                    <div class="utility">
+                        <div class="utility-title">🎯 Utility:</div>
+                        <div class="utility-text">
+                            Defines session storage keys and limits:
+                            <ul style="margin-left: 15px; margin-top: 10px;">
+                                <li><strong>LEGACY_SESSION_KEY</strong> - Backward compatibility for old conversation format</li>
+                                <li><strong>CONVERSATIONS_SESSION_KEY</strong> - Primary storage for all conversations</li>
+                                <li><strong>ACTIVE_CONVERSATION_SESSION_KEY</strong> - Current active conversation ID</li>
+                                <li><strong>MAX_HISTORY_ITEMS (20)</strong> - Max messages per conversation</li>
+                                <li><strong>MAX_CONVERSATIONS (12)</strong> - Max stored conversations per user</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="section-header">Constructor</div>
+                    <div class="code-block">public function __construct(
+    private readonly GroqAiService $groqAiService,
+) {
+}</div>
+
+                    <div class="utility">
+                        <div class="utility-title">🎯 Utility:</div>
+                        <div class="utility-text">
+                            Dependency injection for the Groq AI service. The <code>readonly</code> keyword ensures the service cannot be modified after initialization, providing immutability and type safety.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Block 2: Routes -->
+            <div id="routes" class="block active">
+                <div class="block-title">2️⃣ Route Handlers (index, newChat, ask)</div>
+                <div class="block-content">
+                    <div class="section-header">index() - Display Chat Interface</div>
+                    <div class="badge badge-route">GET /tuni-bot</div>
+                    <div class="badge badge-security">ROLE_USER Required</div>
+                    <div class="method-signature">
+#[Route('/tuni-bot', name: 'app_tuni_bot_index', methods: ['GET'])]
+#[IsGranted('ROLE_USER')]
+public function index(Request $request, SessionInterface $session, #[CurrentUser] ?User $viewer): Response
+                    </div>
+
+                    <div class="utility">
+                        <div class="utility-title">🎯 Purpose:</div>
+                        <div class="utility-text">
+                            Loads the Tuni-Bot chat interface and displays the active conversation with message history.
+                        </div>
+                    </div>
+
+                    <div class="key-line">
+                        <span class="key-line-marker">Line 43</span>
+                        <span class="key-line-description">Authentication Check:</span>
+                        <span class="key-line-code">if (!$viewer instanceof User) return redirectToRoute('app_login');</span>
+                    </div>
+
+                    <div class="key-line">
+                        <span class="key-line-marker">Line 47</span>
+                        <span class="key-line-description">Load Conversations from Session:</span>
+                        <span class="key-line-code">$conversations = $this->readConversations($session, $viewer->getUsername());</span>
+                    </div>
+
+                    <div class="key-line">
+                        <span class="key-line-marker">Line 53</span>
+                        <span class="key-line-description">Determine Active Conversation:</span>
+                        <span class="key-line-code">$activeConversationId = $this->resolveConversationId($conversations, $requestedConversationId, $storedConversationId);</span>
+                    </div>
+
+                    <div class="flow">
+                        <div class="flow-title">🔄 Execution Flow:</div>
+                        <div class="flow-step">User requests /tuni-bot route</div>
+                        <div class="flow-step">Verify user is authenticated</div>
+                        <div class="flow-step">Read all conversations from session</div>
+                        <div class="flow-step">Find or create default conversation</div>
+                        <div class="flow-step">Resolve which conversation to display (from URL, session, or first)</div>
+                        <div class="flow-step">Store updated conversations in session</div>
+                        <div class="flow-step">Render Twig template with conversation data</div>
+                    </div>
+
+                    <div class="parameters">
+                        <div class="parameters-title">📦 Rendered Template Data:</div>
+                        <div class="param">
+                            <span class="param-name">assistant_messages</span>
+                            <span class="param-desc">Array of message objects (role, content, time, destinations, products)</span>
+                        </div>
+                        <div class="param">
+                            <span class="param-name">active_conversation_id</span>
+                            <span class="param-desc">UUID of currently displayed conversation</span>
+                        </div>
+                        <div class="param">
+                            <span class="param-name">current_conversation</span>
+                            <span class="param-desc">Summary object with id, title, preview, time, count, URL</span>
+                        </div>
+                        <div class="param">
+                            <span class="param-name">chat_history</span>
+                            <span class="param-desc">Array of all conversation summaries for sidebar</span>
+                        </div>
+                    </div>
+
+                    <!-- newChat Method -->
+                    <div style="margin-top: 30px; padding-top: 30px; border-top: 2px solid #ddd;">
+                        <div class="section-header">newChat() - Create New Conversation</div>
+                        <div class="badge badge-route">POST /tuni-bot/new</div>
+                        <div class="badge badge-security">ROLE_USER Required</div>
+                        <div class="method-signature">
+#[Route('/tuni-bot/new', name: 'app_tuni_bot_new', methods: ['POST'])]
+public function newChat(Request $request, SessionInterface $session, #[CurrentUser] ?User $viewer): Response
+                        </div>
+
+                        <div class="utility">
+                            <div class="utility-title">🎯 Purpose:</div>
+                            <div class="utility-text">
+                                Creates a new conversation or reuses empty latest conversation. Includes CSRF protection.
+                            </div>
+                        </div>
+
+                        <div class="key-line">
+                            <span class="key-line-marker">Line 90-92</span>
+                            <span class="key-line-description">CSRF Validation:</span>
+                            <span class="key-line-code">if (!$this->isCsrfTokenValid('tuni_bot_new', ...$request->request->get('_token'))) throw AccessDeniedException</span>
+                        </div>
+
+                        <div class="key-line">
+                            <span class="key-line-marker">Line 96-100</span>
+                            <span class="key-line-description">Reuse Empty Conversation:</span>
+                            <span class="key-line-code">If latest conversation has 0 user messages, reuse it instead of creating new</span>
+                        </div>
+
+                        <div class="flow">
+                            <div class="flow-title">🔄 Execution Flow:</div>
+                            <div class="flow-step">Validate CSRF token (security check)</div>
+                            <div class="flow-step">Retrieve latest conversation from session</div>
+                            <div class="flow-step">Check if latest conversation is empty (no user messages)</div>
+                            <div class="flow-step">If empty: reuse it | If not: create new conversation</div>
+                            <div class="flow-step">Add to beginning of conversation list (most recent first)</div>
+                            <div class="flow-step">Store updated conversations in session</div>
+                            <div class="flow-step">Redirect to /tuni-bot with new conversation ID</div>
+                        </div>
+                    </div>
+
+                    <!-- ask Method -->
+                    <div style="margin-top: 30px; padding-top: 30px; border-top: 2px solid #ddd;">
+                        <div class="section-header">ask() - Process User Message</div>
+                        <div class="badge badge-route">POST /tuni-bot/ask</div>
+                        <div class="badge badge-security">ROLE_USER Required</div>
+                        <div class="method-signature">
+#[Route('/tuni-bot/ask', name: 'app_tuni_bot_ask', methods: ['POST'])]
+public function ask(Request $request, SessionInterface $session, #[CurrentUser] ?User $viewer): JsonResponse
+                        </div>
+
+                        <div class="utility">
+                            <div class="utility-title">🎯 Purpose:</div>
+                            <div class="utility-text">
+                                Processes user messages, validates input, calls AI service, stores conversation history, and returns JSON response.
+                            </div>
+                        </div>
+
+                        <div class="key-line">
+                            <span class="key-line-marker">Line 129-135</span>
+                            <span class="key-line-description">Message Validation (3 checks):</span>
+                            <span class="key-line-code">1) Not empty | 2) Max 500 chars | 3) CSRF token valid</span>
+                        </div>
+
+                        <div class="key-line">
+                            <span class="key-line-marker">Line 149-161</span>
+                            <span class="key-line-description">AI Response Call:</span>
+                            <span class="key-line-code">try { $response = $this->buildTuniBotResponse(...) } catch to handle API errors</span>
+                        </div>
+
+                        <div class="key-line">
+                            <span class="key-line-marker">Line 171-183</span>
+                            <span class="key-line-description">Build Message Objects:</span>
+                            <span class="key-line-code">Create role, content, time, destinations[], products[] arrays</span>
+                        </div>
+
+                        <div class="key-line">
+                            <span class="key-line-marker">Line 185-188</span>
+                            <span class="key-line-description">Store Messages in Conversation:</span>
+                            <span class="key-line-code">Push user and assistant messages, keep only last 20 messages</span>
+                        </div>
+
+                        <div class="important">
+                            <div class="important-title">⚠️ Important Detail:</div>
+                            <div class="important-text">
+                                <code>array_slice($conversation['messages'], -self::MAX_HISTORY_ITEMS)</code> keeps only the last 20 messages to prevent session bloat.
+                            </div>
+                        </div>
+
+                        <div class="flow">
+                            <div class="flow-title">🔄 Complete Execution Flow:</div>
+                            <div class="flow-step">Validate user is authenticated</div>
+                            <div class="flow-step">Extract payload (JSON or form data)</div>
+                            <div class="flow-step">Validate CSRF token</div>
+                            <div class="flow-step">Validate message: not empty, not too long</div>
+                            <div class="flow-step">Find or create conversation</div>
+                            <div class="flow-step">Call Groq AI service with message and history</div>
+                            <div class="flow-step">Create timestamped user message object</div>
+                            <div class="flow-step">Create timestamped assistant message object</div>
+                            <div class="flow-step">Add both to conversation history</div>
+                            <div class="flow-step">Keep only last 20 messages</div>
+                            <div class="flow-step">Update conversation metadata (updated_at, title)</div>
+                            <div class="flow-step">Move conversation to top of list</div>
+                            <div class="flow-step">Store in session</div>
+                            <div class="flow-step">Return JSON response with messages and summary</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Block 3: Payload -->
+            <div id="payload" class="block active">
+                <div class="block-title">3️⃣ Payload & Message Extraction</div>
+                <div class="block-content">
+                    <div class="section-header">extractPayload()</div>
+                    <div class="method-signature">private function extractPayload(Request $request): array</div>
+
+                    <div class="code-block">private function extractPayload(Request $request): array
+{
+    $content = trim((string) $request->getContent());
+    if ($content !== '') {
+        try {
+            $decoded = json_decode($content, true, 512, \JSON_THROW_ON_ERROR);
+            return is_array($decoded) ? $decoded : [];
+        } catch (\JsonException) {
+            // Fallback to form payload below.
+        }
+    }
+    return $request->request->all();
+}</div>
+
+                    <div class="utility">
+                        <div class="utility-title">🎯 Utility:</div>
+                        <div class="utility-text">
+                            Flexible payload extraction supporting both JSON and form-encoded data:
+                            <ul style="margin-left: 15px; margin-top: 10px;">
+                                <li><strong>First Try</strong> - Parse as JSON (AJAX requests)</li>
+                                <li><strong>Fallback</strong> - Parse as form data (traditional forms)</li>
+                                <li><strong>Error Handling</strong> - Return empty array if both fail</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="key-line">
+                        <span class="key-line-marker">Line 208-212</span>
+                        <span class="key-line-description">Dual Format Support:</span>
+                        <span class="key-line-code">First JSON, then form data for maximum compatibility</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Block 4: Welcome -->
+            <div id="welcome" class="block active">
+                <div class="block-title">4️⃣ Welcome Messages</div>
+                <div class="block-content">
+                    <div class="section-header">buildWelcomeMessage()</div>
+                    <div class="code-block">private function buildWelcomeMessage(?string $username = null): string
+{
+    $safeUsername = trim((string) $username);
+    $intro = $safeUsername !== ''
+        ? $safeUsername . ', je suis Tuni-Bot.'
+        : 'Je suis Tuni-Bot.';
+    return $intro . ' Je reponds uniquement aux questions sur la Tunisie.';
+}</div>
+
+                    <div class="utility">
+                        <div class="utility-title">🎯 Utility:</div>
+                        <div class="utility-text">
+                            Creates personalized welcome message with optional username. Returns fixed message defining bot's scope (Tunisia only).
+                        </div>
+                    </div>
+
+                    <div class="section-header">buildWelcomeEntry()</div>
+                    <div class="code-block">private function buildWelcomeEntry(?string $username = null, ?\DateTimeImmutable $createdAt = null): array
+{
+    $createdAt ??= new \DateTimeImmutable();
+    return [
+        'role' => 'assistant',
+        'content' => $this->buildWelcomeMessage($username),
+        'time' => $createdAt->format('H:i'),
+        'destinations' => [],
+        'products' => [],
+    ];
+}</div>
+
+                    <div class="utility">
+                        <div class="utility-title">🎯 Utility:</div>
+                        <div class="utility-text">
+                            Wraps welcome message in a message object with metadata (role, time, empty arrays). This is the first message shown in every new conversation.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Block 5: AI Response -->
+            <div id="ai-response" class="block active">
+                <div class="block-title">5️⃣ AI Response Generation</div>
+                <div class="block-content">
+                    <div class="section-header">buildTuniBotResponse()</div>
+                    <div class="method-signature">
+private function buildTuniBotResponse(
+    string $message,
+    ?string $username = null,
+    array $conversationHistory = [],
+): array
+                    </div>
+
+                    <div class="code-block">private function buildTuniBotResponse(
+    string $message,
+    ?string $username = null,
+    array $conversationHistory = [],
+): array {
+    if (!$this->groqAiService->isConfigured()) {
+        throw new \RuntimeException('La cle API Groq est manquante.');
+    }
+
+    $reply = $this->groqAiService->composeDestinationAssistantReply(
+        message: $message,
+        username: $username,
+        history: $conversationHistory,
+    );
+
+    $reply = trim($reply);
+    if ($reply === '') {
+        throw new \RuntimeException('Reponse IA vide.');
+    }
+
+    return [
+        'reply' => $reply,
+        'destinations' => [],
+        'products' => [],
+    ];
+}</div>
+
+                    <div class="important">
+                        <div class="important-title">⚠️ Critical Dependency:</div>
+                        <div class="important-text">
+                            This method requires Groq API key to be configured. Without it, a RuntimeException is thrown with message "La cle API Groq est manquante." This is the single point of failure for all AI functionality.
+                        </div>
+                    </div>
+
+                    <div class="key-line">
+                        <span class="key-line-marker">Line 235-237</span>
+                        <span class="key-line-description">API Key Check:</span>
+                        <span class="key-line-code">if (!$this->groqAiService->isConfigured()) throw RuntimeException</span>
+                    </div>
+
+                    <div class="key-line">
+                        <span class="key-line-marker">Line 239-244</span>
+                        <span class="key-line-description">Call Groq Service:</span>
+                        <span class="key-line-code">Passes message, username, and conversation history to AI service</span>
+                    </div>
+
+                    <div class="utility">
+                        <div class="utility-title">🎯 Utility:</div>
+                        <div class="utility-text">
+                            Bridge between controller and Groq AI service. Validates API configuration and returns structured response with reply, destinations, and products.
+                        </div>
+                    </div>
+
+                    <div class="flow">
+                        <div class="flow-title">🔄 Execution Flow:</div>
+                        <div class="flow-step">Verify Groq API key exists and is configured</div>
+                        <div class="flow-step">Call GroqAiService.composeDestinationAssistantReply()</div>
+                        <div class="flow-step">Trim whitespace from response</div>
+                        <div class="flow-step">Validate response is not empty</div>
+                        <div class="flow-step">Return structured array with reply and metadata</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Block 6: Conversation Management -->
+            <div id="conversation-management" class="block active">
+                <div class="block-title">6️⃣ Conversation Management</div>
+                <div class="block-content">
+                    <div class="section-header">createConversation() - Create New Conversation</div>
+                    <div class="code-block">private function createConversation(?string $username = null): array
+{
+    $createdAt = new \DateTimeImmutable();
+    return [
+        'id' => $this->generateConversationId(),
+        'title' => 'Nouveau chat',
+        'created_at' => $createdAt->format(\DATE_ATOM),
+        'updated_at' => $createdAt->format(\DATE_ATOM),
+        'messages' => [$this->buildWelcomeEntry($username, $createdAt)],
+    ];
+}</div>
+
+                    <div class="utility">
+                        <div class="utility-title">🎯 Utility:</div>
+                        <div class="utility-text">
+                            Creates a new conversation structure with unique ID, timestamps, and welcome message. Returns complete conversation object ready for session storage.
+                        </div>
+                    </div>
+
+                    <div class="section-header">readConversations() - Load from Session</div>
+                    <div class="code-block">private function readConversations(SessionInterface $session, ?string $username = null): array
+{
+    $rawConversations = $session->get(self::CONVERSATIONS_SESSION_KEY, []);
+    $conversations = $this->sanitizeConversations($rawConversations);
+
+    if ($conversations !== []) {
+        return $conversations;
+    }
+
+    // Fallback to legacy history
+    $legacyHistory = $this->readLegacyHistory($session);
+    if ($legacyHistory === []) {
+        return [];
+    }
+
+    $conversation = $this->createConversation($username);
+    $conversation['messages'] = array_merge($conversation['messages'], $legacyHistory);
+    $conversation['updated_at'] = (new \DateTimeImmutable())->format(\DATE_ATOM);
+    $conversation['title'] = $this->buildConversationTitle($conversation['messages']);
+
+    $this->storeConversations($session, [$conversation], $conversation['id']);
+    $session->remove(self::LEGACY_SESSION_KEY);
+
+    return [$conversation];
+}</div>
+
+                    <div class="utility">
+                        <div class="utility-title">🎯 Utility:</div>
+                        <div class="utility-text">
+                            Retrieves conversations from session with backward compatibility:
+                            <ul style="margin-left: 15px; margin-top: 10px;">
+                                <li><strong>Primary</strong> - Read from CONVERSATIONS_SESSION_KEY</li>
+                                <li><strong>Sanitize</strong> - Validate and clean data</li>
+                                <li><strong>Fallback</strong> - Migrate from LEGACY_SESSION_KEY if exists</li>
+                                <li><strong>Migration</strong> - Convert legacy format and store in new format</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="section-header">sanitizeConversations() - Data Validation</div>
+                    <div class="code-block">private function sanitizeConversations(mixed $rawConversations): array
+{
+    if (!is_array($rawConversations)) {
+        return [];
+    }
+    $conversations = [];
+    foreach ($rawConversations as $rawConversation) {
+        if (!is_array($rawConversation)) {
+            continue;
+        }
+        $conversation = $this->sanitizeConversation($rawConversation);
+        if ($conversation !== null) {
+            $conversations[] = $conversation;
+        }
+    }
+    $this->sortConversations($conversations);
+    return array_slice($conversations, 0, self::MAX_CONVERSATIONS);
+}

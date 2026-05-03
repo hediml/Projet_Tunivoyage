@@ -1,7 +1,6 @@
 <?php
 
-namespace App\Form;
-
+namespace App\Form\Destination;
 use App\Entity\Destination\Destination;
 use App\Entity\Destination\TypeDestination;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;

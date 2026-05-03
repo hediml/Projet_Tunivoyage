@@ -15,7 +15,7 @@ use App\Service\Shared\SocialUploadStorage;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
-final class MessagingService
+class MessagingService
 {
     public function __construct(
         private readonly MessageRepository $messageRepository,

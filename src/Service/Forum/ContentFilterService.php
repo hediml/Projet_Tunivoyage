@@ -68,7 +68,7 @@ class ContentFilterService
 
                 // If replace → replace with asterisks
                 if ($wordAction === 'replace') {
-                    $pattern = '/\b' . preg_quote($word, '/') . '\b/iu';
+                    $pattern = $this->buildLeetspeakPattern($word);
                     $replacement = str_repeat($this->replacementChar, mb_strlen($word));
                     $filteredContent = (string) preg_replace($pattern, $replacement, $filteredContent);
                 }
@@ -101,7 +101,7 @@ class ContentFilterService
             }
 
             $action = $this->normalizeAction((string) ($badWord['action'] ?? 'replace'));
-            $pattern = '/\b' . preg_quote($word, '/') . '\b/iu';
+            $pattern = $this->buildLeetspeakPattern($word);
 
             if (!preg_match($pattern, $content)) {
                 continue;
@@ -152,18 +152,17 @@ class ContentFilterService
             return $this->cachedWords;
         }
 
-        $words = [];
+        $words = $this->loadWordsFromCsv();
+
         if ($this->badWordRepository instanceof BadWordRepository) {
             try {
-                $words = $this->badWordRepository->findActiveWords();
+                $dbWords = $this->badWordRepository->findActiveWords();
+                foreach ($dbWords as $dbWord) {
+                    $words[] = $dbWord;
+                }
             } catch (\Throwable) {
-                $words = [];
+                // Ignore DB errors
             }
-        }
-
-        // If DB is empty, load directly from CSV dataset
-        if ($words === []) {
-            $words = $this->loadWordsFromCsv();
         }
 
         $normalized = [];
@@ -243,5 +242,30 @@ class ContentFilterService
         }
 
         return ($priority[$next] ?? 0) > ($priority[$current] ?? 0) ? $next : $current;
+    }
+
+    private function buildLeetspeakPattern(string $word): string
+    {
+        $map = [
+            'a' => '[a@4]',
+            'e' => '[e3]',
+            'i' => '[i1!]',
+            'o' => '[o0]',
+            's' => '[s5\$]',
+            't' => '[t7]',
+            'c' => '[ck]',
+        ];
+
+        $pattern = '';
+        foreach (mb_str_split(strtolower($word)) as $char) {
+            if (isset($map[$char])) {
+                $pattern .= $map[$char];
+            } else {
+                $pattern .= preg_quote($char, '/');
+            }
+        }
+
+        // Use lookbehinds/lookaheads to ensure word boundaries even with punctuation
+        return '/(?<![a-z0-9])' . $pattern . '(?![a-z0-9])/iu';
     }
 }

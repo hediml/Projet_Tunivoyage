@@ -7,7 +7,7 @@ use App\Entity\Utilisateur\User;
 use App\Repository\Forum\ReactionRepository;
 use Doctrine\ORM\EntityManagerInterface;
 
-final class ReactionService
+class ReactionService
 {
     public function __construct(
         private readonly ReactionRepository $reactionRepository,

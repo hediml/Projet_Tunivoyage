@@ -20,15 +20,15 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
 class ForumService
 {
     public function __construct(
-        private readonly PostRepository $postRepository,
-        private readonly CommentRepository $commentRepository,
-        private readonly UserRepository $userRepository,
-        private readonly EntityManagerInterface $entityManager,
-        private readonly ReactionService $reactionService,
-        private readonly SocialUploadStorage $uploadStorage,
-        private readonly MediaPathResolver $mediaPathResolver,
-        private readonly MessagingService $messagingService,
-        private readonly ContentFilterService $contentFilter,
+        private readonly ?PostRepository $postRepository = null,
+        private readonly ?CommentRepository $commentRepository = null,
+        private readonly ?UserRepository $userRepository = null,
+        private readonly ?EntityManagerInterface $entityManager = null,
+        private readonly ?ReactionService $reactionService = null,
+        private readonly ?SocialUploadStorage $uploadStorage = null,
+        private readonly ?MediaPathResolver $mediaPathResolver = null,
+        private readonly ?MessagingService $messagingService = null,
+        private readonly ?ContentFilterService $contentFilter = null,
     ) {
     }
 
@@ -104,6 +104,12 @@ class ForumService
 
     public function createPost(Post $post, User $author, ?UploadedFile $imageFile): ?string
     {
+        try {
+            $this->validate($post);
+        } catch (\InvalidArgumentException $e) {
+            return $e->getMessage();
+        }
+
         $validatedContent = $this->filterTextContent(
             $post->getContent(),
             500,
@@ -130,6 +136,21 @@ class ForumService
         $this->entityManager->flush();
 
         return null;
+    }
+
+    public function validate(Post $post): bool
+    {
+        $content = trim((string) $post->getContent());
+        
+        if (empty($content)) {
+            throw new \InvalidArgumentException('Le contenu est obligatoire');
+        }
+
+        if (mb_strlen($content) < 4) {
+            throw new \InvalidArgumentException('Le contenu doit contenir au moins 4 caracteres');
+        }
+
+        return true;
     }
 
     public function updatePost(Post $post, ?UploadedFile $imageFile, bool $removeImage): ?string
@@ -409,9 +430,6 @@ class ForumService
         return 0;
     }
 
-    /**
-     * @return array{content?: string, error?: string}
-     */
     private function filterTextContent(
         string $content,
         int $maxLength,
@@ -426,8 +444,12 @@ class ForumService
             return ['error' => $emptyMessage];
         }
 
-        if (null !== $minLength && mb_strlen($cleanContent) < $minLength) {
-            return ['error' => $tooShortMessage ?? $emptyMessage];
+        if (null !== $minLength) {
+            try {
+                $this->validateContentLength($cleanContent, $minLength);
+            } catch (\InvalidArgumentException) {
+                return ['error' => $tooShortMessage ?? $emptyMessage];
+            }
         }
 
         $filterResult = $this->contentFilter->filterContent($cleanContent);
@@ -444,6 +466,13 @@ class ForumService
         }
 
         return ['content' => $cleanContent];
+    }
+
+    private function validateContentLength(string $content, int $minLength): void
+    {
+        if (mb_strlen($content) < $minLength) {
+            throw new \InvalidArgumentException(sprintf('Le contenu est trop court (min %d).', $minLength));
+        }
     }
 
     /**

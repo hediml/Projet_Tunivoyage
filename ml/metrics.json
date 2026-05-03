@@ -1,0 +1,92 @@
+{
+  "test_size": 145,
+  "classification_report": {
+    "clean": {
+      "precision": 0.975609756097561,
+      "recall": 1.0,
+      "f1-score": 0.9876543209876543,
+      "support": 40.0
+    },
+    "insult": {
+      "precision": 1.0,
+      "recall": 0.967741935483871,
+      "f1-score": 0.9836065573770492,
+      "support": 31.0
+    },
+    "sensitive": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 20.0
+    },
+    "threat": {
+      "precision": 0.9523809523809523,
+      "recall": 0.9523809523809523,
+      "f1-score": 0.9523809523809523,
+      "support": 21.0
+    },
+    "toxic": {
+      "precision": 0.9393939393939394,
+      "recall": 0.9393939393939394,
+      "f1-score": 0.9393939393939394,
+      "support": 33.0
+    },
+    "accuracy": 0.9724137931034482,
+    "macro avg": {
+      "precision": 0.9734769295744906,
+      "recall": 0.9719033654517526,
+      "f1-score": 0.9726071540279191,
+      "support": 145.0
+    },
+    "weighted avg": {
+      "precision": 0.9725820016820859,
+      "recall": 0.9724137931034482,
+      "f1-score": 0.9723998352978944,
+      "support": 145.0
+    }
+  },
+  "confusion_matrix": [
+    [
+      40,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      30,
+      0,
+      0,
+      1
+    ],
+    [
+      0,
+      0,
+      20,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      20,
+      1
+    ],
+    [
+      1,
+      0,
+      0,
+      1,
+      31
+    ]
+  ],
+  "labels": [
+    "clean",
+    "insult",
+    "sensitive",
+    "threat",
+    "toxic"
+  ]
+}

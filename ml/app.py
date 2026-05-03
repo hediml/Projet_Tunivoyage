@@ -12,10 +12,9 @@ PORT = 5001
 
 def load_model():
     if not MODEL_PATH.exists():
-        raise RuntimeError("Modele introuvable. Lancez: python ml/train_model.py")
-
-    with MODEL_PATH.open("rb") as file:
-        return pickle.load(file)
+        raise RuntimeError("Model not found. Run: python train_model.py")
+    with open(MODEL_PATH, "rb") as f:
+        return pickle.load(f)
 
 
 MODEL = load_model()
@@ -25,39 +24,46 @@ class ModerationHandler(BaseHTTPRequestHandler):
     def do_POST(self):
         if self.path == "/predict":
             self._handle_predict()
+        elif self.path == "/predict/detailed":
+            self._handle_predict(detailed=True)
         elif self.path == "/filter":
             self._handle_filter()
         else:
-            self.send_json({"error": "Endpoint introuvable"}, status=404)
+            self.send_json({"error": "Endpoint not found"}, status=404)
 
     def do_GET(self):
         if self.path == "/health":
             self.send_json({
                 "status": "ok",
-                "model": "BadWordDetector",
-                "words_count": len(MODEL.words)
+                "model": "PatternLearningTextModerator",
+                "labels": MODEL.LABELS,
             })
             return
+        self.send_json({"error": "Endpoint not found"}, status=404)
 
-        self.send_json({"error": "Endpoint introuvable"}, status=404)
-
-    def _handle_predict(self):
+    def _handle_predict(self, detailed=False):
         payload = self._read_json()
         text = str(payload.get("text", "")).strip()
-
-        if text == "":
-            self.send_json({"error": "Texte vide"}, status=422)
+        if not text:
+            self.send_json({"error": "Empty text"}, status=422)
             return
 
         result = MODEL.predict(text)
-        self.send_json(result)
+        response = {
+            "label": result["label"],
+            "score": result["score"],
+            "action": result["action"],
+            "detected_words": result["detected_words"],
+        }
+        if detailed and "probabilities" in result:
+            response["probabilities"] = result["probabilities"]
+        self.send_json(response)
 
     def _handle_filter(self):
         payload = self._read_json()
         text = str(payload.get("text", "")).strip()
-
-        if text == "":
-            self.send_json({"error": "Texte vide"}, status=422)
+        if not text:
+            self.send_json({"error": "Empty text"}, status=422)
             return
 
         result = MODEL.filter_text(text)
@@ -85,12 +91,13 @@ class ModerationHandler(BaseHTTPRequestHandler):
 
 def main():
     server = HTTPServer((HOST, PORT), ModerationHandler)
-    print(f"ML Bad-Word API running on http://{HOST}:{PORT}")
-    print(f"Mots charges: {len(MODEL.words)}")
+    print(f"ML Text Moderation API running on http://{HOST}:{PORT}")
+    print(f"Labels: {MODEL.LABELS}")
     print("Endpoints:")
-    print("  POST /predict -> {label, score, action, detected_words}")
-    print("  POST /filter  -> {original, filtered, action, detected_words}")
-    print("  GET  /health  -> {status, words_count}")
+    print("  POST /predict          -> {label, score, action, detected_words}")
+    print("  POST /predict/detailed -> includes probabilities")
+    print("  POST /filter           -> {original, filtered, action, detected_words}")
+    print("  GET  /health           -> {status, model, labels}")
     server.serve_forever()
 
 

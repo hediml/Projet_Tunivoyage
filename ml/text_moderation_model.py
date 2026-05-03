@@ -1,121 +1,96 @@
 import re
+import numpy as np
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.naive_bayes import MultinomialNB
+from sklearn.pipeline import Pipeline
 
 
-def tokenize(text):
-    """Split text into lowercase word tokens."""
-    return re.findall(r"[a-zA-ZÀ-ÿ']+", text.lower())
-
-
-class BadWordDetector:
+class TextModerationModel:
     """
-    Machine Learning bad-word detector.
-    Loads a word,action dataset and scans text for matches.
-    Uses exact matching + fuzzy/partial matching for variations.
+    Real ML text moderator.
+    Learns character n-gram patterns so it generalizes to misspellings
+    and threats even without exact dictionary matches.
     """
+    LABELS = ["clean", "insult", "sensitive", "threat", "toxic"]
+    ACTION_MAP = {
+        "clean": "allow",
+        "insult": "replace",
+        "sensitive": "moderate",
+        "threat": "block",
+        "toxic": "block",
+    }
 
     def __init__(self):
-        self.words = {}          # word -> action
-        self.patterns = {}       # word -> compiled regex
+        self.pipeline = None
+        self.dictionary = {}
+        self.dictionary_patterns = {}
 
-    def fit(self, rows):
+    def fit(self, texts, labels, dictionary_rows=None):
         """
-        Train the model on a list of {word, action} dicts.
-        Builds regex patterns for each word.
+        Train on labeled sentences (not just a word list).
         """
-        for row in rows:
-            word = row["word"].strip().lower()
-            action = row["action"].strip().lower()
-            if word == "" or action == "":
-                continue
+        self.pipeline = Pipeline([
+            ("tfidf", TfidfVectorizer(
+                analyzer="char_wb",      # character n-grams with word boundaries
+                ngram_range=(3, 5),      # catches subword patterns & misspellings
+                max_features=15000,
+                min_df=2,
+                sublinear_tf=True,
+            )),
+            ("clf", MultinomialNB()),     # probabilistic, fast, works great with TF-IDF
+        ])
 
-            self.words[word] = action
-            # Build regex pattern that catches the word even in larger words
-            # e.g. "merde" catches "merdique", "emmerde" etc.
-            self.patterns[word] = re.compile(
-                r'\b' + re.escape(word) + r'\b',
-                re.IGNORECASE | re.UNICODE
-            )
+        self.pipeline.fit(texts, labels)
 
+        # Keep the old dictionary ONLY for explainability (detected_words)
+        # and for the replacement filter. The ML decides the label/action.
+        if dictionary_rows:
+            for row in dictionary_rows:
+                word = row["word"].strip().lower()
+                action = row["action"].strip().lower()
+                if word and action:
+                    self.dictionary[word] = action
+                    self.dictionary_patterns[word] = re.compile(
+                        r"\b" + re.escape(word) + r"\b", re.IGNORECASE
+                    )
         return self
 
     def predict(self, text):
-        """
-        Scan text for bad words.
-        Returns: {
-            "label": "clean" | "badword",
-            "score": float (confidence),
-            "action": "allow" | "replace" | "block",
-            "detected_words": [{"word": str, "action": str}, ...]
-        }
-        """
         text = text.strip()
-        if text == "":
-            return {
-                "label": "clean",
-                "score": 1.0,
-                "action": "allow",
-                "detected_words": []
-            }
+        if not text:
+            return self._empty_result()
 
-        detected = []
-        tokens = tokenize(text)
+        # ── ML Prediction ──
+        proba = self.pipeline.predict_proba([text])[0]
+        label_idx = int(np.argmax(proba))
+        label = self.pipeline.classes_[label_idx]
+        score = float(proba[label_idx])
 
-        # ── Direct token matching (fastest) ──
-        for token in tokens:
-            if token in self.words:
-                detected.append({
-                    "word": token,
-                    "action": self.words[token]
-                })
+        # ── Dictionary scan (explainability only) ──
+        detected = self._scan_dictionary(text)
 
-        # ── Regex pattern matching (catches word boundaries) ──
-        for word, pattern in self.patterns.items():
-            if pattern.search(text):
-                # Check if not already detected
-                already = any(d["word"] == word for d in detected)
-                if not already:
-                    detected.append({
-                        "word": word,
-                        "action": self.words[word]
-                    })
+        # Start with ML decision
+        action = self.ACTION_MAP.get(label, "allow")
 
-        if not detected:
-            return {
-                "label": "clean",
-                "score": 1.0,
-                "action": "allow",
-                "detected_words": []
-            }
-
-        # Determine the strictest action
-        action_priority = {"allow": 0, "replace": 1, "moderate": 2, "block": 3}
-        strictest_action = "allow"
-        for d in detected:
-            if action_priority.get(d["action"], 0) > action_priority.get(strictest_action, 0):
-                strictest_action = d["action"]
-
-        # Calculate confidence score based on ratio of bad words
-        total_tokens = max(1, len(tokens))
-        bad_count = len(detected)
-        score = min(1.0, bad_count / total_tokens + 0.5)
+        # Safety override: if dictionary finds a block word, enforce block
+        dict_action = self._strictest_action(detected) if detected else "allow"
+        if self._action_priority(dict_action) > self._action_priority(action):
+            action = dict_action
+            if label == "clean":
+                label = "toxic"  # conservative fallback
 
         return {
-            "label": "badword",
+            "label": label,
             "score": round(score, 4),
-            "action": strictest_action,
-            "detected_words": detected
+            "action": action,
+            "detected_words": detected,
+            "probabilities": {
+                cls: round(float(p), 4)
+                for cls, p in zip(self.pipeline.classes_, proba)
+            },
         }
 
     def filter_text(self, text):
-        """
-        Filter text by replacing bad words with asterisks.
-        Returns: {
-            "original": str,
-            "filtered": str,
-            "action": str,
-            "detected_words": [...]
-        }
-        """
         result = self.predict(text)
 
         if result["action"] == "allow":
@@ -123,25 +98,24 @@ class BadWordDetector:
                 "original": text,
                 "filtered": text,
                 "action": "allow",
-                "detected_words": []
+                "detected_words": [],
             }
 
-        if result["action"] == "block":
+        if result["action"] in ("block", "moderate"):
             return {
                 "original": text,
                 "filtered": text,
-                "action": "block",
-                "detected_words": result["detected_words"]
+                "action": result["action"],
+                "detected_words": result["detected_words"],
             }
 
-        # Replace bad words with asterisks
+        # Replace detected dictionary words with asterisks
         filtered = text
         for d in result["detected_words"]:
             word = d["word"]
             replacement = "*" * len(word)
             pattern = re.compile(
-                r'\b' + re.escape(word) + r'\b',
-                re.IGNORECASE | re.UNICODE
+                r"\b" + re.escape(word) + r"\b", re.IGNORECASE
             )
             filtered = pattern.sub(replacement, filtered)
 
@@ -149,5 +123,34 @@ class BadWordDetector:
             "original": text,
             "filtered": filtered,
             "action": result["action"],
-            "detected_words": result["detected_words"]
+            "detected_words": result["detected_words"],
+        }
+
+    def _scan_dictionary(self, text):
+        detected = []
+        tokens = re.findall(r"[a-zA-ZÀ-ÿ0-9]+", text.lower())
+        for token in tokens:
+            if token in self.dictionary:
+                detected.append({"word": token, "action": self.dictionary[token]})
+
+        for word, pattern in self.dictionary_patterns.items():
+            if pattern.search(text):
+                if not any(d["word"] == word for d in detected):
+                    detected.append({"word": word, "action": self.dictionary[word]})
+        return detected
+
+    def _strictest_action(self, detected):
+        priority = {"allow": 0, "replace": 1, "moderate": 2, "block": 3}
+        return max((d["action"] for d in detected), key=lambda a: priority.get(a, 0))
+
+    def _action_priority(self, action):
+        return {"allow": 0, "replace": 1, "moderate": 2, "block": 3}.get(action, 0)
+
+    def _empty_result(self):
+        return {
+            "label": "clean",
+            "score": 1.0,
+            "action": "allow",
+            "detected_words": [],
+            "probabilities": {l: 1.0 if l == "clean" else 0.0 for l in self.LABELS},
         }

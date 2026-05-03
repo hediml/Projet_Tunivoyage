@@ -6,7 +6,7 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpKernel\KernelInterface;
 use Symfony\Component\String\Slugger\SluggerInterface;
 
-final class SocialUploadStorage
+class SocialUploadStorage
 {
     private string $uploadRoot;
 

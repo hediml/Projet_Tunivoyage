@@ -110,7 +110,7 @@ class RatingService
         return $posts;
     }
 
-    private function validateRatingValue(int $value): void
+    public function validate(int $value): bool
     {
         if ($value < self::MIN_RATING || $value > self::MAX_RATING) {
             throw new \InvalidArgumentException(
@@ -122,6 +122,12 @@ class RatingService
                 )
             );
         }
+        return true;
+    }
+
+    private function validateRatingValue(int $value): void
+    {
+        $this->validate($value);
     }
 
     private function findUserRatingForPost(Post $post, User $user): ?Rating

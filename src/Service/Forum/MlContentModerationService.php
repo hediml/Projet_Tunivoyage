@@ -4,7 +4,7 @@ namespace App\Service\Forum;
 
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
-final class MlContentModerationService
+class MlContentModerationService
 {
     private string $localApiUrl;
     private bool $enabled;

@@ -4,7 +4,7 @@ namespace App\Service\Shared;
 
 use Symfony\Component\HttpFoundation\RequestStack;
 
-final class MediaPathResolver
+class MediaPathResolver
 {
     public function __construct(
         private readonly RequestStack $requestStack,

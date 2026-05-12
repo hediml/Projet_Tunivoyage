@@ -1,0 +1,66 @@
+budget,duree,region,difficulte,ambiance,compagnie,saison,type,label,reason
+Petit,1 jour,Nord-Est,Difficile,Aventure,Solo,Printemps,Montagne/Alpine,Jebel Ressass,Randonnee sportive et vue panoramique proche de Tunis.
+Petit,1 jour,Nord-Est,Difficile,Nature,Entre amis,Automne,Montagne/Alpine,Jebel Ressass,Sortie tonique ideale pour un groupe motive.
+Moyen,2-3 jours,Nord-Est,Difficile,Aventure,Entre amis,Printemps,Montagne/Alpine,Jebel Ressass,Match solide pour amateurs de randonnee sportive.
+Confort,2-3 jours,Nord-Est,Difficile,Aventure,Couple,Automne,Montagne/Alpine,Jebel Ressass,Escapade intense avec paysage fort et effort assume.
+Petit,1 jour,Centre,Moderee,Nature,Solo,Printemps,Montagne/Alpine,Jbal zaghouan,Randonnee regionale accessible sans trop de logistique.
+Moyen,2-3 jours,Centre,Moderee,Entre amis,Entre amis,Automne,Montagne/Alpine,Jbal zaghouan,Belle option de groupe pour marche et deconnexion.
+Petit,1 jour,Centre,Moderee,Aventure,Solo,Automne,Montagne/Alpine,grotte,Sortie technique legere pour profil explorateur.
+Petit,1 jour,Centre,Moderee,Nature,Entre amis,Printemps,Montagne/Alpine,grotte,Visite rapide orientee exploration et curiosite naturelle.
+Moyen,2-3 jours,Centre,Moderee,Aventure,Entre amis,Hiver,Montagne/Alpine,grotte,Option de relief pour petit groupe qui veut explorer.
+Petit,1 jour,Nord-Ouest,Facile,Nature,Famille,Printemps,Montagne/Alpine,Bulla Regia,Site archeologique majeur du Nord-Ouest avec ses villas souterraines.
+Moyen,2-3 jours,Nord-Ouest,Facile,Relax,Entre amis,Automne,Montagne/Alpine,Ain Draham,Sejour paisible dans les montagnes de Kroumirie.
+Petit,1 jour,Nord-Ouest,Difficile,Aventure,Solo,Printemps,Montagne/Alpine,Jugurtha,Parcours plus exigeant pour amateurs de relief et marche.
+Moyen,2-3 jours,Nord-Ouest,Difficile,Aventure,Entre amis,Automne,Montagne/Alpine,Jugurtha,Bon choix pour un groupe actif au nord-ouest.
+Confort,2-3 jours,Nord-Ouest,Difficile,Nature,Couple,Automne,Montagne/Alpine,Jugurtha,Paysages marquants pour une escapade sportive a deux.
+Petit,1 jour,Centre-Ouest,Difficile,Aventure,Solo,Hiver,Montagne/Alpine,Chaambi,Destination montagne pour profil sportif et engage.
+Moyen,4-7 jours,Centre-Ouest,Difficile,Entre amis,Entre amis,Printemps,Montagne/Alpine,Chaambi,Programme long plus sportif autour du massif.
+Confort,2-3 jours,Centre-Ouest,Difficile,Nature,Couple,Printemps,Montagne/Alpine,Chaambi,Montagne et nature pour un duo aimant les efforts soutenus.
+Petit,1 jour,Centre-Ouest,Difficile,Aventure,Solo,Printemps,Montagne/Alpine,Tébessa,Sortie de caractere pour terrain plus rude.
+Moyen,2-3 jours,Centre-Ouest,Difficile,Entre amis,Entre amis,Automne,Montagne/Alpine,Tébessa,Belle option pour groupe cherchant du denivele.
+Moyen,2-3 jours,Sud-Est,Facile,Relax,Couple,Ete,Côtière,Île de Djerba,Sejour doux entre mer calme et ambiance romantique.
+Moyen,2-3 jours,Sud-Est,Facile,Famille,Famille,Ete,Côtière,Île de Djerba,Destination balneaire simple pour un court sejour familial.
+Confort,4-7 jours,Sud-Est,Facile,Relax,Couple,Ete,Côtière,Île de Djerba,Voyage confortable avec rythme lent et cadre depaysant.
+Moyen,2-3 jours,Sud-Est,Facile,Romantique,Couple,Printemps,Côtière,Île de Djerba,Destination tres adaptee a un duo cherchant douceur et depaysement.
+Confort,4-7 jours,Sud-Est,Facile,Famille,Famille,Ete,Côtière,Île de Djerba,Grande destination familiale avec cadre balneaire souple.
+Petit,2-3 jours,Sud,Facile,Relax,Solo,Printemps,Côtière,Djerba,Pause simple dans le sud avec mer et logistique facile.
+Moyen,2-3 jours,Sud,Facile,Romantique,Couple,Printemps,Côtière,Djerba,Court sejour romantique dans le sud avec acces simple.
+Confort,4-7 jours,Sud,Facile,Relax,Famille,Ete,Côtière,Djerba,Version plus longue et confortable autour de Djerba.
+Petit,1 jour,Sahel,Difficile,Aventure,Solo,Printemps,Côtière,Cap Bon,Sortie dynamique entre mer et terrain plus exigeant.
+Moyen,2-3 jours,Sahel,Difficile,Entre amis,Entre amis,Ete,Côtière,Cap Bon,Trip energique pour amis cherchant activite et littoral.
+Confort,2-3 jours,Sahel,Moderee,Romantique,Couple,Automne,Côtière,Cap Bon,Escapade cotiere plus confortable avec belle ambiance a deux.
+Petit,1 jour,Sahel,Moderee,Relax,Entre amis,Printemps,randonne,sousse,Escapade courte et accessible avec ambiance urbaine et littorale.
+Moyen,2-3 jours,Sahel,Moderee,Famille,Famille,Printemps,randonne,sousse,Bon compromis entre confort, accessibilite et activites.
+Confort,2-3 jours,Sahel,Moderee,Romantique,Couple,Automne,randonne,sousse,Sejour a deux dans une zone vivante et agreable.
+Petit,1 jour,Sahel,Moderee,Relax,Solo,Printemps,randonne,sousse,Format mini-break simple a organiser.
+Moyen,4-7 jours,Sahel,Moderee,Famille,Famille,Ete,randonne,sousse,Sejour plus long avec ambiance facile et destination connue.
+Petit,1 jour,Sud-Ouest,Facile,Nature,Solo,Hiver,Desert/Oasis,Chebika,Oasis facile a visiter pour une journee nature.
+Petit,1 jour,Sud-Ouest,Facile,Nature,Entre amis,Printemps,Desert/Oasis,Chebika,Belle option desert et canyon pour petit budget.
+Moyen,2-3 jours,Sud-Ouest,Facile,Nature,Couple,Hiver,Desert/Oasis,Chebika,Escapade oasis facile avec beaux paysages et peu d effort.
+Petit,2-3 jours,Sud-Ouest,Facile,Relax,Famille,Hiver,Desert/Oasis,Tozeur,Decouverte simple du sud-ouest en famille.
+Moyen,2-3 jours,Sud-Ouest,Facile,Romantique,Couple,Hiver,Desert/Oasis,Tozeur,Bon choix pour couple cherchant oasis et douceur hivernale.
+Confort,4-7 jours,Sud-Ouest,Facile,Relax,Couple,Hiver,Desert/Oasis,Tozeur,Sejour plus premium au sud-ouest avec rythme lent.
+Moyen,2-3 jours,Sud-Ouest,Moderee,Aventure,Entre amis,Hiver,Desert/Oasis,Tamerza,Experience plus aventureuse avec relief et oasis de montagne.
+Confort,2-3 jours,Sud-Ouest,Moderee,Romantique,Couple,Hiver,Desert/Oasis,Tamerza,Escapade insolite en couple avec paysages spectaculaires.
+Confort,4-7 jours,Sud-Ouest,Moderee,Nature,Couple,Hiver,Desert/Oasis,Tamerza,Sejour plus long centre sur les paysages du sud-ouest.
+Petit,1 jour,Sud,Facile,Culture,Solo,Automne,Desert/Oasis,Matmata,Visite courte originale pour curieux du patrimoine du sud.
+Moyen,2-3 jours,Sud,Facile,Famille,Famille,Hiver,Desert/Oasis,Matmata,Bon compromis pour famille avec decouverte culturelle et desert.
+Petit,2-3 jours,Sud,Moderee,Aventure,Entre amis,Hiver,Desert/Oasis,Douz,Option desert connue pour aventure moderee et depaysement.
+Confort,4-7 jours,Sud,Moderee,Romantique,Couple,Hiver,Desert/Oasis,Douz,Version plus confortable du desert pour un duo.
+Moyen,2-3 jours,Sud-Est,Moderee,Aventure,Entre amis,Hiver,Desert/Oasis,Tataouine,Destination de caractere pour amis aimant le sud mineral.
+Confort,2-3 jours,Sud-Est,Moderee,Culture,Couple,Hiver,Desert/Oasis,Tataouine,Belle option de couple si l on cherche un voyage atypique.
+Moyen,2-3 jours,Sud,Difficile,Aventure,Entre amis,Hiver,Desert/Oasis,Ksar Ghilane,Match desert plus intense pour amateurs d action.
+Confort,4-7 jours,Sud,Difficile,Romantique,Couple,Hiver,Desert/Oasis,Ksar Ghilane,Sejour iconique du desert avec forte personnalite.
+Petit,1 jour,Centre,Facile,Culture,Solo,Printemps,Culturelle,Kairouan,Sortie patrimoniale courte et accessible.
+Moyen,2-3 jours,Centre,Facile,Famille,Famille,Printemps,Culturelle,Kairouan,Bonne destination culturelle pour famille avec logistique simple.
+Petit,1 jour,Centre,Facile,Culture,Solo,Automne,Culturelle,Sbeitla,Visite archeologique claire pour une journee.
+Moyen,2-3 jours,Centre,Facile,Culture,Couple,Automne,Culturelle,Sbeitla,Escapade historique calme pour un duo curieux.
+Petit,2-3 jours,Nord-Est,Moderee,Relax,Entre amis,Printemps,Forestière,Hammam Ghezaz,Plage de sable fin et ambiance detendue au Cap Bon.
+Moyen,2-3 jours,Nord-Est,Moderee,Nature,Solo,Printemps,Forestière,Kelibia,Foret et littoral pour une pause depaysante.
+Confort,2-3 jours,Nord-Est,Moderee,Nature,Couple,Automne,Forestière,Kelibia,Fort de Kelibia et plages pour une escapade romantique.
+Moyen,4-7 jours,Centre,Moderee,Nature,Famille,Printemps,Forestière,Parc de Boukornine,Randonnee et vue sur le golfe de Tunis pour toute la famille.
+Petit,2-3 jours,Grand Tunis,Facile,Famille,Famille,Printemps,Forestière,Sidi Bou Said,Village mythique bleu et blanc pour une balade familiale.
+Petit,1 jour,Grand Tunis,Facile,Relax,Solo,Automne,Forestière,La Marsa,Detente en bord de mer proche de Tunis.
+Moyen,2-3 jours,Grand Tunis,Facile,Nature,Couple,Printemps,Forestière,Gammarth,Foret de pins et vue sur mer pour un sejour detendu.
+Petit,2-3 jours,Centre,Facile,Relax,Entre amis,Printemps,Montagne/Alpine,Monastir,Ville cotiere avec son Ribat et ses plages.
+Confort,2-3 jours,Sahel,Moderee,Romantique,Couple,Ete,Montagne/Alpine,Mahdia,Ville de pecheurs avec plages de sable blanc et ambiance calme.

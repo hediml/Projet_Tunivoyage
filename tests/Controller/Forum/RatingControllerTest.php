@@ -33,7 +33,7 @@ class RatingControllerTest extends TestCase
         $request = new Request([], ['value' => 4]);
 
         $response = $controller->rate($request, $post, $user);
-        
+
         $this->assertSame(Response::HTTP_OK, $response->getStatusCode());
     }
 
@@ -47,15 +47,15 @@ class RatingControllerTest extends TestCase
         $request = new Request([], ['value' => 4]);
 
         $response = $controller->rate($request, $post, null);
-        
+
         $this->assertSame(Response::HTTP_UNAUTHORIZED, $response->getStatusCode());
     }
 }
 
 class RatingControllerTestContainer implements ContainerInterface {
-    public function get(string $id) { 
+    public function get(string $id) {
         if ($id === 'parameter_bag') return new class { public function get() { return ''; } };
-        throw new \RuntimeException($id); 
+        throw new \RuntimeException($id);
     }
     public function has(string $id): bool { return $id === 'parameter_bag'; }
 }

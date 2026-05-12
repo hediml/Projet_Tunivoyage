@@ -1,0 +1,26 @@
+{% for reclamation in reclamations %}
+    <tr>
+        <td>{{ reclamation.id }}</td>
+        <td>
+            {{ reclamation.type }}
+            {% if reclamation.estUrgente %}
+                <br><span class="pill" style="background-color: #dc3545; color: #ffffff !important; font-weight: bold; border: none;">Urgent 🚨</span>
+            {% endif %}
+        </td>
+        <td>{{ reclamation.nomClient }}<br><small>{{ reclamation.emailClient }}</small></td>
+        <td>{{ reclamation.dateEnvoi ? reclamation.dateEnvoi|date('d/m/Y H:i') : '-' }}</td>
+        <td><span class="{{ reclamation.statutClass }}">{{ reclamation.statutLabel }}</span></td>
+        <td class="action-row">
+            <a class="btn btn-secondary btn-small" href="{{ path('app_reclamation_admin_show', {'id': reclamation.id}) }}">Voir</a>
+            <a class="btn btn-secondary btn-small" href="{{ path('app_reclamation_admin_edit', {'id': reclamation.id}) }}">Traiter</a>
+            <form method="post" action="{{ path('app_reclamation_admin_delete', {'id': reclamation.id}) }}" onsubmit="return confirm('Supprimer cette reclamation ?');">
+                <input type="hidden" name="_token" value="{{ csrf_token('delete_admin_reclamation') }}">
+                <button class="btn btn-danger btn-small">Supprimer</button>
+            </form>
+        </td>
+    </tr>
+{% else %}
+    <tr>
+        <td colspan="6" class="empty-cell">Aucune reclamation trouvee.</td>
+    </tr>
+{% endfor %}

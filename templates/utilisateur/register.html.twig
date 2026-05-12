@@ -1,125 +1,141 @@
-﻿{% extends 'base.html.twig' %}
+{% extends 'base.html.twig' %}
 
-{% block title %}Inscription | TuniVoyage{% endblock %}
-
-{% block body %}
-    <div class="legacy-shell">
-        <section class="auth-shell" style="margin-top: 2rem; margin-bottom: 2rem;">
-            <article class="auth-card auth-card-wide">
-                <span class="auth-brand-chip">Nouveau compte</span>
-                <h1 class="auth-title">Inscription</h1>
-                <p class="auth-subtitle">Creez votre compte puis validez le code recu par email.</p>
-
-                {% if error %}
-                    <div class="alert alert-danger">{{ error }}</div>
-                {% endif %}
-
-                <form action="{{ path('app_register') }}" method="post" id="registerForm">
-                    <div class="auth-grid">
-                        <div class="form-group">
-                            <label for="username">Nom utilisateur</label>
-                            <input id="username" type="text" name="username" class="form-control" placeholder="Ex: hedii" value="{{ username|default('') }}" required>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="email">Email</label>
-                            <input id="email" type="email" name="email" class="form-control" placeholder="exemple@mail.com" value="{{ email|default('') }}" required>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="password">Mot de passe</label>
-                            <input id="password" type="password" name="password" class="form-control" placeholder="Mot de passe" required>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="confirm_password">Confirmer le mot de passe</label>
-                            <input id="confirm_password" type="password" name="confirm_password" class="form-control" placeholder="Confirmer le mot de passe" required>
-                        </div>
-                    </div>
-
-                    <div class="camera-section" style="margin-top: 1rem;">
-                        <div class="card" style="padding: 1rem;">
-                            <h3 style="margin: 0 0 .5rem;">Photo de profil (obligatoire)</h3>
-                            <p class="camera-hint" id="statusText" style="margin-top: 0;">Activez la camera et capturez une photo.</p>
-
-                            <video id="video" autoplay muted playsinline style="width: 100%; max-height: 280px; border-radius: 12px; border: 1px solid #d6e6d4; background: #eef6ee;"></video>
-                            <canvas id="snapshot" width="320" height="240" style="display:none;"></canvas>
-                            <img id="photo-preview" alt="Apercu photo" style="display:none; width:100%; max-height: 280px; object-fit: cover; border-radius: 12px; border: 1px solid #d6e6d4; margin-top: 10px;" />
-
-                            <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top: 12px;">
-                                <button type="button" id="startBtn" class="btn btn-secondary">Activer camera</button>
-                                <button type="button" id="snapBtn" class="btn btn-primary" disabled>Prendre photo</button>
-                            </div>
-                            <input type="hidden" name="photo_data" id="photo_data">
-                        </div>
-                    </div>
-
-                    <div class="auth-footer-links" style="justify-content: space-between; align-items: center;">
-                        <a href="{{ path('app_login') }}">Deja inscrit ? Se connecter</a>
-                        <button type="submit" class="btn btn-primary auth-submit">Creer mon compte</button>
-                    </div>
-                </form>
-            </article>
-        </section>
-    </div>
+{% block title %}Inscription{% endblock %}
+{% block stylesheets %}
+<style>
+    .register2-shell{max-width:820px;margin:0 auto;padding:20px 0 10px}
+    .register2-card{background:rgba(246,249,245,.95);border:1px solid rgba(26,77,62,.1);border-radius:28px;box-shadow:0 20px 34px rgba(26,77,62,.10);padding:26px}
+    .register2-eyebrow{display:inline-flex;padding:9px 14px;border-radius:999px;background:rgba(200,240,245,.46);font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#0a5c7a}
+    .register2-title{margin:12px 0 6px;font-size:58px;line-height:1;font-weight:800;color:#163f1c}
+    .register2-sub{margin:0 0 18px;color:#6b7a6f}
+    .register2-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}
+    .register2-grid label{font-size:13px;letter-spacing:.09em;text-transform:uppercase;font-weight:800;color:#9b988e}
+    .register2-grid input{min-height:50px;border-radius:16px;border:1px solid rgba(26,77,62,.09);padding:0 14px}
+    .register2-camera{display:grid;grid-template-columns:320px 1fr;gap:16px;margin-top:16px;padding:14px;border-radius:22px;background:rgba(255,255,255,.62);border:1px solid rgba(26,77,62,.08)}
+    .register2-preview{min-height:224px;border-radius:16px;background:#e9f3ef;border:1px solid rgba(26,77,62,.08);overflow:hidden;position:relative}
+    .register2-preview video,.register2-preview canvas,.register2-preview img{width:100%;height:100%;object-fit:cover}
+    #register-snapshot,#register-photo-preview,#register-video{display:none}
+    .register2-actions{display:flex;flex-direction:column;justify-content:center;gap:10px}
+    .register2-actions p{margin:0;color:#77857b}
+    .register2-row{display:flex;gap:10px;flex-wrap:wrap}
+    .register2-submit{margin-top:16px}
+    .register2-footer{margin-top:14px;text-align:center;color:#7f8c7f}
+    .register2-footer a{font-weight:800;color:#2e6b2f}
+    @media (max-width:860px){.register2-grid,.register2-camera{grid-template-columns:1fr}.register2-title{font-size:44px}}
+</style>
 {% endblock %}
 
-{% block javascripts %}
-    <script>
-        const video = document.getElementById('video');
-        const snapshot = document.getElementById('snapshot');
-        const photoPreview = document.getElementById('photo-preview');
-        const startBtn = document.getElementById('startBtn');
-        const snapBtn = document.getElementById('snapBtn');
-        const photoData = document.getElementById('photo_data');
-        const statusText = document.getElementById('statusText');
-        const form = document.getElementById('registerForm');
+{% block body %}
+<section class="register2-shell">
+    <div class="register2-card">
+        <span class="register2-eyebrow">Inscription client</span>
+        <h1 class="register2-title">Inscription</h1>
+        <p class="register2-sub">Creer votre compte utilisateur pour acceder au forum et aux conversations privees.</p>
 
-        let cameraStream = null;
+        {{ form_start(form, {'attr': {'class': 'entity-form', 'novalidate': 'novalidate'}}) }}
+            {{ form_errors(form) }}
+            <div class="register2-grid">
+                <div>
+                    {{ form_label(form.username) }}
+                    {{ form_widget(form.username, {'attr': {'placeholder': 'Ex: hedi_user'}}) }}
+                    {{ form_errors(form.username) }}
+                </div>
+                <div>
+                    {{ form_label(form.email) }}
+                    {{ form_widget(form.email, {'attr': {'placeholder': 'email@example.com'}}) }}
+                    {{ form_errors(form.email) }}
+                </div>
+                <div>
+                    {{ form_label(form.password, 'Mot de passe') }}
+                    {{ form_widget(form.password, {'attr': {'placeholder': 'Minimum 6 caracteres'}}) }}
+                    {{ form_errors(form.password) }}
+                </div>
+                <div>
+                    {{ form_label(form.confirmPassword, 'Confirmation') }}
+                    {{ form_widget(form.confirmPassword, {'attr': {'placeholder': 'Repetez le mot de passe'}}) }}
+                    {{ form_errors(form.confirmPassword) }}
+                </div>
+            </div>
 
-        startBtn.addEventListener('click', async () => {
-            try {
-                cameraStream = await navigator.mediaDevices.getUserMedia({
-                    video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user' }
-                });
+            <div class="register2-camera">
+                <div class="register2-preview">
+                    <video id="register-video" autoplay muted playsinline></video>
+                    <canvas id="register-snapshot" width="320" height="224"></canvas>
+                    <img id="register-photo-preview" alt="Photo profil">
+                </div>
+                <div class="register2-actions">
+                    <p>Vous pouvez ajouter une photo avec la camera. La photo est necessaire pour le face login.</p>
+                    <div class="register2-row">
+                        <button type="button" id="register-camera-start" class="btn btn-secondary">Activer camera</button>
+                        <button type="button" id="register-camera-shot" class="btn btn-primary" style="display:none;">Prendre photo</button>
+                        <button type="button" id="register-camera-retake" class="btn btn-soft" style="display:none;">Reprendre</button>
+                    </div>
+                    <div id="register-photo-label" class="camera-file-label"></div>
+                    {{ form_widget(form.photo_data) }}
+                </div>
+            </div>
 
-                video.srcObject = cameraStream;
-                video.style.display = 'block';
-                photoPreview.style.display = 'none';
-                snapBtn.disabled = false;
-                statusText.textContent = 'Camera active. Cliquez sur "Prendre photo".';
-            } catch (err) {
-                statusText.textContent = 'Impossible d acceder a la camera: ' + err.message;
-            }
-        });
+            <div class="form-actions register2-submit">
+                <button class="btn btn-primary" type="submit">Creer mon compte</button>
+                <a class="btn btn-secondary" href="{{ path('app_login') }}">Connexion</a>
+            </div>
+        {{ form_end(form) }}
 
-        snapBtn.addEventListener('click', () => {
-            const context = snapshot.getContext('2d');
-            snapshot.width = video.videoWidth || 640;
-            snapshot.height = video.videoHeight || 480;
-            context.drawImage(video, 0, 0, snapshot.width, snapshot.height);
+        <div class="register2-footer">
+            Deja inscrit ? <a href="{{ path('app_login') }}">Se connecter</a>
+        </div>
+    </div>
+</section>
+<script>
+(() => {
+    const video = document.getElementById('register-video');
+    const snapshot = document.getElementById('register-snapshot');
+    const preview = document.getElementById('register-photo-preview');
+    const startBtn = document.getElementById('register-camera-start');
+    const shotBtn = document.getElementById('register-camera-shot');
+    const retakeBtn = document.getElementById('register-camera-retake');
+    const photoField = document.getElementById('{{ form.photo_data.vars.id }}');
+    const fileLabel = document.getElementById('register-photo-label');
+    let stream = null;
 
-            const dataUrl = snapshot.toDataURL('image/jpeg', 0.95);
-            photoData.value = dataUrl;
-            photoPreview.src = dataUrl;
-            photoPreview.style.display = 'block';
-            statusText.textContent = 'Photo capturee avec succes.';
+    const stopStream = () => {
+        if (stream) {
+            stream.getTracks().forEach(t => t.stop());
+            stream = null;
+        }
+    };
 
-            if (cameraStream) {
-                cameraStream.getTracks().forEach((track) => track.stop());
-                cameraStream = null;
-            }
+    startBtn?.addEventListener('click', async () => {
+        try {
+            fileLabel.textContent = 'Activation camera...';
+            stopStream();
+            stream = await navigator.mediaDevices.getUserMedia({ video: true });
+            video.srcObject = stream;
+            video.style.display = 'block';
+            preview.style.display = 'none';
+            shotBtn.style.display = 'inline-flex';
+            retakeBtn.style.display = 'none';
+            fileLabel.textContent = 'Camera active. Prenez une photo.';
+        } catch (e) {
+            fileLabel.textContent = 'Camera indisponible: ' + e.message;
+        }
+    });
 
-            video.srcObject = null;
-            video.style.display = 'none';
-            snapBtn.disabled = true;
-        });
+    shotBtn?.addEventListener('click', () => {
+        const ctx = snapshot.getContext('2d');
+        ctx.drawImage(video, 0, 0, snapshot.width, snapshot.height);
+        const data = snapshot.toDataURL('image/jpeg', 0.92);
+        photoField.value = data;
+        preview.src = data;
+        preview.style.display = 'block';
+        video.style.display = 'none';
+        shotBtn.style.display = 'none';
+        retakeBtn.style.display = 'inline-flex';
+        fileLabel.textContent = 'Photo capturee.';
+        stopStream();
+    });
 
-        form.addEventListener('submit', (event) => {
-            if (!photoData.value) {
-                event.preventDefault();
-                statusText.textContent = 'Veuillez capturer une photo de profil avant de continuer.';
-            }
-        });
-    </script>
+    retakeBtn?.addEventListener('click', () => startBtn.click());
+})();
+</script>
 {% endblock %}

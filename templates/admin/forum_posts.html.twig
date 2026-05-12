@@ -1,14 +1,14 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Admin | Posts Forum{% endblock %}
+{% block title %}Moderation Forum · Posts{% endblock %}
 
 {% block body %}
     <section class="section-head">
         <div>
-            <span class="eyebrow">Moderation</span>
-            <h1>Tous les posts forum</h1>
+            <span class="eyebrow">Administration</span>
+            <h1>Moderation du forum · Posts</h1>
         </div>
-        <a class="btn btn-secondary" href="{{ path('app_admin_dashboard') }}">Retour dashboard</a>
+        <a href="{{ path('app_admin_forum_comments') }}" class="btn btn-secondary">Voir les commentaires</a>
     </section>
 
     <div class="panel">
@@ -18,8 +18,8 @@
                 <th>ID</th>
                 <th>Auteur</th>
                 <th>Contenu</th>
-                <th>Sentiment</th>
                 <th>Date</th>
+                <th>Image</th>
                 <th>Actions</th>
             </tr>
             </thead>
@@ -27,24 +27,28 @@
             {% for post in posts %}
                 <tr>
                     <td>{{ post.id }}</td>
-                    <td>{{ post.username }}</td>
-                    <td>{{ post.content|length > 140 ? post.content|slice(0, 140) ~ '...' : post.content }}</td>
-                    <td>{{ post.sentiment_label }}</td>
-                    <td>{{ post.created_at }}</td>
-                    <td class="action-row">
-                        <a class="btn btn-secondary btn-small" href="{{ path('app_forum_show', {'id': post.id}) }}">Voir</a>
-                        <form method="post" action="{{ path('app_admin_forum_post_delete', {'id': post.id}) }}" onsubmit="return confirm('Supprimer ce post ?');">
+                    <td><strong>{{ post.username }}</strong></td>
+                    <td style="max-width: 420px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ post.content }}</td>
+                    <td>{{ post.created_at|date('d/m/Y H:i') }}</td>
+                    <td>{{ post.image_path ? 'Oui' : 'Non' }}</td>
+                    <td>
+                        <a href="{{ path('app_forum_show', {'id': post.id}) }}" class="btn btn-secondary btn-small">Visualiser</a>
+                        <form method="post"
+                              action="{{ path('app_admin_forum_post_delete', {'id': post.id}) }}"
+                              onsubmit="return confirm('Supprimer ce post et tous ses commentaires ?');"
+                              style="display:inline-block;">
                             <input type="hidden" name="_token" value="{{ csrf_token('admin_delete_forum_post_' ~ post.id) }}">
-                            <button type="submit" class="btn btn-danger btn-small">Supprimer</button>
+                            <button class="btn btn-danger btn-small" type="submit">Supprimer</button>
                         </form>
                     </td>
                 </tr>
             {% else %}
                 <tr>
-                    <td colspan="6" class="empty-cell">Aucun post.</td>
+                    <td colspan="6" class="empty-cell">Aucun post trouve.</td>
                 </tr>
             {% endfor %}
             </tbody>
         </table>
     </div>
 {% endblock %}
+

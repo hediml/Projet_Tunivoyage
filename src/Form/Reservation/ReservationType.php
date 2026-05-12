@@ -35,7 +35,11 @@ class ReservationType extends AbstractType
             ])
             ->add('participants', IntegerType::class, [
                 'label' => 'Participants',
-                'attr' => ['class' => 'form-control', 'min' => 1, 'max' => 10],
+                'attr' => [
+                    'class' => 'form-control',
+                    'min' => 1,
+                    'max' => 10,
+                ],
             ])
             ->add('terrain', ChoiceType::class, [
                 'label' => 'Terrain',
@@ -59,7 +63,7 @@ class ReservationType extends AbstractType
             ])
             ->add('telephone', TextType::class, [
                 'label' => 'Telephone',
-                'attr' => ['class' => 'form-control', 'maxlength' => 8],
+                'attr' => ['class' => 'form-control'],
             ]);
 
         if ($options['show_status']) {
@@ -81,6 +85,7 @@ class ReservationType extends AbstractType
             'data_class' => Reservation::class,
             'show_status' => true,
             'destination_choices' => [],
+            'attr' => ['novalidate' => 'novalidate'],
         ]);
 
         $resolver->setAllowedTypes('destination_choices', ['array']);

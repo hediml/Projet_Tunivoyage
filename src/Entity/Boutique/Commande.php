@@ -33,10 +33,22 @@ class Commande
 
     #[ORM\Column(length: 200)]
     #[Assert\NotBlank(message: 'Le nom est obligatoire.')]
+    #[Assert\Length(
+        min: 2,
+        max: 200,
+        minMessage: 'Le nom doit contenir au moins 2 caracteres.',
+        maxMessage: 'Le nom ne doit pas depasser 200 caracteres.'
+    )]
     private ?string $nom = null;
 
     #[ORM\Column(length: 200)]
     #[Assert\NotBlank(message: 'Le prenom est obligatoire.')]
+    #[Assert\Length(
+        min: 2,
+        max: 200,
+        minMessage: 'Le prenom doit contenir au moins 2 caracteres.',
+        maxMessage: 'Le prenom ne doit pas depasser 200 caracteres.'
+    )]
     private ?string $prenom = null;
 
     #[ORM\Column(name: 'CIN')]
@@ -50,9 +62,16 @@ class Commande
 
     #[ORM\Column(length: 200)]
     #[Assert\NotBlank(message: 'La localisation est obligatoire.')]
+    #[Assert\Length(
+        min: 3,
+        max: 200,
+        minMessage: 'La localisation doit contenir au moins 3 caracteres.',
+        maxMessage: 'La localisation ne doit pas depasser 200 caracteres.'
+    )]
     private ?string $localisation = null;
 
     #[ORM\Column(length: 20, nullable: true)]
+    #[Assert\Length(max: 20, maxMessage: 'Le telephone ne doit pas depasser 20 caracteres.')]
     #[Assert\Regex(
         pattern: '/^(?:\\+216\\s?)?[0-9]{8}$/',
         message: 'Le telephone doit contenir 8 chiffres, avec +216 optionnel.'
@@ -60,6 +79,7 @@ class Commande
     private ?string $telephone = null;
 
     #[ORM\Column(length: 100, nullable: true)]
+    #[Assert\Length(max: 100, maxMessage: "L'email ne doit pas depasser 100 caracteres.")]
     #[Assert\Email(message: 'Veuillez saisir un email valide.')]
     private ?string $email = null;
 

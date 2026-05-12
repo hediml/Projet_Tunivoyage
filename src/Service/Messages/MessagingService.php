@@ -305,4 +305,43 @@ class MessagingService
             ];
         }, $rows);
     }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    public function buildAdminConversations(): array
+    {
+        $rows = $this->messageRepository->findAdminConversationSummaryRows();
+
+        return array_map(function (array $row): array {
+            return [
+                'user_a_id' => (int) ($row['user_a_id'] ?? 0),
+                'user_a_name' => trim((string) ($row['user_a_name'] ?? 'Utilisateur')),
+                'user_b_id' => (int) ($row['user_b_id'] ?? 0),
+                'user_b_name' => trim((string) ($row['user_b_name'] ?? 'Utilisateur')),
+                'message_count' => (int) ($row['total_messages'] ?? 0),
+                'last_message_at' => (string) ($row['last_created_at'] ?? ''),
+                'last_message_preview' => (string) ($row['last_message'] ?? ''),
+            ];
+        }, $rows);
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    public function buildAdminConversationRows(int $userA, int $userB): array
+    {
+        $rows = $this->messageRepository->findAdminConversationRows($userA, $userB);
+
+        return array_map(function (array $row): array {
+            return [
+                'id' => (int) ($row['id_message'] ?? 0),
+                'sender_id' => (int) ($row['sender_id'] ?? 0),
+                'sender_name' => trim((string) ($row['sender_name'] ?? 'Utilisateur')),
+                'content' => (string) ($row['content'] ?? ''),
+                'created_at' => (string) ($row['created_at'] ?? ''),
+                'file_path' => (string) ($row['file_path'] ?? ''),
+            ];
+        }, $rows);
+    }
 }

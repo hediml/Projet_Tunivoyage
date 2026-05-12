@@ -4,6 +4,7 @@
 
 {% block extra_stylesheets %}
     {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('assets/css/harmony.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}?v={{ "now"|date("U") }}">
     <link rel="stylesheet" href="{{ asset('assets/css/messenger.css') }}?v={{ "now"|date("U") }}">
 {% endblock %}

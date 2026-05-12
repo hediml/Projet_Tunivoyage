@@ -16,9 +16,20 @@
             {{ form_errors(form.emailClient) }}
         </div>
         <div class="form-grid one-col">
-            {{ form_label(form.message) }}
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                {{ form_label(form.message) }}
+                <button type="button" id="btn-dictate" class="btn btn-secondary btn-small" title="Dicter votre message">
+                    🎙️ Dicter
+                </button>
+            </div>
             {{ form_widget(form.message) }}
             {{ form_errors(form.message) }}
+            <small id="dictation-status" style="color: var(--accent-color); display: none;">Ecoute en cours...</small>
+        </div>
+        <div class="form-grid one-col" style="margin-top: 1rem;">
+            {{ form_label(form.imageFile) }}
+            {{ form_widget(form.imageFile) }}
+            {{ form_errors(form.imageFile) }}
         </div>
     </div>
 
@@ -27,3 +38,89 @@
         <a class="btn btn-secondary" href="{{ path('app_reclamation_client_index') }}">Retour</a>
     </div>
 {{ form_end(form) }}
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const btnDictate = document.getElementById('btn-dictate');
+        const statusText = document.getElementById('dictation-status');
+        
+        // Recherche agressive pour être sûr à 100% de trouver la zone de texte
+        const messageInput = document.querySelector('[name$="[message]"]') 
+                          || document.getElementById('{{ form.message.vars.id }}') 
+                          || document.querySelector('textarea');
+
+        if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+            btnDictate.style.display = 'none';
+        } else {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            const recognition = new SpeechRecognition();
+            
+            recognition.lang = 'fr-FR';
+            recognition.continuous = false; // Le mode classique (phrase par phrase) est le seul 100% fiable sur Chrome
+            recognition.interimResults = false;
+            recognition.maxAlternatives = 1;
+
+            let isRecording = false;
+
+            btnDictate.addEventListener('click', function() {
+                if (isRecording) {
+                    recognition.stop();
+                } else {
+                    try {
+                        recognition.start();
+                    } catch (e) {
+                        console.error('Erreur au lancement:', e);
+                    }
+                }
+            });
+
+            recognition.onstart = function() {
+                isRecording = true;
+                btnDictate.innerHTML = '🛑 Écoute... (Parlez)';
+                btnDictate.style.color = 'red';
+                statusText.style.display = 'none';
+            };
+
+            recognition.onresult = function(event) {
+                const transcript = event.results[0][0].transcript;
+
+                if (messageInput) {
+                    let current = messageInput.value.trim();
+                    messageInput.value = current ? current + ' ' + transcript.trim() : transcript.trim();
+                    // Simuler la frappe clavier si d'autres scripts écoutent
+                    messageInput.dispatchEvent(new Event('input', { bubbles: true }));
+                } else {
+                    alert("Erreur système: La zone de texte est introuvable.");
+                }
+            };
+
+            recognition.onend = function() {
+                isRecording = false;
+                btnDictate.innerHTML = '🎙️ Dicter une phrase';
+                btnDictate.style.color = '';
+            };
+
+            recognition.onerror = function(event) {
+                if (event.error !== 'no-speech') {
+                    isRecording = false;
+                    btnDictate.innerHTML = '🎙️ Dicter une phrase';
+                    btnDictate.style.color = '';
+                    
+                    let errorMsg = event.error;
+                    if (event.error === 'network') {
+                        errorMsg = 'réseau (Utilisez Chrome et vérifiez votre connexion)';
+                        if (navigator.userAgent.includes('Brave')) {
+                            errorMsg = 'Brave bloque la dictée (utilisez Chrome)';
+                        }
+                    } else if (event.error === 'not-allowed') {
+                        errorMsg = 'accès refusé (vérifiez les permissions)';
+                    }
+                    
+                    statusText.innerText = 'Erreur micro: ' + errorMsg;
+                    statusText.style.display = 'block';
+                    setTimeout(() => statusText.style.display = 'none', 5000);
+                }
+            };
+        }
+    });
+</script>

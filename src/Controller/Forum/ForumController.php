@@ -8,7 +8,7 @@ use App\Entity\Forum\Reaction;
 use App\Entity\Utilisateur\User;
 use App\Form\Forum\CommentType;
 use App\Form\Forum\PostType;
-use App\Repository\UserRepository;
+use App\Repository\Utilisateur\UserRepository;
 use App\Service\Forum\ForumService;
 use App\Service\Forum\ReactionService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -39,6 +39,9 @@ final class ForumController extends AbstractController
         if (!$viewer instanceof User) {
             return $this->redirectToRoute('app_login');
         }
+        if ($this->isGranted('ROLE_ADMIN')) {
+            return $this->redirectToRoute('app_admin_forum_posts');
+        }
 
         return $this->renderIndexPage($request, $forumService, $viewer, $this->createForm(PostType::class, new Post(), [
             'include_sentiment' => true,
@@ -67,7 +70,7 @@ final class ForumController extends AbstractController
         if ($this->isGranted('ROLE_ADMIN')) {
             $this->addFlash('error', 'Les administrateurs ne peuvent pas publier de messages.');
 
-            return $this->redirectToRoute('app_forum_index');
+            return $this->redirectToRoute('app_admin_forum_posts');
         }
 
         if ($form->isSubmitted() && $form->isValid()) {
@@ -103,6 +106,27 @@ final class ForumController extends AbstractController
         }
 
         return $this->renderIndexPage($request, $forumService, $viewer, $form);
+    }
+
+    #[Route('/feed-ajax', name: 'app_forum_feed_ajax', methods: ['GET'])]
+    public function feedAjax(
+        ForumService $forumService,
+        #[CurrentUser] ?User $viewer,
+    ): Response {
+        if (!$viewer instanceof User) {
+            return new Response('', Response::HTTP_UNAUTHORIZED);
+        }
+
+        $payload = $forumService->buildFeed($viewer);
+
+        return $this->render('forum/_feed_items.html.twig', [
+            'posts' => $payload['posts'],
+            'comments_by_post' => $payload['commentsByPost'],
+            'current_user' => $viewer,
+            'reaction_definitions' => \App\Entity\Forum\Reaction::getDefinitions(),
+            'is_admin' => $this->isGranted('ROLE_ADMIN'),
+            'share_users' => $payload['share_users'] ?? [],
+        ]);
     }
 
     #[Route('/{id}', name: 'app_forum_show', methods: ['GET'], requirements: ['id' => '\d+'])]

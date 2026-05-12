@@ -9,6 +9,7 @@
             <h1>Commande {{ order.reference ?: ('CMD-' ~ order.id) }}</h1>
         </div>
         <div class="action-row">
+            <a class="btn btn-soft" href="{{ path('app_boutique_admin_order_pdf', {'id': order.id}) }}">Exporter PDF</a>
             <a class="btn btn-secondary" href="{{ path('app_boutique_admin_order_edit', {'id': order.id}) }}">Modifier</a>
             <a class="btn btn-secondary" href="{{ path('app_boutique_admin_order_index') }}">Retour</a>
         </div>

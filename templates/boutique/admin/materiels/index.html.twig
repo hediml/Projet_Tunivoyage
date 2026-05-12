@@ -9,11 +9,15 @@
             <h1>Gestion des materiels</h1>
         </div>
         <div class="action-row">
+            <a class="btn btn-secondary" style="background: #fdf2fa; border-color: #fce7f3; color: #c11574;" href="{{ path('app_boutique_admin_stock_advisor') }}">🪄 IA Conseiller Stock</a>
             <a class="btn btn-secondary" href="{{ path('app_boutique_admin_category_index') }}">Categories</a>
             <a class="btn btn-secondary" href="{{ path('app_boutique_admin_order_index') }}">Commandes</a>
+            <a class="btn btn-secondary" href="{{ path('app_boutique_admin_order_dashboard') }}">Dashboard ventes</a>
             <a class="btn btn-primary" href="{{ path('app_boutique_admin_product_new') }}">Nouveau materiel</a>
         </div>
     </section>
+
+    {% include 'boutique/admin/_low_stock_alert.html.twig' %}
 
     <div class="panel">
         <form method="get" class="entity-form">
@@ -75,7 +79,7 @@
                         <a class="btn btn-secondary btn-small" href="{{ path('app_boutique_admin_product_show', {'id': product.id}) }}">Voir</a>
                         <a class="btn btn-secondary btn-small" href="{{ path('app_boutique_admin_product_edit', {'id': product.id}) }}">Modifier</a>
                         <form method="post" action="{{ path('app_boutique_admin_product_delete', {'id': product.id}) }}" onsubmit="return confirm('Supprimer ce materiel ?');">
-                            <input type="hidden" name="_token" value="{{ csrf_token('delete_boutique_product') }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token('delete_boutique_product_' ~ product.id) }}">
                             <button class="btn btn-danger btn-small">Supprimer</button>
                         </form>
                     </td>
@@ -88,4 +92,9 @@
             </tbody>
         </table>
     </div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    {% include 'boutique/admin/_low_stock_notification_script.html.twig' %}
 {% endblock %}

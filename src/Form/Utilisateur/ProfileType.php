@@ -20,8 +20,14 @@ class ProfileType extends AbstractType
             ->add('email', EmailType::class, [
                 'label' => 'Email',
             ])
-            ->add('photoProfil', TextType::class, [
-                'label' => 'Photo de profil',
+            ->add('photo_file', \Symfony\Component\Form\Extension\Core\Type\FileType::class, [
+                'label' => 'Photo de profil (Fichier)',
+                'mapped' => false,
+                'required' => false,
+                'attr' => ['accept' => 'image/*']
+            ])
+            ->add('photo_data', \Symfony\Component\Form\Extension\Core\Type\HiddenType::class, [
+                'mapped' => false,
                 'required' => false,
             ]);
     }
@@ -30,6 +36,7 @@ class ProfileType extends AbstractType
     {
         $resolver->setDefaults([
             'data_class' => User::class,
+            'attr' => ['novalidate' => 'novalidate'],
         ]);
     }
 }

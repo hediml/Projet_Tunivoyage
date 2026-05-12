@@ -1,48 +1,46 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Admin | Conversations{% endblock %}
+{% block title %}Administration · Messages{% endblock %}
 
 {% block body %}
     <section class="section-head">
         <div>
-            <span class="eyebrow">Messagerie Admin</span>
-            <h1>Toutes les conversations</h1>
+            <span class="eyebrow">Administration</span>
+            <h1>Conversations entre utilisateurs</h1>
         </div>
-        <a class="btn btn-secondary" href="{{ path('app_admin_dashboard') }}">Retour dashboard</a>
     </section>
 
     <div class="panel">
         <table class="data-table">
             <thead>
             <tr>
-                <th>Utilisateur A</th>
-                <th>Utilisateur B</th>
-                <th>Messages</th>
+                <th>Participant A</th>
+                <th>Participant B</th>
+                <th>Total</th>
                 <th>Dernier message</th>
-                <th>Derniere activite</th>
-                <th>Action</th>
+                <th>Apercu</th>
+                <th>Actions</th>
             </tr>
             </thead>
             <tbody>
-            {% for conversation in conversations %}
+            {% for conv in conversations %}
                 <tr>
-                    <td>{{ conversation.user_a_name }}</td>
-                    <td>{{ conversation.user_b_name }}</td>
-                    <td>{{ conversation.total_messages }}</td>
-                    <td>{{ conversation.preview }}</td>
-                    <td>{{ conversation.last_created_at }}</td>
+                    <td>{{ conv.user_a_name }} <small>(#{{ conv.user_a_id }})</small></td>
+                    <td>{{ conv.user_b_name }} <small>(#{{ conv.user_b_id }})</small></td>
+                    <td><span class="pill">{{ conv.message_count }}</span></td>
+                    <td>{{ conv.last_message_at|date('d/m/Y H:i') }}</td>
+                    <td style="max-width: 320px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ conv.last_message_preview }}</td>
                     <td>
-                        <a class="btn btn-secondary btn-small" href="{{ path('app_admin_messages_show', {'userA': conversation.user_a_id, 'userB': conversation.user_b_id}) }}">
-                            Ouvrir
-                        </a>
+                        <a href="{{ path('app_admin_messages_show', {'userA': conv.user_a_id, 'userB': conv.user_b_id}) }}" class="btn btn-secondary btn-small">Visualiser</a>
                     </td>
                 </tr>
             {% else %}
                 <tr>
-                    <td colspan="6" class="empty-cell">Aucune conversation.</td>
+                    <td colspan="6" class="empty-cell">Aucune conversation trouvee.</td>
                 </tr>
             {% endfor %}
             </tbody>
         </table>
     </div>
 {% endblock %}
+

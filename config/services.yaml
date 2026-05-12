@@ -4,6 +4,7 @@
 # Put parameters here that don't need to change on each machine where the app is deployed
 # https://symfony.com/doc/current/best_practices.html#use-parameters-for-application-configuration
 parameters:
+    groq_api_key: '%env(default::GROQ_API_KEY)%'
 
 services:
     # default configuration for services in *this* file
@@ -11,12 +12,10 @@ services:
         autowire: true      # Automatically injects dependencies in your services.
         autoconfigure: true # Automatically registers your services as commands, event subscribers, etc.
         bind:
-            string $apiKey: '%env(default::GROQ_API_KEY)%'
-            string $chatModel: '%env(GROQ_CHAT_MODEL)%'
-            int $assistantMaxTokens: '%env(int:GROQ_ASSISTANT_MAX_TOKENS)%'
-            float $assistantTemperature: '%env(float:GROQ_ASSISTANT_TEMPERATURE)%'
-            int $assistantHistoryTurns: '%env(int:GROQ_ASSISTANT_HISTORY_TURNS)%'
-            int $assistantContextItems: '%env(int:GROQ_ASSISTANT_CONTEXT_ITEMS)%'
+            string $stripeSecretKey: '%env(string:STRIPE_SECRET_KEY)%'
+            string $stripeCurrency: '%env(string:STRIPE_CURRENCY)%'
+            $groqApiKey: '%groq_api_key%'
+            string $mlRecommenderBaseUrl: '%env(string:ML_RECOMMENDER_BASE_URL)%'
 
     # makes classes in src/ available to be used as services
     # this creates a service per class whose id is the fully-qualified class name
@@ -28,4 +27,16 @@ services:
             - '../src/Kernel.php'
 
     # add more service definitions when explicit configuration is needed
-    # please note that last definitions always *replace* previous ones
+    App\Service\AI\LocalAiService:
+        arguments:
+            $baseUrl: '%env(default::LOCAL_AI_URL)%'
+            $defaultModel: '%env(default::LOCAL_AI_MODEL)%'
+
+    App\Service\AI\PythonBoutiqueFilterClient:
+        arguments:
+            $baseUrl: '%env(default::LOCAL_AI_URL)%'
+
+    App\Service\AI\OllamaService:
+        arguments:
+            $baseUrl: '%env(default::OLLAMA_URL)%'
+            $defaultModel: '%env(default::OLLAMA_MODEL)%'

@@ -6,13 +6,14 @@ use App\Entity\Boutique\Categorie;
 use App\Entity\Boutique\Materiel;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use Doctrine\ORM\QueryBuilder;
 
 /**
  * @extends ServiceEntityRepository<Materiel>
  */
 class MaterielRepository extends ServiceEntityRepository
 {
-    private const MIN_ASSISTANT_TOKEN_LENGTH = 3;
+    public const LOW_STOCK_THRESHOLD = 5;
 
     public function __construct(ManagerRegistry $registry)
     {
@@ -22,12 +23,19 @@ class MaterielRepository extends ServiceEntityRepository
     /**
      * @return Materiel[]
      */
-    public function findByFilters(?string $search = null, ?Categorie $categorie = null, bool $onlyAvailable = false): array
+    public function findByFilters(?string $search = null, ?Categorie $categorie = null, bool $onlyAvailable = false, ?array $ids = null): array
     {
         $qb = $this->createQueryBuilder('m')
             ->leftJoin('m.categorie', 'c')
             ->addSelect('c')
             ->orderBy('m.id', 'DESC');
+
+        if (is_array($ids) && $ids !== []) {
+            $ids = array_values(array_unique(array_filter(array_map('intval', $ids), static fn (int $id): bool => $id > 0)));
+            if ($ids !== []) {
+                $qb->andWhere('m.id IN (:ids)')->setParameter('ids', $ids);
+            }
+        }
 
         if ($search) {
             $qb
@@ -47,133 +55,66 @@ class MaterielRepository extends ServiceEntityRepository
     }
 
     /**
+     * @param string[] $keywords
      * @return Materiel[]
      */
-    public function findAvailableForAssistant(int $limit = 6): array
+    public function findByIntentKeywords(array $keywords, ?Categorie $categorie = null, bool $onlyAvailable = true, int $limit = 48): array
     {
-        return $this->createQueryBuilder('m')
-            ->leftJoin('m.categorie', 'c')
-            ->addSelect('c')
-            ->andWhere('m.quantite > 0')
-            ->orderBy('m.id', 'DESC')
-            ->setMaxResults($limit)
-            ->getQuery()
-            ->getResult();
-    }
-
-    /**
-     * @return Materiel[]
-     */
-    public function findAssistantMatches(string $query, int $limit = 6, bool $fallbackWhenNoToken = false): array
-    {
-        $normalizedQuery = trim(mb_strtolower($query));
-        $tokens = $this->extractAssistantTokens($normalizedQuery);
-
-        if ($normalizedQuery === '') {
-            return $this->findAvailableForAssistant($limit);
-        }
-
-        if ($tokens === []) {
-            return $fallbackWhenNoToken ? $this->findAvailableForAssistant($limit) : [];
+        $keywords = array_values(array_unique(array_filter(array_map('trim', $keywords), static fn (string $k): bool => $k !== '')));
+        if ($keywords === []) {
+            return [];
         }
 
         $qb = $this->createQueryBuilder('m')
             ->leftJoin('m.categorie', 'c')
             ->addSelect('c')
-            ->andWhere('m.quantite > 0')
-            ->setMaxResults($limit);
+            ->orderBy('m.id', 'DESC')
+            ->setMaxResults(max(1, $limit));
 
-        $orX = $qb->expr()->orX();
-        $scoreParts = [
-            '(CASE WHEN LOWER(m.nom) LIKE :fullQuery THEN 120 ELSE 0 END)',
-            '(CASE WHEN LOWER(m.description) LIKE :fullQuery THEN 40 ELSE 0 END)',
-            '(CASE WHEN LOWER(c.service) LIKE :fullQuery THEN 35 ELSE 0 END)',
-        ];
-
-        $qb->setParameter('fullQuery', '%' . $normalizedQuery . '%');
-
-        foreach ($tokens as $index => $token) {
-            $parameter = 'assistantToken' . $index;
-            $likeValue = '%' . $token . '%';
-
-            $orX->add(sprintf('LOWER(m.nom) LIKE :%s', $parameter));
-            $orX->add(sprintf('LOWER(m.description) LIKE :%s', $parameter));
-            $orX->add(sprintf('LOWER(c.service) LIKE :%s', $parameter));
-
-            $scoreParts[] = sprintf('(CASE WHEN LOWER(m.nom) LIKE :%1$s THEN 48 ELSE 0 END)', $parameter);
-            $scoreParts[] = sprintf('(CASE WHEN LOWER(m.description) LIKE :%1$s THEN 16 ELSE 0 END)', $parameter);
-            $scoreParts[] = sprintf('(CASE WHEN LOWER(c.service) LIKE :%1$s THEN 18 ELSE 0 END)', $parameter);
-
-            $qb->setParameter($parameter, $likeValue);
+        if ($categorie instanceof Categorie) {
+            $qb->andWhere('m.categorie = :categorie')->setParameter('categorie', $categorie);
         }
 
-        return $qb
-            ->andWhere($orX)
-            ->addSelect(implode(' + ', $scoreParts) . ' AS HIDDEN assistantScore')
-            ->orderBy('assistantScore', 'DESC')
-            ->addOrderBy('m.quantite', 'DESC')
+        if ($onlyAvailable) {
+            $qb->andWhere('m.quantite > 0');
+        }
+
+        $this->applyKeywordsFilter($qb, $keywords);
+
+        return $qb->getQuery()->getResult();
+    }
+
+    /**
+     * @param string[] $keywords
+     */
+    private function applyKeywordsFilter(QueryBuilder $qb, array $keywords): void
+    {
+        $orX = $qb->expr()->orX();
+
+        foreach ($keywords as $i => $kw) {
+            $param = 'kw' . $i;
+            $orX->add("LOWER(m.nom) LIKE :{$param}");
+            $orX->add("LOWER(m.description) LIKE :{$param}");
+            $orX->add("LOWER(c.service) LIKE :{$param}");
+            $qb->setParameter($param, '%' . mb_strtolower($kw) . '%');
+        }
+
+        $qb->andWhere($orX);
+    }
+
+    /**
+     * @return Materiel[]
+     */
+    public function findLowStockProducts(int $threshold = self::LOW_STOCK_THRESHOLD): array
+    {
+        return $this->createQueryBuilder('m')
+            ->leftJoin('m.categorie', 'c')
+            ->addSelect('c')
+            ->andWhere('m.quantite < :threshold')
+            ->setParameter('threshold', max(1, $threshold))
+            ->orderBy('m.quantite', 'ASC')
             ->addOrderBy('m.nom', 'ASC')
             ->getQuery()
             ->getResult();
-    }
-
-    /**
-     * @return array<int, string>
-     */
-    private function extractAssistantTokens(string $query): array
-    {
-        $parts = preg_split('/[^[:alnum:]\']+/u', $query) ?: [];
-        $tokens = [];
-
-        foreach ($parts as $part) {
-            $token = trim($part, " \t\n\r\0\x0B'\"");
-            if ($token === '' || mb_strlen($token) < self::MIN_ASSISTANT_TOKEN_LENGTH) {
-                continue;
-            }
-
-            $tokens[] = $token;
-
-            // A simple singular variant catches common FR/EN plural forms.
-            if (mb_strlen($token) > 4 && str_ends_with($token, 's')) {
-                $tokens[] = mb_substr($token, 0, -1);
-            }
-        }
-
-        return $this->filterTokensByCatalogCoverage(array_values(array_unique($tokens)));
-    }
-
-    /**
-     * @param array<int, string> $tokens
-     * @return array<int, string>
-     */
-    private function filterTokensByCatalogCoverage(array $tokens): array
-    {
-        $covered = [];
-
-        foreach ($tokens as $token) {
-            if ($this->tokenExistsInCatalog($token)) {
-                $covered[] = $token;
-            }
-        }
-
-        return array_values(array_unique($covered));
-    }
-
-    private function tokenExistsInCatalog(string $token): bool
-    {
-        if ($token === '') {
-            return false;
-        }
-
-        $matches = (int) $this->createQueryBuilder('m')
-            ->select('COUNT(m.id)')
-            ->leftJoin('m.categorie', 'c')
-            ->andWhere('m.quantite > 0')
-            ->andWhere('LOWER(m.nom) LIKE :token OR LOWER(m.description) LIKE :token OR LOWER(c.service) LIKE :token')
-            ->setParameter('token', '%' . $token . '%')
-            ->getQuery()
-            ->getSingleScalarResult();
-
-        return $matches > 0;
     }
 }

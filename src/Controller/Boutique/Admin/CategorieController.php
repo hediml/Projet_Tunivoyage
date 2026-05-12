@@ -2,10 +2,11 @@
 
 namespace App\Controller\Boutique\Admin;
 
-use App\Controller\Shared\SessionAccessControllerTrait;
+use App\Controller\Shared\SessionControllerTrait;
 use App\Entity\Boutique\Categorie;
 use App\Form\Boutique\CategorieType;
 use App\Repository\Boutique\CategorieRepository;
+use App\Security\SessionAuth;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -15,15 +16,12 @@ use Symfony\Component\Routing\Attribute\Route;
 #[Route('/admin/boutique/categories')]
 final class CategorieController extends AbstractController
 {
-    use SessionAccessControllerTrait;
+    use SessionControllerTrait;
 
     #[Route('', name: 'app_boutique_admin_category_index', methods: ['GET'])]
-    public function index(
-        Request $request,
-        CategorieRepository $categorieRepository
-    ): Response
+    public function index(Request $request, CategorieRepository $categorieRepository, SessionAuth $legacyAuth): Response
     {
-        if ($response = $this->requireAdmin($request)) {
+        if ($response = $this->requireLegacyAdmin($legacyAuth, $request)) {
             return $response;
         }
 
@@ -35,9 +33,10 @@ final class CategorieController extends AbstractController
     #[Route('/new', name: 'app_boutique_admin_category_new', methods: ['GET', 'POST'])]
     public function new(
         Request $request,
-        EntityManagerInterface $entityManager
+        EntityManagerInterface $entityManager,
+        SessionAuth $legacyAuth,
     ): Response {
-        if ($response = $this->requireAdmin($request)) {
+        if ($response = $this->requireLegacyAdmin($legacyAuth, $request)) {
             return $response;
         }
 
@@ -60,12 +59,9 @@ final class CategorieController extends AbstractController
     }
 
     #[Route('/{id}', name: 'app_boutique_admin_category_show', methods: ['GET'])]
-    public function show(
-        Request $request,
-        Categorie $categorie
-    ): Response
+    public function show(Request $request, Categorie $categorie, SessionAuth $legacyAuth): Response
     {
-        if ($response = $this->requireAdmin($request)) {
+        if ($response = $this->requireLegacyAdmin($legacyAuth, $request)) {
             return $response;
         }
 
@@ -78,9 +74,10 @@ final class CategorieController extends AbstractController
     public function edit(
         Request $request,
         Categorie $categorie,
-        EntityManagerInterface $entityManager
+        EntityManagerInterface $entityManager,
+        SessionAuth $legacyAuth,
     ): Response {
-        if ($response = $this->requireAdmin($request)) {
+        if ($response = $this->requireLegacyAdmin($legacyAuth, $request)) {
             return $response;
         }
 
@@ -104,9 +101,10 @@ final class CategorieController extends AbstractController
     public function delete(
         Request $request,
         Categorie $categorie,
-        EntityManagerInterface $entityManager
+        EntityManagerInterface $entityManager,
+        SessionAuth $legacyAuth,
     ): Response {
-        if ($response = $this->requireAdmin($request)) {
+        if ($response = $this->requireLegacyAdmin($legacyAuth, $request)) {
             return $response;
         }
 

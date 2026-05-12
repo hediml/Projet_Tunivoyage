@@ -1,0 +1,260 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouvelle reservation{% endblock %}
+
+{% block body %}
+    <section class="java-reservation-shell">
+        <div class="java-reservation-top">
+            <div class="java-brand-row">
+                <div class="brand-mark">TV</div>
+                <strong>TuniVoyage</strong>
+            </div>
+            <a class="java-cancel-top" href="{{ path(cancel_path|default('app_reservation_index')) }}">Annuler</a>
+        </div>
+
+        {{ form_start(form, {'attr': {'class': 'java-step-form', 'id': 'reservation-step-form'}}) }}
+            {% if not form.vars.valid %}
+                <div class="alert alert-danger" style="margin-bottom: 20px; text-align: center;">
+                    {{ form_errors(form) }}
+                    Des erreurs ont ete detectees dans votre formulaire. Veuillez verifier les etapes.
+                </div>
+            {% endif %}
+            <div class="java-reservation-center">
+                <div class="java-reservation-heading">
+                    <h1>Reservez votre aventure</h1>
+                    <p>Planifiez votre prochaine randonnee en quelques etapes simples</p>
+                </div>
+
+                <div class="java-stepper">
+                    <div class="java-step-item active" data-step-badge="1">Destination</div>
+                    <div class="java-step-line"></div>
+                    <div class="java-step-item" data-step-badge="2">Type de randonnee</div>
+                    <div class="java-step-line"></div>
+                    <div class="java-step-item" data-step-badge="3">Informations</div>
+                </div>
+
+                <div class="java-step-card active" data-step-panel="1">
+                    <h2>Details de la destination</h2>
+
+                    <div class="java-destination-highlight">
+                        <div>
+                            <label>Destination</label>
+                            {{ form_widget(form.destination, {'attr': {'class': 'java-hidden-select', 'data-role': 'destination-select'}}) }}
+                            {{ form_errors(form.destination) }}
+                        </div>
+                        <h3 id="destName">{{ selected_destination ? selected_destination.nom : 'Choisissez une destination' }}</h3>
+                        <p id="destDesc">{{ selected_destination ? selected_destination.description : 'Selectionnez une destination pour afficher ses details.' }}</p>
+                        <strong id="destExtra">
+                            {% if selected_destination %}
+                                Duree: {{ selected_destination.duree }}   Niveau: {{ selected_destination.difficulte }}
+                            {% else %}
+                                Duree: --   Niveau: --
+                            {% endif %}
+                        </strong>
+                    </div>
+
+                    <div class="java-two-cols">
+                        <div>
+                            <label for="{{ form.dateReservation.vars.id }}">Date souhaitee</label>
+                            {{ form_widget(form.dateReservation) }}
+                            {{ form_errors(form.dateReservation) }}
+                        </div>
+                        <div>
+                            <label for="{{ form.participants.vars.id }}">Nombre de participants</label>
+                            {{ form_widget(form.participants) }}
+                            {{ form_errors(form.participants) }}
+                        </div>
+                    </div>
+
+                    <button class="btn btn-primary btn-block" type="button" data-next-step="2">Continuer</button>
+                </div>
+
+                <div class="java-step-card" data-step-panel="2">
+                    <h2>Type de randonnee</h2>
+
+                    <div class="java-choice-group">
+                        <label>Type de terrain</label>
+                        <div class="java-radio-grid">
+                            {% for child in form.terrain %}
+                                <label class="java-radio-card">
+                                    {{ form_widget(child) }}
+                                    <span>{{ child.vars.label }}</span>
+                                </label>
+                            {% endfor %}
+                        </div>
+                        {{ form_errors(form.terrain) }}
+                    </div>
+
+                    <div class="java-choice-group">
+                        <label>Niveau de difficulte</label>
+                        <div class="java-radio-grid">
+                            {% for child in form.difficulte %}
+                                <label class="java-radio-card">
+                                    {{ form_widget(child) }}
+                                    <span>{{ child.vars.label }}</span>
+                                </label>
+                            {% endfor %}
+                        </div>
+                        {{ form_errors(form.difficulte) }}
+                    </div>
+
+                    <div class="java-split-actions">
+                        <button class="btn btn-secondary" type="button" data-prev-step="1">Retour</button>
+                        <button class="btn btn-primary" type="button" data-next-step="3">Continuer</button>
+                    </div>
+                </div>
+
+                <div class="java-step-card" data-step-panel="3">
+                    <h2>Vos informations</h2>
+
+                    <div class="java-info-fields">
+                        <div>
+                            {{ form_widget(form.nomClient, {'attr': {'placeholder': 'Votre nom complet'}}) }}
+                            {{ form_errors(form.nomClient) }}
+                        </div>
+                        <div>
+                            {{ form_widget(form.email, {'attr': {'placeholder': 'votre@email.com'}}) }}
+                            {{ form_errors(form.email) }}
+                        </div>
+                        <div>
+                            {{ form_widget(form.telephone, {'attr': {'placeholder': 'Numero de telephone (8 chiffres)'}}) }}
+                            {{ form_errors(form.telephone) }}
+                        </div>
+                    </div>
+
+                    <div class="java-summary-box">
+                        <strong>Recapitulatif</strong>
+                        <pre id="reservationRecap">Destination: --
+Date: --
+Participants: --
+Terrain: --
+Difficulte: --</pre>
+                    </div>
+
+                    {% if form.statut is defined %}
+                        <div class="java-hidden-status">
+                            {{ form_widget(form.statut) }}
+                        </div>
+                    {% endif %}
+
+                    <div class="java-split-actions">
+                        <button class="btn btn-secondary" type="button" data-prev-step="2">Retour</button>
+                        <button class="btn btn-primary" type="submit">Confirmer la reservation</button>
+                    </div>
+                </div>
+            </div>
+        {{ form_end(form) }}
+    </section>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+        (() => {
+            const panels = document.querySelectorAll('[data-step-panel]');
+            const badges = document.querySelectorAll('[data-step-badge]');
+            const nextButtons = document.querySelectorAll('[data-next-step]');
+            const prevButtons = document.querySelectorAll('[data-prev-step]');
+            const select = document.querySelector('[data-role="destination-select"]');
+            const reservationDate = document.getElementById('{{ form.dateReservation.vars.id }}');
+            const participants = document.getElementById('{{ form.participants.vars.id }}');
+            const terrainInputs = document.querySelectorAll('input[name="{{ form.terrain.vars.full_name }}"]');
+            const difficulteInputs = document.querySelectorAll('input[name="{{ form.difficulte.vars.full_name }}"]');
+            const recap = document.getElementById('reservationRecap');
+            const destinationMap = {
+                {% for destination in destinations %}
+                '{{ destination.id }}': {
+                    nom: {{ destination.nom|json_encode|raw }},
+                    description: {{ destination.description|default('')|json_encode|raw }},
+                    duree: {{ destination.duree|default('--')|json_encode|raw }},
+                    difficulte: {{ destination.difficulte|default('--')|json_encode|raw }}
+                }{% if not loop.last %},{% endif %}
+                {% endfor %}
+            };
+
+            if (!select || !reservationDate || !participants || !recap) {
+                return;
+            }
+
+            function selectedText(inputs) {
+                const checked = [...inputs].find((input) => input.checked);
+                if (!checked) {
+                    return '--';
+                }
+
+                const label = checked.closest('label');
+                return label ? label.innerText.trim() : checked.value;
+            }
+
+            function renderDestinationCard() {
+                const value = select.value;
+                const selected = destinationMap[value];
+                document.getElementById('destName').textContent = selected ? selected.nom : 'Choisissez une destination';
+                document.getElementById('destDesc').textContent = selected ? selected.description : 'Selectionnez une destination pour afficher ses details.';
+                document.getElementById('destExtra').textContent = selected ? `Duree: ${selected.duree}   Niveau: ${selected.difficulte}` : 'Duree: --   Niveau: --';
+            }
+
+            function renderRecap() {
+                const selected = destinationMap[select.value];
+                recap.textContent =
+`Destination: ${selected ? selected.nom : '--'}
+Date: ${reservationDate.value || '--'}
+Participants: ${participants.value || '--'}
+Terrain: ${selectedText(terrainInputs)}
+Difficulte: ${selectedText(difficulteInputs)}`;
+            }
+
+            function goToStep(step) {
+                panels.forEach((panel) => panel.classList.toggle('active', panel.dataset.stepPanel === String(step)));
+                badges.forEach((badge, index) => {
+                    badge.classList.toggle('active', index + 1 <= step);
+                });
+                if (step === 3) {
+                    renderRecap();
+                }
+            }
+
+            nextButtons.forEach((button) => {
+                button.addEventListener('click', () => {
+                    const target = Number(button.dataset.nextStep);
+                    if (target === 2 && !reservationDate.value) {
+                        window.alert('Veuillez choisir une date.');
+                        return;
+                    }
+                    if (target === 3 && selectedText(terrainInputs) === '--') {
+                        window.alert('Veuillez choisir un type de terrain.');
+                        return;
+                    }
+                    if (target === 3 && selectedText(difficulteInputs) === '--') {
+                        window.alert('Veuillez choisir un niveau de difficulte.');
+                        return;
+                    }
+                    goToStep(target);
+                });
+            });
+
+            prevButtons.forEach((button) => {
+                button.addEventListener('click', () => goToStep(Number(button.dataset.prevStep)));
+            });
+
+            select.addEventListener('change', () => {
+                renderDestinationCard();
+                renderRecap();
+            });
+
+            reservationDate.addEventListener('change', renderRecap);
+            participants.addEventListener('change', renderRecap);
+            terrainInputs.forEach((input) => input.addEventListener('change', renderRecap));
+            difficulteInputs.forEach((input) => input.addEventListener('change', renderRecap));
+
+            renderDestinationCard();
+            renderRecap();
+
+            {% if not form.vars.valid %}
+                // S'il y a une erreur globale (comme "déjà réservé"), on va direct à la dernière étape
+                // pour que l'utilisateur voie l'erreur et le bouton Confirmer
+                goToStep(3);
+            {% endif %}
+        })();
+    </script>
+{% endblock %}

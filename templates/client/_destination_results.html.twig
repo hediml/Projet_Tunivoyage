@@ -1,43 +1,67 @@
-<div class="card-grid-harmony">
+<div class="card-grid">
+    {% set is_authenticated = legacy_auth.isAuthenticated() %}
+    {% set favorite_ids = favorite_ids|default([]) %}
     {% for destination in destinations %}
-        {% set isFavorite = destination.id in (favorite_ids|default([])) %}
-        <article class="trip-card-harmony">
-            <div class="trip-image-harmony">
-                {% include 'client/_favorite_button.html.twig' with {
-                    destination: destination,
-                    is_favorite: isFavorite,
-                    redirect_to: app.request.uri
-                } %}
-                {% if destination.image %}
-                    <img src="{{ destination.image starts with 'http' ? destination.image : asset(destination.image|trim('/')) }}" alt="{{ destination.nom }}">
+        {% set isFavorite = destination.id in favorite_ids %}
+        {% set imagePath = media_resolver.publicUrl(destination.image, 'destinations') %}
+        <article class="trip-card">
+            <div class="trip-image trip-image-favorite">
+                {% if is_authenticated %}
+                    <button class="btn btn-favorite btn-favorite-card {{ isFavorite ? 'active' : '' }}"
+                            type="button"
+                            data-url="{{ path('app_client_destination_favorite_toggle', {'id': destination.id}) }}"
+                            data-id="{{ destination.id }}"
+                            data-favorite-button
+                            aria-pressed="{{ isFavorite ? 'true' : 'false' }}"
+                            aria-label="{{ isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris' }}"
+                            title="Favoris">
+                        <span class="favorite-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="currentColor" focusable="false">
+                                <path d="M12 21.35 10.55 20.03C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35Z"/>
+                            </svg>
+                        </span>
+                    </button>
+                {% endif %}
+                {% if imagePath %}
+                    <img src="{{ imagePath }}" alt="{{ destination.nom }}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                    <div class="trip-placeholder" style="display:none;">TuniVoyage</div>
                 {% else %}
-                    <div style="height: 100%; display: flex; align-items: center; justify-content: center; background: var(--bg-creme); color: var(--primary-teal); font-weight: 800;">TuniVoyage</div>
+                    <div class="trip-placeholder">TuniVoyage</div>
                 {% endif %}
             </div>
-            <div class="trip-body-harmony">
-                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                    <span class="pill-harmony">{{ destination.region }}</span>
-                    <span class="pill-harmony pill-harmony-accent">{{ destination.difficulte }}</span>
-                    <span class="pill-harmony">{{ destination.note is not null ? destination.note ~ '/5' : 'Sans avis' }}</span>
+            <div class="trip-body">
+                <div class="pill-row">
+                    <span class="pill">{{ destination.region }}</span>
+                    <span class="pill pill-soft">{{ destination.difficulte }}</span>
+                    <span class="pill pill-soft">{{ destination.note is not null ? destination.note ~ '/5' : 'Sans avis' }}</span>
                 </div>
                 <h3>{{ destination.nom }}</h3>
-                <p>{{ destination.description|slice(0, 100) }}{% if destination.description|length > 100 %}...{% endif %}</p>
-                <div class="trip-meta-harmony">
-                    <span>📍 {{ destination.ville }}</span>
-                    <span>📅 {{ destination.dateVoyage ? destination.dateVoyage|date('d/m/Y') : 'A definir' }}</span>
+                <p>{{ destination.description|slice(0, 120) }}{% if destination.description|length > 120 %}...{% endif %}</p>
+                <div class="meta-line">
+                    <span>{{ destination.ville }}</span>
+                    <span>{{ destination.dateVoyage ? destination.dateVoyage|date('d/m/Y H:i') : 'A definir' }}</span>
                 </div>
-                <div style="margin-top: 16px; display: flex; gap: 8px;">
-                    <a class="btn-secondary-harmony btn-harmony" style="padding: 8px 16px; font-size: 0.85rem;" href="{{ path('app_client_destination_show', {'id': destination.id}) }}">Voir detail</a>
-                    {% if app.user %}
-                        <a class="btn-primary-harmony btn-harmony" style="padding: 8px 16px; font-size: 0.85rem;" href="{{ path('app_client_reservation_new', {'destination': destination.id}) }}">Reserver</a>
+                <div class="action-row">
+                    <a class="btn btn-secondary btn-small" href="{{ path('app_client_destination_show', {'id': destination.id}) }}">Voir detail</a>
+                    {% if legacy_auth.isAdmin() or is_granted('ROLE_ADMIN') %}
+                        <a class="btn btn-secondary btn-small" href="{{ path('app_destination_edit', {'id': destination.id}) }}" style="border-color: var(--primary); color: var(--primary);">Modifier</a>
+                        <form method="post" action="{{ path('app_destination_delete', {'id': destination.id}) }}" onsubmit="return confirm('Archiver cette destination ?');" style="display: inline;">
+                            <input type="hidden" name="_token" value="{{ csrf_token('delete_destination_' ~ destination.id) }}">
+                            <button class="btn btn-danger btn-small">Archiver</button>
+                        </form>
+                    {% endif %}
+                    {% if is_authenticated %}
+                        <a class="btn btn-primary btn-small" href="{{ path('app_client_reservation_new', {'destination': destination.id}) }}">Reserver</a>
                     {% endif %}
                 </div>
             </div>
         </article>
     {% else %}
-        <div class="empty-state-harmony">
-            <h3 style="color: var(--primary-teal); margin-bottom: 8px;">Aucune destination disponible</h3>
-            <p style="color: var(--text-muted);">Essayez un autre mot-clé ou changez les filtres.</p>
-        </div>
+        <article class="empty-state">
+            <h3>Aucune destination disponible</h3>
+            <p>Essayez un autre mot-cle ou changez les filtres.</p>
+        </article>
     {% endfor %}
 </div>
+
+

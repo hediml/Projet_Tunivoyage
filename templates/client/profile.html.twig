@@ -3,154 +3,135 @@
 {% block title %}Mon profil{% endblock %}
 
 {% block body %}
-    <header class="hero-greeting" style="margin-bottom: 32px;">
-        <span class="espace-label">Espace Client</span>
-        <h1>Mon Profil</h1>
-        <div style="margin-top: 16px; display: flex; gap: 12px;">
-            <a class="btn-secondary-harmony btn-harmony" href="{{ path('app_client_my_reservations') }}">Mes reservations</a>
-            <a class="btn-primary-harmony btn-harmony" href="{{ path('app_client_destination_index') }}">Explorer</a>
+    <section class="section-head">
+        <div>
+            <span class="eyebrow">Espace client</span>
+            <h1>Mon profil</h1>
         </div>
-    </header>
+        <div class="action-row">
+            <a class="btn btn-secondary" href="{{ path('app_client_my_reservations') }}">Mes reservations</a>
+            <a class="btn btn-primary" href="{{ path('app_client_destination_index') }}">Explorer</a>
+        </div>
+    </section>
 
-    <div class="dashboard-container" style="margin-top: 0; padding: 0;">
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 32px;">
-            <article class="panel-harmony">
-                <div class="profile-head-harmony">
-                    <div class="profile-avatar-harmony">
-                        {% set photo = (app.user.photoProfil ?? '')|replace({'\\': '/'})|trim %}
-                        {% set photo_url = '' %}
-                        {% if photo %}
-                            {% if photo starts with 'http://' or photo starts with 'https://' or photo starts with 'data:image/' %}
-                                {% set photo_url = photo %}
-                            {% else %}
-                                {% set normalized_photo = photo|trim('/') %}
-                                {% if '/uploads/' in normalized_photo %}
-                                    {% set photo_url = asset('uploads/' ~ (normalized_photo|split('/uploads/')|last)|trim('/')) %}
-                                {% elseif normalized_photo starts with 'uploads/' %}
-                                    {% set photo_url = asset(normalized_photo) %}
-                                {% elseif normalized_photo starts with 'tunivoyage_uploads/' %}
-                                    {% set photo_url = asset('uploads/' ~ (normalized_photo|replace({'tunivoyage_uploads/': ''}))|trim('/')) %}
-                                {% else %}
-                                    {% set photo_url = asset('uploads/' ~ normalized_photo) %}
-                                {% endif %}
-                            {% endif %}
-                        {% endif %}
+    <div class="dashboard-grid">
+        <article class="panel profile-card">
+            <div class="profile-head">
+                <div class="profile-avatar">
+                    {% if app.user.photoProfil %}
+                        <img src="{{ app.user.photoProfil starts with 'http' ? app.user.photoProfil : asset(app.user.photoProfil|trim('/')) }}" alt="{{ app.user.username }}">
+                    {% else %}
+                        <span>{{ app.user.username|slice(0, 1)|upper }}</span>
+                    {% endif %}
+                </div>
+                <div>
+                    <h2>{{ app.user.username }}</h2>
+                    <p>{{ app.user.email }}</p>
+                    <span class="pill">{{ app.user.roleLabel }}</span>
+                </div>
+            </div>
 
-                        {% if photo_url %}
-                            <img src="{{ photo_url }}" alt="{{ app.user.username }}">
-                        {% else %}
-                            <span>{{ app.user.username|slice(0, 1)|upper }}</span>
-                        {% endif %}
+            <div class="stats-grid admin-stats-grid">
+                <article class="stat-card">
+                    <strong>{{ stats.reservations }}</strong>
+                    <span>Reservations</span>
+                </article>
+                <article class="stat-card">
+                    <strong>{{ stats.avis }}</strong>
+                    <span>Avis laisses</span>
+                </article>
+                <article class="stat-card">
+                    <strong>{{ stats.average_given }}/5</strong>
+                    <span>Moyenne de vos notes</span>
+                </article>
+            </div>
+        </article>
+
+        <article class="panel">
+            <h2>Modifier mes informations</h2>
+            {{ form_start(form, {'attr': {'class': 'entity-form'}}) }}
+                <div class="form-grid">
+                    <div>
+                        {{ form_label(form.username) }}
+                        {{ form_widget(form.username) }}
+                        {{ form_errors(form.username) }}
                     </div>
-                    <div class="profile-info-harmony">
-                        <h2>{{ app.user.username }}</h2>
-                        <p>{{ app.user.email }}</p>
-                        <span class="pill-harmony" style="margin-top: 8px; display: inline-block;">{{ app.user.roleLabel }}</span>
+                    <div>
+                        {{ form_label(form.email) }}
+                        {{ form_widget(form.email) }}
+                        {{ form_errors(form.email) }}
+                    </div>
+                    <div class="form-grid one-col">
+                        {{ form_label(form.photo_file) }}
+                        {{ form_widget(form.photo_file) }}
+                        {{ form_errors(form.photo_file) }}
                     </div>
                 </div>
+                <div class="form-actions">
+                    <button class="btn btn-primary" type="submit">Enregistrer</button>
+                </div>
+            {{ form_end(form) }}
+        </article>
+    </div>
 
-                <div class="stat-grid-harmony">
-                    <div class="stat-bubble-harmony">
-                        <strong>{{ stats.reservations }}</strong>
-                        <span>Reservations</span>
+    <section class="section-head">
+        <div>
+            <span class="eyebrow">Historique</span>
+            <h2>Mes reservations recentes</h2>
+        </div>
+    </section>
+
+    <div class="panel">
+        <table class="data-table">
+            <thead>
+            <tr>
+                <th>Destination</th>
+                <th>Date</th>
+                <th>Participants</th>
+                <th>Statut</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for reservation in reservations|slice(0, 5) %}
+                <tr>
+                    <td>{{ reservation.destination ? reservation.destination.nom : 'N/A' }}</td>
+                    <td>{{ reservation.dateReservation ? reservation.dateReservation|date('d/m/Y') : '-' }}</td>
+                    <td>{{ reservation.participants }}</td>
+                    <td><span class="pill">{{ reservation.statutLabel }}</span></td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="4" class="empty-cell">Aucune reservation pour le moment.</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <section class="section-head">
+        <div>
+            <span class="eyebrow">Mes avis</span>
+            <h2>Avis deja laisses</h2>
+        </div>
+    </section>
+
+    <div class="card-grid">
+        {% for item in avis %}
+            <article class="trip-card">
+                <div class="trip-body">
+                    <div class="pill-row">
+                        <span class="pill">{{ item.destination ? item.destination.nom : 'Destination' }}</span>
+                        <span class="pill pill-soft">{{ item.note }}/5</span>
+                        <span class="pill pill-soft">{{ item.createdAt ? item.createdAt|date('d/m/Y') : '-' }}</span>
                     </div>
-                    <div class="stat-bubble-harmony">
-                        <strong>{{ stats.avis }}</strong>
-                        <span>Avis laisses</span>
-                    </div>
-                    <div class="stat-bubble-harmony">
-                        <strong>{{ stats.average_given }}/5</strong>
-                        <span>Moyenne</span>
-                    </div>
+                    <p>{{ item.commentaire ?: 'Aucun commentaire detaille.' }}</p>
                 </div>
             </article>
-
-            <article class="panel-harmony">
-                <h2 style="color: var(--primary-teal); margin-bottom: 24px; font-weight: 800;">Modifier mes informations</h2>
-                {{ form_start(form) }}
-                    <div class="form-grid-harmony" style="grid-template-columns: 1fr;">
-                        <div class="form-group-harmony">
-                            <label for="{{ form.username.vars.id }}">Nom d'utilisateur</label>
-                            {{ form_widget(form.username, {'attr': {'class': 'input-harmony'}}) }}
-                            {{ form_errors(form.username) }}
-                        </div>
-                        <div class="form-group-harmony">
-                            <label for="{{ form.email.vars.id }}">Email</label>
-                            {{ form_widget(form.email, {'attr': {'class': 'input-harmony'}}) }}
-                            {{ form_errors(form.email) }}
-                        </div>
-                        <div class="form-group-harmony">
-                            <label for="{{ form.photoProfil.vars.id }}">Photo de profil</label>
-                            {{ form_widget(form.photoProfil, {'attr': {'class': 'input-harmony'}}) }}
-                            {{ form_errors(form.photoProfil) }}
-                        </div>
-                    </div>
-                    <div style="margin-top: 24px;">
-                        <button class="btn-primary-harmony btn-harmony" type="submit">Enregistrer les modifications</button>
-                    </div>
-                {{ form_end(form) }}
+        {% else %}
+            <article class="empty-state">
+                <h3>Aucun avis laisse</h3>
+                <p>Vous pourrez retrouver ici toutes vos notes et commentaires.</p>
             </article>
-        </div>
-
-        <section style="margin-top: 48px;">
-            <header style="margin-bottom: 24px;">
-                <span class="espace-label">Historique</span>
-                <h2 style="color: var(--primary-teal); font-weight: 800; margin-top: 8px;">Mes reservations recentes</h2>
-            </header>
-            
-            <div class="panel-harmony" style="padding: 0; overflow: hidden;">
-                <table class="data-table-harmony">
-                    <thead>
-                        <tr>
-                            <th>Destination</th>
-                            <th>Date</th>
-                            <th>Participants</th>
-                            <th>Statut</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for reservation in reservations|slice(0, 5) %}
-                            <tr>
-                                <td style="font-weight: 700;">{{ reservation.destination ? reservation.destination.nom : 'N/A' }}</td>
-                                <td>{{ reservation.dateReservation ? reservation.dateReservation|date('d/m/Y') : '-' }}</td>
-                                <td>{{ reservation.participants }} voyageurs</td>
-                                <td><span class="pill-harmony {{ reservation.statut == 'confirmee' ? '' : 'pill-harmony-accent' }}">{{ reservation.statutLabel }}</span></td>
-                            </tr>
-                        {% else %}
-                            <tr>
-                                <td colspan="4" style="text-align: center; padding: 48px; color: var(--text-muted);">Aucune reservation trouvee.</td>
-                            </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-        </section>
-
-        <section style="margin-top: 48px;">
-            <header style="margin-bottom: 24px;">
-                <span class="espace-label">Mes avis</span>
-                <h2 style="color: var(--primary-teal); font-weight: 800; margin-top: 8px;">Derniers retours</h2>
-            </header>
-
-            <div class="card-grid-harmony">
-                {% for item in avis %}
-                    <article class="trip-card-harmony" style="background: var(--glass-bg); backdrop-filter: blur(8px);">
-                        <div class="trip-body-harmony">
-                            <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px;">
-                                <span class="pill-harmony">{{ item.destination ? item.destination.nom : 'Destination' }}</span>
-                                <span class="pill-harmony pill-harmony-accent">⭐ {{ item.note }}/5</span>
-                                <span class="pill-harmony">{{ item.createdAt ? item.createdAt|date('d/m/Y') : '-' }}</span>
-                            </div>
-                            <p style="font-style: italic; color: var(--text-main);">"{{ item.commentaire ?: 'Aucun commentaire detaille.' }}"</p>
-                        </div>
-                    </article>
-                {% else %}
-                    <div class="empty-state-harmony">
-                        <h3 style="color: var(--primary-teal); margin-bottom: 8px;">Aucun avis laisse</h3>
-                        <p style="color: var(--text-muted);">Vos retours s'afficheront ici.</p>
-                    </div>
-                {% endfor %}
-            </div>
-        </section>
+        {% endfor %}
     </div>
 {% endblock %}

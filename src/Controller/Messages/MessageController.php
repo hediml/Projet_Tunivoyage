@@ -7,7 +7,7 @@ use App\Entity\Messages\Message;
 use App\Entity\Utilisateur\User;
 use App\Form\Messages\MessageType;
 use App\Repository\Messages\MessageRepository;
-use App\Repository\UserRepository;
+use App\Repository\Utilisateur\UserRepository;
 use App\Service\Messages\MessagingService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormInterface;
@@ -32,6 +32,9 @@ final class MessageController extends AbstractController
     ): Response {
         if (!$viewer instanceof User) {
             return $this->redirectToRoute('app_login');
+        }
+        if ($this->isGranted('ROLE_ADMIN')) {
+            return $this->redirectToRoute('app_admin_messages');
         }
 
         return $this->render('messages/index.html.twig', [

@@ -3,28 +3,26 @@
 {% block title %}Reclamation #{{ reclamation.id }}{% endblock %}
 
 {% block body %}
-    <div class="module-harmony module-reclamation">
-        <section class="section-head">
-            <div>
-                <span class="eyebrow">Reclamations</span>
-                <h1>Reclamation #{{ reclamation.id }}</h1>
-            </div>
-            <div class="action-row">
-                <a class="btn btn-secondary" href="{{ path('app_reclamation_client_edit', {'id': reclamation.id}) }}">Modifier</a>
-                <a class="btn btn-secondary" href="{{ path('app_reclamation_client_index') }}">Retour</a>
-            </div>
-        </section>
+    <section class="section-head">
+        <div>
+            <span class="eyebrow">Reclamations</span>
+            <h1>Reclamation #{{ reclamation.id }}</h1>
+        </div>
+        <div class="action-row">
+            <a class="btn btn-secondary" href="{{ path('app_reclamation_client_edit', {'id': reclamation.id}) }}">Modifier</a>
+            <a class="btn btn-secondary" href="{{ path('app_reclamation_client_index') }}">Retour</a>
+        </div>
+    </section>
 
-        <div class="panel">
-            <div class="module-info-list module-info-list--compact">
-                <div class="module-info-item"><strong>Type</strong><span>{{ reclamation.type }}</span></div>
-                <div class="module-info-item"><strong>Date</strong><span>{{ reclamation.dateEnvoi ? reclamation.dateEnvoi|date('d/m/Y H:i') : '-' }}</span></div>
-                <div class="module-info-item"><strong>Statut</strong><span>{{ reclamation.statutLabel }}</span></div>
-                <div class="module-info-item"><strong>Nom client</strong><span>{{ reclamation.nomClient }}</span></div>
-                <div class="module-info-item"><strong>Email client</strong><span>{{ reclamation.emailClient }}</span></div>
-                <div class="module-info-item module-info-item--wide"><strong>Message</strong><span>{{ reclamation.message }}</span></div>
-                <div class="module-info-item module-info-item--wide"><strong>Reponse admin</strong><span>{{ reclamation.reponseAdmin ?: 'Aucune reponse pour le moment.' }}</span></div>
-            </div>
+    <div class="panel">
+        <div class="form-grid">
+            <div><strong>Type:</strong> {{ reclamation.type }}</div>
+            <div><strong>Date:</strong> {{ reclamation.dateEnvoi ? reclamation.dateEnvoi|date('d/m/Y H:i') : '-' }}</div>
+            <div><strong>Statut:</strong> {{ reclamation.statutLabel }}</div>
+            <div><strong>Nom client:</strong> {{ reclamation.nomClient }}</div>
+            <div><strong>Email client:</strong> {{ reclamation.emailClient }}</div>
+            <div class="form-grid one-col"><strong>Message:</strong> {{ reclamation.message }}</div>
+            <div class="form-grid one-col"><strong>Reponse admin:</strong> {{ reclamation.reponseAdmin ?: 'Aucune reponse pour le moment.' }}</div>
         </div>
     </div>
 {% endblock %}

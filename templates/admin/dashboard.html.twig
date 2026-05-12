@@ -3,44 +3,178 @@
 {% block title %}Administration | TuniVoyage{% endblock %}
 
 {% block body %}
-    <section class="java-admin-shell">
-        <div class="java-admin-hero">
+    <section class="admin-dashboard">
+        <div class="java-admin-hero analytics-hero">
             <div>
-                <span class="eyebrow">Administration Java style</span>
+                <span class="eyebrow">Statistiques admin</span>
                 <h1>Tableau de bord TuniVoyage</h1>
-                <p>Un espace clair pour separer la gestion interne de l experience client.</p>
+                <p>La vue statistique de l ancien projet est maintenant reintegree dans l admin actuel avec les modules boutique, reclamations et destinations.</p>
             </div>
             <div class="java-user-chip">Mode admin actif</div>
         </div>
 
-        <div class="stats-grid admin-stats-grid">
-            <article class="stat-card">
-                <strong>{{ stats.destinations }}</strong>
-                <span>Destinations</span>
+        <div class="kpi-row">
+            <article class="kpi-card">
+                <div class="kpi-header">
+                    <span>Destinations</span>
+                    <span class="kpi-badge">{{ stats.types }} types</span>
+                </div>
+                <div class="kpi-value">{{ stats.destinations }}</div>
+                <div class="kpi-footer">
+                    <span>Total des destinations publiees et archivees</span>
+                </div>
             </article>
-            <article class="stat-card">
-                <strong>{{ stats.reservations }}</strong>
-                <span>Reservations</span>
+
+            <article class="kpi-card">
+                <div class="kpi-header">
+                    <span>Reservations</span>
+                    <span class="kpi-badge">{{ stats.reservations_month }} ce mois</span>
+                </div>
+                <div class="kpi-value">{{ stats.reservations }}</div>
+                <div class="mini-bars" aria-hidden="true">
+                    {% for row in monthly_series %}
+                        <span style="height: {{ row.height }}%;"></span>
+                    {% endfor %}
+                </div>
+                <div class="kpi-footer">
+                    <span>Activite sur les derniers mois</span>
+                </div>
             </article>
-            <article class="stat-card">
-                <strong>{{ stats.types }}</strong>
-                <span>Types</span>
+
+            <article class="kpi-card">
+                <div class="kpi-header">
+                    <span>Utilisateurs & Avis</span>
+                    <span class="kpi-badge">{{ stats.avis_month }} avis ce mois</span>
+                </div>
+                <div class="kpi-value">{{ stats.users }} <small>utilisateurs</small></div>
+                <div class="rating-pill-row">
+                    {% for row in rating_series %}
+                        <span>{{ row.label }}: {{ row.total }}</span>
+                    {% endfor %}
+                </div>
+                <div class="kpi-footer">
+                    <span>{{ stats.avis }} avis en base</span>
+                </div>
             </article>
-            <article class="stat-card">
-                <strong>{{ stats.users }}</strong>
-                <span>Utilisateurs</span>
+
+            <article class="kpi-card kpi-card-effect">
+                <div class="kpi-header">
+                    <span>Taux validation</span>
+                </div>
+                <div class="kpi-effect-content">
+                    <div class="kpi-effect-value">{{ validation_rate }}%</div>
+                    <div class="kpi-effect-circle-wrap">
+                        <svg class="progress-ring" viewBox="0 0 60 60" aria-hidden="true">
+                            <circle class="progress-ring__circle bg" stroke-width="4" fill="transparent" r="26" cx="30" cy="30"/>
+                            <circle class="progress-ring__circle fg" stroke-width="4" fill="transparent" r="26" cx="30" cy="30" style="stroke-dasharray: 163.36; stroke-dashoffset: {{ 163.36 - (163.36 * validation_rate / 100) }}"/>
+                        </svg>
+                    </div>
+                </div>
+                <div class="kpi-footer">
+                    <span>{{ review_rate }}% des reservations ont genere un avis</span>
+                </div>
             </article>
-            <article class="stat-card">
-                <strong>{{ stats.avis }}</strong>
-                <span>Avis clients</span>
+        </div>
+
+        <div class="dashboard-board-row">
+            <section class="dashboard-board-main">
+                <div class="board-header">
+                    <div class="board-tabs">
+                        <span class="active">Reservations</span>
+                        <span>Avis</span>
+                    </div>
+                    <div class="board-ranges">
+                        <span class="active">6 derniers mois</span>
+                    </div>
+                </div>
+                <div class="board-body">
+                    <h3 class="board-title">Evolution des reservations</h3>
+                    <div class="trend-chart-card">
+                        <svg viewBox="0 0 620 220" class="trend-chart" preserveAspectRatio="none" aria-hidden="true">
+                            <polyline class="trend-chart__line" points="{{ trend_points }}" />
+                            {% for row in monthly_series %}
+                                {% set x = loop.length > 1 ? ((loop.index0 / (loop.length - 1)) * 620) : 310 %}
+                                {% set y = 220 - ((row.height / 100) * 196) - 12 %}
+                                <circle class="trend-chart__dot" cx="{{ x }}" cy="{{ y }}" r="5"></circle>
+                            {% endfor %}
+                        </svg>
+                        <div class="trend-chart__bars">
+                            {% for row in monthly_series %}
+                                <div class="trend-chart__bar-group">
+                                    <span class="trend-chart__bar" style="height: {{ row.height }}%;"></span>
+                                    <strong>{{ row.total }}</strong>
+                                    <small>{{ row.label }}</small>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <aside class="dashboard-board-side">
+                <h3 class="board-title">Destinations les plus reservees</h3>
+                <ul class="ranking-list">
+                    {% for row in top_destinations %}
+                        <li class="ranking-item">
+                            <span class="ranking-circle {{ loop.index <= 3 ? 'dark' : '' }}">{{ loop.index }}</span>
+                            <span class="ranking-name">{{ row.name }}</span>
+                            <span class="ranking-score">{{ row.reservations_count }}</span>
+                        </li>
+                    {% else %}
+                        <li class="ranking-item">Aucune donnee disponible</li>
+                    {% endfor %}
+                </ul>
+            </aside>
+        </div>
+
+        <div class="dashboard-secondary-grid">
+            <article class="dashboard-secondary-card">
+                <h3 class="board-title">Statut des reservations</h3>
+                <div class="status-stacks">
+                    {% for row in status_breakdown %}
+                        <div class="status-stack">
+                            <div class="status-stack__meta">
+                                <strong>{{ row.label }}</strong>
+                                <span>{{ row.total }} | {{ row.percent }}%</span>
+                            </div>
+                            <div class="status-stack__track">
+                                <span class="status-stack__fill status-stack__fill--{{ row.tone }}" style="width: {{ row.percent }}%;"></span>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
             </article>
-            <article class="stat-card">
-                <strong>{{ stats.reservations_month }}</strong>
-                <span>Reservations du mois</span>
+
+            <article class="dashboard-secondary-card">
+                <h3 class="board-title">Vue d ensemble</h3>
+                <div class="overview-grid">
+                    {% for card in overview_cards %}
+                        <div class="overview-chip overview-chip--{{ card.tone }}">
+                            <strong>{{ card.value }}</strong>
+                            <span>{{ card.label }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+                <div class="dashboard-list dashboard-list--compact">
+                    <div><strong>Produits boutique:</strong> {{ stats.products }}</div>
+                    <div><strong>Commandes boutique:</strong> {{ stats.shop_orders }}</div>
+                    <div><strong>Reclamations:</strong> {{ stats.reclamations }}</div>
+                </div>
             </article>
-            <article class="stat-card">
-                <strong>{{ stats.avis_month }}</strong>
-                <span>Avis du mois</span>
+
+            <article class="dashboard-secondary-card">
+                <h3 class="board-title">Distribution des notes</h3>
+                <div class="rating-bars">
+                    {% for row in rating_series %}
+                        <div class="rating-bars__row">
+                            <span>{{ row.label }}</span>
+                            <div class="rating-bars__track">
+                                <span class="rating-bars__fill" style="width: {{ row.percent }}%;"></span>
+                            </div>
+                            <strong>{{ row.total }}</strong>
+                        </div>
+                    {% endfor %}
+                </div>
             </article>
         </div>
 
@@ -49,7 +183,10 @@
                 <div class="trip-body">
                     <h3>Gestion des destinations</h3>
                     <p>Ajout, modification, suppression logique et recherche dynamique.</p>
-                    <a class="btn btn-primary" href="{{ path('app_destination_index') }}">Ouvrir</a>
+                    <div class="action-row">
+                        <a class="btn btn-primary" href="{{ path('app_destination_index') }}">Gerer</a>
+                        <a class="btn btn-secondary" href="{{ path('app_destination_statistics') }}">Statistiques</a>
+                    </div>
                 </div>
             </article>
             <article class="trip-card">
@@ -62,78 +199,42 @@
             <article class="trip-card">
                 <div class="trip-body">
                     <h3>Gestion des utilisateurs</h3>
-                    <p>Voir les profils, emails, photos et informations de connexion selon les roles.</p>
-                    <a class="btn btn-primary" href="{{ path('app_admin_users_index') }}">Ouvrir</a>
+                    <p>Comptes client et administrateur dans le meme style de travail.</p>
+                    <a class="btn btn-primary" href="{{ path('app_admin_user_index') }}">Ouvrir</a>
                 </div>
             </article>
             <article class="trip-card">
                 <div class="trip-body">
-                    <h3>Moderation des posts</h3>
-                    <p>Consulter et supprimer n importe quel post du forum.</p>
-                    <a class="btn btn-primary" href="{{ path('app_admin_forum_posts') }}">Ouvrir</a>
+                    <h3>Destinations les mieux notees</h3>
+                    <div class="dashboard-list dashboard-list--compact">
+                        {% for row in top_rated %}
+                            <div><strong>{{ row.name }}</strong> <span>{{ row.average_note }}/5 sur {{ row.avis_count }} avis</span></div>
+                        {% else %}
+                            <div>Aucun avis client pour le moment.</div>
+                        {% endfor %}
+                    </div>
                 </div>
             </article>
             <article class="trip-card">
                 <div class="trip-body">
-                    <h3>Moderation des commentaires</h3>
-                    <p>Consulter et supprimer les commentaires et leurs reponses.</p>
-                    <a class="btn btn-primary" href="{{ path('app_admin_forum_comments') }}">Ouvrir</a>
-                </div>
-            </article>
-            <article class="trip-card">
-                <div class="trip-body">
-                    <h3>Conversations globales</h3>
-                    <p>Voir toutes les conversations entre tous les utilisateurs.</p>
-                    <a class="btn btn-primary" href="{{ path('app_admin_messages') }}">Ouvrir</a>
-                </div>
-            </article>
-        </div>
-
-        <div class="dashboard-grid">
-            <article class="panel">
-                <h3>Reservations par statut</h3>
-                <div class="dashboard-list">
-                    <div><strong>En attente:</strong> {{ status_stats.en_attente }}</div>
-                    <div><strong>Validees:</strong> {{ status_stats.validee }}</div>
-                    <div><strong>Refusees:</strong> {{ status_stats.refusee }}</div>
-                </div>
-            </article>
-
-            <article class="panel">
-                <h3>Destinations les plus reservees</h3>
-                <div class="dashboard-list">
-                    {% for row in top_destinations %}
-                        <div><strong>{{ row.name }}</strong> <span>{{ row.reservations_count }} reservations</span></div>
-                    {% else %}
-                        <div>Aucune reservation pour le moment.</div>
-                    {% endfor %}
-                </div>
-            </article>
-
-            <article class="panel">
-                <h3>Destinations les mieux notees</h3>
-                <div class="dashboard-list">
-                    {% for row in top_rated %}
-                        <div><strong>{{ row.name }}</strong> <span>{{ row.average_note }}/5 sur {{ row.avis_count }} avis</span></div>
-                    {% else %}
-                        <div>Aucun avis client pour le moment.</div>
-                    {% endfor %}
-                </div>
-            </article>
-
-            <article class="panel">
-                <h3>Prochains voyages</h3>
-                <div class="dashboard-list">
-                    {% for trip in upcoming_trips %}
-                        <div>
-                            <strong>{{ trip.nom }}</strong>
-                            <span>{{ trip.dateVoyage ? trip.dateVoyage|date('d/m/Y H:i') : '-' }} | {{ trip.region }}</span>
-                        </div>
-                    {% else %}
-                        <div>Aucun voyage a venir.</div>
-                    {% endfor %}
+                    <h3>Prochains voyages</h3>
+                    <div class="dashboard-list dashboard-list--compact">
+                        {% for trip in upcoming_trips %}
+                            <div>
+                                <strong>{{ trip.nom }}</strong>
+                                <span>{{ trip.dateVoyage ? trip.dateVoyage|date('d/m/Y H:i') : '-' }} | {{ trip.region }}</span>
+                            </div>
+                        {% else %}
+                            <div>Aucun voyage a venir.</div>
+                        {% endfor %}
+                    </div>
                 </div>
             </article>
         </div>
     </section>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    {% include 'boutique/admin/_low_stock_notification_script.html.twig' %}
 {% endblock %}

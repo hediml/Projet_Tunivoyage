@@ -1,0 +1,39 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouvelle réservation{% endblock %}
+
+{% block body %}
+<div style="max-width:700px; margin:0 auto;">
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:24px;">
+        <h1 style="margin:0;">Nouvelle réservation</h1>
+        <a href="{{ path(cancel_path) }}" class="btn btn-secondary">← Retour</a>
+    </div>
+
+    {% if selected_destination %}
+        <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; padding:12px 16px; margin-bottom:20px; color:#1e40af;">
+            Destination présélectionnée : <strong>{{ selected_destination.nom }}</strong>
+        </div>
+    {% endif %}
+
+    <div style="background:#fff; border:1px solid #e5e7eb; border-radius:10px; padding:28px;">
+        {{ form_start(form, {'attr': {'novalidate': 'novalidate'}}) }}
+
+        {% for field in form %}
+            {% if not field.vars.name starts with '_' %}
+                <div style="margin-bottom:18px;">
+                    {{ form_label(field, null, {'label_attr': {'style': 'display:block; font-weight:600; margin-bottom:6px; color:#374151;'}}) }}
+                    {{ form_widget(field, {'attr': {'style': 'width:100%; padding:9px 12px; border:1px solid #d1d5db; border-radius:6px; font-size:0.95rem; box-sizing:border-box;'}}) }}
+                    {{ form_errors(field) }}
+                </div>
+            {% endif %}
+        {% endfor %}
+
+        <div style="display:flex; gap:10px; margin-top:24px;">
+            <button type="submit" class="btn btn-primary">Enregistrer</button>
+            <a href="{{ path(cancel_path) }}" class="btn btn-secondary">Annuler</a>
+        </div>
+
+        {{ form_end(form) }}
+    </div>
+</div>
+{% endblock %}

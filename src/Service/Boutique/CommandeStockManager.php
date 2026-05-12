@@ -3,135 +3,113 @@
 namespace App\Service\Boutique;
 
 use App\Entity\Boutique\Commande;
-use App\Entity\Boutique\LigneCommande;
 use App\Entity\Boutique\Materiel;
 
 final class CommandeStockManager
 {
-    /**
-     * Les statuts qui consomment/reservent le stock.
-     */
-    private const RESERVED_STATUSES = ['EN_ATTENTE', 'VALIDEE', 'LIVREE'];
-
     public function isStockReserved(?string $status): bool
     {
-        $normalizedStatus = strtoupper(trim((string) ($status ?? '')));
-
-        return in_array($normalizedStatus, self::RESERVED_STATUSES, true);
+        return $this->normalizeStatus($status) !== 'ANNULEE';
     }
 
-    /**
-     * Reserve le stock pour une commande si son statut l'exige.
-     *
-     * @throws \RuntimeException si le stock est insuffisant
-     */
     public function reserveForOrder(Commande $commande): void
     {
         if (!$this->isStockReserved($commande->getStatut())) {
             return;
         }
 
-        $requirements = $this->buildRequirements($commande);
+        $requirements = $this->collectRequirements($commande);
+        $this->assertEnoughStock($requirements);
 
         foreach ($requirements as $requirement) {
-            $product = $requirement['product'];
-            $requiredQuantity = $requirement['quantity'];
-            $availableQuantity = (int) $product->getQuantite();
-
-            if ($availableQuantity < $requiredQuantity) {
-                throw new \RuntimeException(sprintf(
-                    'Stock insuffisant pour "%s" (disponible: %d, demande: %d).',
-                    (string) $product->getNom(),
-                    $availableQuantity,
-                    $requiredQuantity
-                ));
-            }
-        }
-
-        foreach ($requirements as $requirement) {
-            $product = $requirement['product'];
-            $requiredQuantity = $requirement['quantity'];
-
-            $product->setQuantite(((int) $product->getQuantite()) - $requiredQuantity);
+            /** @var Materiel $materiel */
+            $materiel = $requirement['materiel'];
+            $materiel->setQuantite((int) $materiel->getQuantite() - (int) $requirement['quantity']);
         }
     }
 
-    /**
-     * Restitue le stock precedemment reserve pour une commande.
-     */
     public function releaseForOrder(Commande $commande): void
     {
-        $requirements = $this->buildRequirements($commande);
-
-        foreach ($requirements as $requirement) {
-            $product = $requirement['product'];
-            $quantityToRestore = $requirement['quantity'];
-
-            $product->setQuantite(((int) $product->getQuantite()) + $quantityToRestore);
+        foreach ($this->collectRequirements($commande) as $requirement) {
+            /** @var Materiel $materiel */
+            $materiel = $requirement['materiel'];
+            $materiel->setQuantite((int) $materiel->getQuantite() + (int) $requirement['quantity']);
         }
     }
 
-    /**
-     * Synchronise le stock selon l'evolution du statut.
-     *
-     * @throws \RuntimeException si la transition exige une reservation impossible
-     */
     public function syncForStatusChange(Commande $commande, ?string $previousStatus): void
     {
         $wasReserved = $this->isStockReserved($previousStatus);
         $isReserved = $this->isStockReserved($commande->getStatut());
 
-        if (!$wasReserved && $isReserved) {
+        if ($wasReserved === $isReserved) {
+            return;
+        }
+
+        if ($isReserved) {
             $this->reserveForOrder($commande);
 
             return;
         }
 
-        if ($wasReserved && !$isReserved) {
-            $this->releaseForOrder($commande);
-        }
+        $this->releaseForOrder($commande);
     }
 
     /**
-     * @return array<int, array{product: Materiel, quantity: int}>
+     * @return array<int, array{materiel: Materiel, quantity: int}>
      */
-    private function buildRequirements(Commande $commande): array
+    private function collectRequirements(Commande $commande): array
     {
         $requirements = [];
 
-        /** @var LigneCommande $line */
-        foreach ($commande->getLignes() as $line) {
-            $product = $line->getMateriel();
-            if (!$product instanceof Materiel) {
+        foreach ($commande->getLignes() as $ligne) {
+            $materiel = $ligne->getMateriel();
+            $quantity = max(0, (int) $ligne->getQuantite());
+
+            if (!$materiel instanceof Materiel || $quantity < 1 || null === $materiel->getId()) {
                 continue;
             }
 
-            $lineQuantity = max(0, (int) $line->getQuantite());
-            if ($lineQuantity < 1) {
-                continue;
-            }
-
-            $key = $this->buildProductKey($product);
-            if (!isset($requirements[$key])) {
-                $requirements[$key] = [
-                    'product' => $product,
+            $id = $materiel->getId();
+            if (!isset($requirements[$id])) {
+                $requirements[$id] = [
+                    'materiel' => $materiel,
                     'quantity' => 0,
                 ];
             }
 
-            $requirements[$key]['quantity'] += $lineQuantity;
+            $requirements[$id]['quantity'] += $quantity;
         }
 
-        return array_values($requirements);
+        return $requirements;
     }
 
-    private function buildProductKey(Materiel $product): string
+    /**
+     * @param array<int, array{materiel: Materiel, quantity: int}> $requirements
+     */
+    private function assertEnoughStock(array $requirements): void
     {
-        $id = $product->getId();
-        if (is_int($id)) {
-            return 'id:'.$id;
-        }
+        foreach ($requirements as $requirement) {
+            /** @var Materiel $materiel */
+            $materiel = $requirement['materiel'];
+            $requestedQuantity = (int) $requirement['quantity'];
+            $availableQuantity = (int) $materiel->getQuantite();
 
-        return 'obj:'.spl_object_id($product);
+            if ($requestedQuantity > $availableQuantity) {
+                throw new \RuntimeException(sprintf(
+                    'Stock insuffisant pour "%s" : %d disponible(s), %d demandee(s).',
+                    $materiel->getNom() ?: 'Materiel',
+                    $availableQuantity,
+                    $requestedQuantity
+                ));
+            }
+        }
+    }
+
+    private function normalizeStatus(?string $status): string
+    {
+        $normalized = strtoupper(trim((string) $status));
+
+        return $normalized !== '' ? $normalized : 'EN_ATTENTE';
     }
 }

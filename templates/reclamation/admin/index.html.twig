@@ -39,7 +39,7 @@
         </form>
     </div>
 
-    <div class="panel">
+    <div class="panel" data-live-module="reclamations" data-live-target="reclamations-tbody">
         <table class="data-table">
             <thead>
             <tr>
@@ -51,14 +51,19 @@
                 <th>Actions</th>
             </tr>
             </thead>
-            <tbody>
+            <tbody id="reclamations-tbody">
             {% for reclamation in reclamations %}
                 <tr>
                     <td>{{ reclamation.id }}</td>
-                    <td>{{ reclamation.type }}</td>
+                    <td>
+                        {{ reclamation.type }}
+                        {% if reclamation.estUrgente %}
+                            <br><span class="pill" style="background-color: #dc3545; color: #ffffff !important; font-weight: bold; border: none;">Urgent 🚨</span>
+                        {% endif %}
+                    </td>
                     <td>{{ reclamation.nomClient }}<br><small>{{ reclamation.emailClient }}</small></td>
                     <td>{{ reclamation.dateEnvoi ? reclamation.dateEnvoi|date('d/m/Y H:i') : '-' }}</td>
-                    <td><span class="pill">{{ reclamation.statutLabel }}</span></td>
+                    <td><span class="{{ reclamation.statutClass }}">{{ reclamation.statutLabel }}</span></td>
                     <td class="action-row">
                         <a class="btn btn-secondary btn-small" href="{{ path('app_reclamation_admin_show', {'id': reclamation.id}) }}">Voir</a>
                         <a class="btn btn-secondary btn-small" href="{{ path('app_reclamation_admin_edit', {'id': reclamation.id}) }}">Traiter</a>

@@ -6,9 +6,8 @@
             {{ form_errors(form.type) }}
         </div>
         <div>
-            {{ form_label(form.statut) }}
-            {{ form_widget(form.statut) }}
-            {{ form_errors(form.statut) }}
+            <label>Statut actuel</label>
+            <input type="text" class="form-control" value="{{ reclamation.statutLabel }}" disabled>
         </div>
         <div>
             {{ form_label(form.nomClient) }}
@@ -20,12 +19,18 @@
             {{ form_widget(form.emailClient) }}
             {{ form_errors(form.emailClient) }}
         </div>
-        <div class="form-grid one-col">
+    </div>
+
+    <div class="form-grid one-col">
+        <div>
             {{ form_label(form.message) }}
             {{ form_widget(form.message) }}
             {{ form_errors(form.message) }}
         </div>
-        <div class="form-grid one-col">
+    </div>
+
+    <div class="form-grid one-col">
+        <div>
             {{ form_label(form.reponseAdmin) }}
             {{ form_widget(form.reponseAdmin) }}
             {{ form_errors(form.reponseAdmin) }}
@@ -33,7 +38,8 @@
     </div>
 
     <div class="form-actions">
-        <button class="btn btn-primary">{{ button_label|default('Enregistrer') }}</button>
+        <button type="submit" name="save_draft" value="1" class="btn btn-primary">Enregistrer brouillon</button>
+        <button type="submit" name="send_reply" value="1" class="btn btn-primary">Envoyer la reponse</button>
         <a class="btn btn-secondary" href="{{ path('app_reclamation_admin_index') }}">Retour</a>
     </div>
 {{ form_end(form) }}

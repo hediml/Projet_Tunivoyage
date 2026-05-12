@@ -1,0 +1,14 @@
+{% for reservation in reservations %}
+    <tr>
+        <td>{{ reservation.id }}</td>
+        <td>{{ reservation.destination ? reservation.destination.nom : 'N/A' }}</td>
+        <td>{{ reservation.dateReservation ? reservation.dateReservation|date('d/m/Y') : '-' }}</td>
+        <td>{{ reservation.participants }}</td>
+        <td>{{ reservation.terrain }}</td>
+        <td><span class="pill">{{ reservation.statutLabel }}</span></td>
+    </tr>
+{% else %}
+    <tr>
+        <td colspan="6" class="empty-cell">Vous n avez pas encore de reservations.</td>
+    </tr>
+{% endfor %}

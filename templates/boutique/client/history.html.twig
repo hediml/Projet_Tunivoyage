@@ -3,46 +3,51 @@
 {% block title %}Mes commandes boutique{% endblock %}
 
 {% block body %}
-    <div class="module-harmony module-boutique">
-        <section class="section-head">
-            <div>
-                <span class="eyebrow">Boutique</span>
-                <h1>Mes commandes</h1>
-            </div>
-            <a class="btn btn-secondary" href="{{ path('app_boutique_client_index') }}">Retour boutique</a>
-        </section>
-
-        <div class="card-grid">
-            {% for order in orders %}
-                <article class="trip-card">
-                    <div class="trip-body">
-                        <div class="pill-row">
-                            <span class="pill {{ order.statut == 'LIVREE' ? 'pill-status-success' : (order.statut == 'ANNULEE' ? 'pill-status-warning' : 'pill-status-read') }}">{{ order.statutLabel }}</span>
-                            <span class="pill pill-soft">{{ order.dateCommande ? order.dateCommande|date('d/m/Y H:i') : '-' }}</span>
-                        </div>
-                        <h3>{{ order.reference ?: 'CMD-' ~ order.id }}</h3>
-                        <p>{{ order.nom }} {{ order.prenom }} | {{ order.localisation }}</p>
-                        <div class="dashboard-list">
-                            {% for line in order.lignes %}
-                                <div>
-                                    <strong>{{ line.materiel ? line.materiel.nom : 'Produit' }}</strong>
-                                    <span>{{ line.quantite }} x {{ line.prixUnitaire|number_format(2, '.', ' ') }} DT</span>
-                                </div>
-                            {% else %}
-                                <div>Aucune ligne de commande.</div>
-                            {% endfor %}
-                        </div>
-                        <div class="meta-line">
-                            <strong>Total TTC:</strong> {{ order.montantTTC|number_format(2, '.', ' ') }} DT
-                        </div>
-                    </div>
-                </article>
-            {% else %}
-                <div class="empty-state">
-                    <h3>Aucune commande pour le moment</h3>
-                    <p>Visitez la boutique pour creer votre premiere commande.</p>
-                </div>
-            {% endfor %}
+    <section class="section-head">
+        <div>
+            <span class="eyebrow">Boutique</span>
+            <h1>Mes commandes</h1>
         </div>
+        <div class="action-row">
+            <a class="btn btn-soft" href="{{ path('app_boutique_client_cart') }}">Panier ({{ cart_count|default(0) }})</a>
+            <a class="btn btn-secondary" href="{{ path('app_boutique_client_index') }}">Retour boutique</a>
+        </div>
+    </section>
+
+    <div class="card-grid" data-live-module="commandes" data-live-target="commandes-list" id="commandes-list">
+        {% for order in orders %}
+            <article class="trip-card">
+                <div class="trip-body">
+                    <div class="pill-row">
+                        <span class="pill">{{ order.statutLabel }}</span>
+                        <span class="pill pill-soft">{{ order.dateCommande ? order.dateCommande|date('d/m/Y H:i') : '-' }}</span>
+                    </div>
+                    <h3>{{ order.reference ?: 'CMD-' ~ order.id }}</h3>
+                    <p>{{ order.nom }} {{ order.prenom }} | {{ order.localisation }}</p>
+                    <div class="dashboard-list">
+                        {% for line in order.lignes %}
+                            <div>
+                                <strong>{{ line.materiel ? line.materiel.nom : 'Produit' }}</strong>
+                                <span>{{ line.quantite }} x {{ line.prixUnitaire|number_format(2, '.', ' ') }} DT</span>
+                            </div>
+                        {% else %}
+                            <div>Aucune ligne de commande.</div>
+                        {% endfor %}
+                    </div>
+                    <div class="meta-line">
+                        <strong>Total TTC:</strong> {{ order.montantTTC|number_format(2, '.', ' ') }} DT
+                    </div>
+                    <div class="action-row" style="margin-top: 14px;">
+                        <a class="btn btn-secondary" href="{{ path('app_boutique_client_confirmation', {'id': order.id}) }}">Voir</a>
+                        <a class="btn btn-soft" href="{{ path('app_boutique_client_order_pdf', {'id': order.id}) }}">PDF</a>
+                    </div>
+                </div>
+            </article>
+        {% else %}
+            <div class="empty-state">
+                <h3>Aucune commande pour le moment</h3>
+                <p>Visitez la boutique pour creer votre premiere commande.</p>
+            </div>
+        {% endfor %}
     </div>
 {% endblock %}

@@ -1,0 +1,73 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Réservation #{{ reservation.id }}{% endblock %}
+
+{% block body %}
+<div style="max-width:700px; margin:0 auto;">
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:24px;">
+        <h1 style="margin:0;">Réservation <span style="color:#6b7280;">#{{ reservation.id }}</span></h1>
+        <div style="display:flex; gap:10px;">
+            <a href="{{ path('app_reservation_edit', {'id': reservation.id}) }}" class="btn btn-primary">Modifier</a>
+            <a href="{{ path('app_reservation_index') }}" class="btn btn-secondary">← Retour</a>
+        </div>
+    </div>
+
+    <div style="background:#fff; border:1px solid #e5e7eb; border-radius:10px; padding:24px;">
+        <table style="width:100%; border-collapse:collapse;">
+            {% macro row(label, value) %}
+                <tr>
+                    <td style="padding:10px 0; color:#6b7280; font-weight:500; width:180px;">{{ label }}</td>
+                    <td style="padding:10px 0; font-weight:600;">{{ value }}</td>
+                </tr>
+            {% endmacro %}
+
+            {{ _self.row('Client', reservation.nomClient) }}
+            {{ _self.row('Email', reservation.email) }}
+            {{ _self.row('Destination', reservation.destination?.nom ?? '—') }}
+            {{ _self.row('Date', reservation.dateReservation ? reservation.dateReservation|date('d/m/Y') : '—') }}
+            {{ _self.row('Participants', reservation.participants) }}
+            {{ _self.row('Terrain', reservation.terrain) }}
+            {{ _self.row('Difficulté', reservation.difficulte) }}
+            <tr>
+                <td style="padding:10px 0; color:#6b7280; font-weight:500;">Statut</td>
+                <td style="padding:10px 0;">
+                    {% set statut_styles = {
+                        'en_attente': 'background:#fef3c7; color:#92400e;',
+                        'validee':    'background:#d1fae5; color:#065f46;',
+                        'refusee':    'background:#fee2e2; color:#991b1b;'
+                    } %}
+                    <span style="padding:4px 12px; border-radius:999px; font-size:0.85rem; font-weight:600; {{ statut_styles[reservation.statut] ?? '' }}">
+                        {{ reservation.statutLabel }}
+                    </span>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    {# Actions de statut rapides #}
+    <div style="margin-top:20px; display:flex; gap:10px;">
+        {% if reservation.statut != 'validee' %}
+            <form method="post" action="{{ path('app_reservation_status', {'id': reservation.id, 'statut': 'validee'}) }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('status_reservation') }}">
+                <button type="submit" class="btn" style="background:#10b981; color:#fff; border:none; cursor:pointer;">✓ Valider la réservation</button>
+            </form>
+        {% endif %}
+        {% if reservation.statut != 'refusee' %}
+            <form method="post" action="{{ path('app_reservation_status', {'id': reservation.id, 'statut': 'refusee'}) }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('status_reservation') }}">
+                <button type="submit" class="btn btn-danger" style="border:none; cursor:pointer;">✗ Refuser la réservation</button>
+            </form>
+        {% endif %}
+    </div>
+
+    {# Suppression #}
+    <div style="margin-top:30px; padding-top:20px; border-top:1px solid #f3f4f6;">
+        <form method="post" action="{{ path('app_reservation_delete', {'id': reservation.id}) }}"
+              onsubmit="return confirm('Supprimer définitivement cette réservation ?');">
+            <input type="hidden" name="_method" value="DELETE">
+            <input type="hidden" name="_token" value="{{ csrf_token('delete_reservation') }}">
+            <button type="submit" class="btn btn-danger">Supprimer cette réservation</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

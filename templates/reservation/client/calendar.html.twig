@@ -1,0 +1,484 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Calendrier des réservations{% endblock %}
+
+{% block body %}
+<style>
+/* ── Wrapper ─────────────────────────────────────────── */
+.tv-cal-wrap {
+    background: var(--color-surface, #fff);
+    border-radius: 20px;
+    box-shadow: 0 8px 40px rgba(0,0,0,.10);
+    overflow: hidden;
+    font-family: 'Manrope', 'Sora', sans-serif;
+}
+
+/* ── Header ──────────────────────────────────────────── */
+.tv-cal-header {
+    background: linear-gradient(135deg, #0d6e6e 0%, #155a9c 100%);
+    padding: 24px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+.tv-cal-header-title {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.tv-cal-header-title small {
+    font-size: .72rem;
+    text-transform: uppercase;
+    letter-spacing: .12em;
+    color: rgba(255,255,255,.65);
+    font-weight: 600;
+}
+.tv-cal-header-title h2 {
+    margin: 0;
+    font-size: 1.45rem;
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: -.02em;
+    text-transform: capitalize;
+}
+.tv-cal-nav {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+.tv-cal-nav button {
+    background: rgba(255,255,255,.15);
+    border: 1.5px solid rgba(255,255,255,.25);
+    color: #fff;
+    padding: 8px 18px;
+    border-radius: 50px;
+    cursor: pointer;
+    font-size: .82rem;
+    font-weight: 700;
+    letter-spacing: .03em;
+    transition: background .2s, transform .15s;
+    white-space: nowrap;
+}
+.tv-cal-nav button:hover {
+    background: rgba(255,255,255,.30);
+    transform: translateY(-1px);
+}
+.tv-cal-nav button.today-btn {
+    background: rgba(255,255,255,.95);
+    color: #0d6e6e;
+    border-color: transparent;
+}
+.tv-cal-nav button.today-btn:hover {
+    background: #fff;
+}
+
+/* ── Legend ──────────────────────────────────────────── */
+.tv-cal-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 24px;
+    padding: 14px 28px;
+    background: rgba(13,110,110,.05);
+    border-bottom: 1px solid rgba(13,110,110,.10);
+}
+.tv-cal-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: .78rem;
+    font-weight: 600;
+    color: #444;
+}
+.tv-cal-legend-dot {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    box-shadow: 0 1px 4px rgba(0,0,0,.18);
+}
+
+/* ── Grid ────────────────────────────────────────────── */
+.tv-cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    border-left: 1px solid #eef0f3;
+    border-top: 1px solid #eef0f3;
+}
+.tv-cal-dow {
+    background: #f4f7f9;
+    padding: 10px 6px;
+    text-align: center;
+    font-size: .72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .09em;
+    color: #6b7280;
+    border-right: 1px solid #eef0f3;
+    border-bottom: 1px solid #eef0f3;
+}
+.tv-cal-day {
+    background: #fff;
+    min-height: 110px;
+    padding: 8px 7px 6px;
+    border-right: 1px solid #eef0f3;
+    border-bottom: 1px solid #eef0f3;
+    position: relative;
+    transition: background .18s;
+    vertical-align: top;
+}
+.tv-cal-day:hover {
+    background: #f8fbff;
+}
+.tv-cal-day.other-month {
+    background: #fafafa;
+}
+.tv-cal-day.other-month .tv-cal-day-num {
+    color: #ccc;
+}
+.tv-cal-day.today {
+    background: #f0faf7;
+}
+.tv-cal-day.today .tv-cal-day-num {
+    background: #0d6e6e;
+    color: #fff;
+    width: 26px;
+    height: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    font-weight: 800;
+}
+.tv-cal-day-num {
+    font-size: .8rem;
+    font-weight: 700;
+    color: #374151;
+    margin-bottom: 5px;
+    line-height: 1;
+}
+
+/* ── Events ──────────────────────────────────────────── */
+.tv-cal-event {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 7px;
+    margin: 2px 0;
+    border-radius: 6px;
+    font-size: .71rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity .15s, transform .15s, box-shadow .15s;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+    border-left: 3px solid transparent;
+    line-height: 1.4;
+    text-decoration: none;
+}
+.tv-cal-event:hover {
+    opacity: .88;
+    transform: translateY(-1px);
+    box-shadow: 0 3px 10px rgba(0,0,0,.18);
+}
+.tv-cal-event-icon {
+    font-size: .8rem;
+    flex-shrink: 0;
+}
+
+/* Validée */
+.tv-cal-event.ev-confirmed {
+    background: #d1fae5;
+    color: #065f46;
+    border-left-color: #059669;
+}
+/* En attente */
+.tv-cal-event.ev-pending {
+    background: #fff3cd;
+    color: #7c4b00;
+    border-left-color: #d97706;
+}
+/* Refusée / Annulée */
+.tv-cal-event.ev-cancelled {
+    background: #fee2e2;
+    color: #7f1d1d;
+    border-left-color: #dc2626;
+}
+/* En cours */
+.tv-cal-event.ev-inprogress {
+    background: #dbeafe;
+    color: #1e3a5f;
+    border-left-color: #2563eb;
+}
+/* Destination disponible */
+.tv-cal-event.ev-available {
+    background: #e0f2fe;
+    color: #0c4a6e;
+    border-left-color: #0ea5e9;
+    font-style: italic;
+}
+
+/* ── Tooltip ─────────────────────────────────────────── */
+#tv-tooltip {
+    position: fixed;
+    z-index: 9999;
+    pointer-events: none;
+    display: none;
+    background: #1e293b;
+    color: #f1f5f9;
+    border-radius: 12px;
+    padding: 12px 16px;
+    min-width: 200px;
+    max-width: 260px;
+    box-shadow: 0 12px 32px rgba(0,0,0,.28);
+    font-size: .8rem;
+    line-height: 1.6;
+    border: 1px solid rgba(255,255,255,.08);
+}
+#tv-tooltip.visible { display: block; }
+#tv-tooltip strong { font-size: .88rem; display: block; margin-bottom: 6px; color: #fff; }
+#tv-tooltip .tt-row { display: flex; gap: 6px; align-items: center; }
+#tv-tooltip .tt-label { color: #94a3b8; font-size: .72rem; }
+#tv-tooltip .tt-badge {
+    display: inline-block;
+    padding: 1px 8px;
+    border-radius: 99px;
+    font-size: .7rem;
+    font-weight: 700;
+}
+
+/* ── Footer ──────────────────────────────────────────── */
+.tv-cal-footer {
+    padding: 14px 28px;
+    background: #f9fafb;
+    border-top: 1px solid #eef0f3;
+    text-align: center;
+    font-size: .75rem;
+    color: #9ca3af;
+    letter-spacing: .05em;
+}
+
+@media (max-width: 768px) {
+    .tv-cal-event { font-size: .62rem; padding: 2px 4px; }
+    .tv-cal-day { min-height: 70px; padding: 4px; }
+    .tv-cal-header { padding: 16px; }
+    .tv-cal-legend { padding: 10px 16px; }
+}
+</style>
+<section class="section-head">
+    <div>
+        <span class="eyebrow">Mes réservations</span>
+        <h1>Calendrier des réservations</h1>
+    </div>
+    <a class="btn btn-secondary" href="{{ path('app_client_my_reservations') }}">← Retour aux réservations</a>
+</section>
+
+<div class="panel">
+<div class="tv-cal-wrap">
+
+    <!-- Header -->
+    <div class="tv-cal-header">
+        <div class="tv-cal-header-title">
+            <small>Mes réservations</small>
+            <h2 id="tv-cal-title">—</h2>
+        </div>
+        <div class="tv-cal-nav">
+            <button id="tv-prev">&#8592; Précédent</button>
+            <button id="tv-today" class="today-btn">Aujourd'hui</button>
+            <button id="tv-next">Suivant &#8594;</button>
+        </div>
+    </div>
+
+    <!-- Légende -->
+    <div class="tv-cal-legend">
+        <div class="tv-cal-legend-item"><div class="tv-cal-legend-dot" style="background:#059669;"></div> Validée</div>
+        <div class="tv-cal-legend-item"><div class="tv-cal-legend-dot" style="background:#d97706;"></div> En attente</div>
+        <div class="tv-cal-legend-item"><div class="tv-cal-legend-dot" style="background:#dc2626;"></div> Refusée / Annulée</div>
+        <div class="tv-cal-legend-item"><div class="tv-cal-legend-dot" style="background:#2563eb;"></div> En cours</div>
+        <div class="tv-cal-legend-item"><div class="tv-cal-legend-dot" style="background:#0ea5e9;"></div> Destination disponible</div>
+    </div>
+
+    <!-- Grille -->
+    <div id="tv-cal-container"></div>
+
+    <!-- Footer -->
+    <div class="tv-cal-footer">TuniVoyage · Calendrier interactif des réservations</div>
+</div>
+</div>
+
+<!-- Tooltip global -->
+<div id="tv-tooltip"></div>
+
+<script>
+(function () {
+    const STATUS_CFG = {
+        validee:    { cls: 'ev-confirmed',  icon: '✓', label: 'Validée',               badge: '#d1fae5', badgeText: '#065f46' },
+        confirmee:  { cls: 'ev-confirmed',  icon: '✓', label: 'Validée',               badge: '#d1fae5', badgeText: '#065f46' },
+        en_attente: { cls: 'ev-pending',    icon: '⏳', label: 'En attente',            badge: '#fff3cd', badgeText: '#7c4b00' },
+        annulee:    { cls: 'ev-cancelled',  icon: '✕', label: 'Annulée',               badge: '#fee2e2', badgeText: '#7f1d1d' },
+        refusee:    { cls: 'ev-cancelled',  icon: '✕', label: 'Refusée',               badge: '#fee2e2', badgeText: '#7f1d1d' },
+        en_cours:   { cls: 'ev-inprogress', icon: '▶', label: 'En cours',              badge: '#dbeafe', badgeText: '#1e3a5f' },
+        available:  { cls: 'ev-available',  icon: '📍', label: 'Destination disponible', badge: '#e0f2fe', badgeText: '#0c4a6e' },
+    };
+
+    const DEFAULT_CFG = { cls: '', icon: '●', label: 'Inconnu', badge: '#f1f5f9', badgeText: '#334155' };
+
+    function cfg(status) { return STATUS_CFG[status] || DEFAULT_CFG; }
+
+    const events = {{ events|json_encode|raw }};
+    const today  = '{{ today }}';
+
+    // Debug: afficher les événements dans la console
+    console.log('Events data:', events);
+    console.log('Today:', today);
+    console.log('Current month/year:', {{ currentMonth }}, {{ currentYear }});
+
+    let current = new Date({{ currentYear }}, {{ currentMonth }} - 1, 1);
+
+    const container = document.getElementById('tv-cal-container');
+    const tooltip   = document.getElementById('tv-tooltip');
+    const titleEl   = document.getElementById('tv-cal-title');
+
+    function dateStr(d) {
+        const year = d.getFullYear();
+        const month = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return year + '-' + month + '-' + day;
+    }
+
+    function eventsFor(d) {
+        const targetDate = dateStr(d);
+        return events.filter(e => {
+            // Vérifier si l'événement correspond à la date
+            return e.start === targetDate || e.end === targetDate;
+        });
+    }
+
+    function render() {
+        const year  = current.getFullYear();
+        const month = current.getMonth();
+
+        titleEl.textContent = new Intl.DateTimeFormat('fr-FR', { year: 'numeric', month: 'long' }).format(current);
+
+        // Start on Monday
+        const firstDay = new Date(year, month, 1);
+        let startDay = firstDay.getDay(); // 0=sun
+        startDay = (startDay === 0) ? 6 : startDay - 1;
+        const startDate = new Date(firstDay);
+        startDate.setDate(startDate.getDate() - startDay);
+
+        console.log('Calendar rendering for:', year, month + 1);
+        console.log('Start day:', startDay, 'Start date:', startDate);
+
+        const DAYS = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
+
+        let html = '<div class="tv-cal-grid">';
+        DAYS.forEach(d => { html += '<div class="tv-cal-dow">' + d + '</div>'; });
+
+        const cur = new Date(startDate);
+        for (let i = 0; i < 42; i++) {
+            const isCurrentMonth = cur.getMonth() === month;
+            const isToday        = dateStr(cur) === today;
+            const dayEvts        = eventsFor(cur);
+            const currentDateStr = dateStr(cur);
+
+            // Debug pour chaque jour
+            if (i < 10 || dayEvts.length > 0) {
+                console.log('Day', currentDateStr, 'Events:', dayEvts.length, 'Current month:', isCurrentMonth, 'Today:', isToday);
+            }
+
+            html += '<div class="tv-cal-day' + (isCurrentMonth ? '' : ' other-month') + (isToday ? ' today' : '') + '" data-date="' + currentDateStr + '">';
+            html += '<div class="tv-cal-day-num">' + cur.getDate() + '</div>';
+
+            dayEvts.forEach(ev => {
+                const c    = cfg(ev.status);
+                const safe = function(v) {
+                    return String(v ?? '')
+                        .replace(/&/g, '&amp;')
+                        .replace(/</g, '&lt;')
+                        .replace(/>/g, '&gt;')
+                        .replace(/"/g, '&quot;')
+                        .replace(/'/g, '&#39;');
+                };
+
+                const hasLink = ev.type === 'available' && !!ev.url;
+                const tag = hasLink ? 'a' : 'div';
+                const href = hasLink ? ' href="' + safe(ev.url) + '"' : '';
+
+                html += '<' + tag + ' class="tv-cal-event ' + c.cls + '"' + href +
+                    ' data-title="' + safe(ev.title) + '"' +
+                    ' data-status="' + safe(ev.status) + '"' +
+                    ' data-dest="' + safe(ev.destination) + '"' +
+                    ' data-participants="' + safe(ev.participants) + '"' +
+                    ' data-type="' + safe(ev.type) + '">' +
+                    '<span class="tv-cal-event-icon">' + c.icon + '</span>' +
+                    '<span>' + safe(ev.title) + '</span>' +
+                    '</' + tag + '>';
+            });
+
+            html += '</div>';
+            cur.setDate(cur.getDate() + 1);
+        }
+        html += '</div>';
+        container.innerHTML = html;
+        
+        console.log('Calendar rendered successfully');
+    }
+
+    // Navigation
+    document.getElementById('tv-prev').addEventListener('click', () => {
+        current.setMonth(current.getMonth() - 1);
+        render();
+    });
+    document.getElementById('tv-next').addEventListener('click', () => {
+        current.setMonth(current.getMonth() + 1);
+        render();
+    });
+    document.getElementById('tv-today').addEventListener('click', () => {
+        current = new Date();
+        current.setDate(1);
+        render();
+    });
+
+    // Tooltip
+    container.addEventListener('mousemove', (e) => {
+        const el = e.target.closest('.tv-cal-event');
+        if (!el) { tooltip.classList.remove('visible'); return; }
+
+        const c    = cfg(el.dataset.status);
+        const dest = el.dataset.dest && el.dataset.dest !== 'undefined' && el.dataset.dest !== 'null' ? el.dataset.dest : '—';
+        const part = el.dataset.participants && el.dataset.participants !== 'undefined' ? el.dataset.participants : '—';
+        const isAvail = el.dataset.type === 'available';
+
+        tooltip.innerHTML = `
+            <strong>${el.dataset.title}</strong>
+            <div class="tt-row">
+                <span class="tt-label">Statut</span>
+                <span class="tt-badge" style="background:${c.badge};color:${c.badgeText}">${c.label}</span>
+            </div>
+            ${!isAvail ? `
+            <div class="tt-row"><span class="tt-label">Destination</span><span>${dest}</span></div>
+            <div class="tt-row"><span class="tt-label">Participants</span><span>${part}</span></div>` : ''}
+        `;
+
+        const margin = 14;
+        let x = e.clientX + margin;
+        let y = e.clientY + margin;
+        // Keep inside viewport
+        if (x + 270 > window.innerWidth)  x = e.clientX - 270 - margin;
+        if (y + 160 > window.innerHeight) y = e.clientY - 160 - margin;
+
+        tooltip.style.left = x + 'px';
+        tooltip.style.top  = y + 'px';
+        tooltip.classList.add('visible');
+    });
+
+    container.addEventListener('mouseleave', () => tooltip.classList.remove('visible'));
+
+    render();
+})();
+</script>
+{% endblock %}

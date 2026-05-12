@@ -3,131 +3,383 @@
 {% block title %}{{ destination.nom }}{% endblock %}
 
 {% block body %}
-    <header class="hero-greeting" style="margin-bottom: 32px;">
-        <span class="espace-label">{{ destination.typeDestination ? destination.typeDestination.nom : 'Destination' }}</span>
-        <h1>{{ destination.nom }}</h1>
-        <div style="margin-top: 16px; display: flex; gap: 12px; align-items: center;">
-            <a class="btn-secondary-harmony btn-harmony" href="{{ path('app_client_destination_index') }}">Retour</a>
-            {% include 'client/_favorite_button.html.twig' with {
-                destination: destination,
-                is_favorite: is_favorite|default(false),
-                redirect_to: app.request.uri,
-                inline: true
-            } %}
-            {% if app.user %}
-                <a class="btn-primary-harmony btn-harmony" href="{{ path('app_client_reservation_new', {'destination': destination.id}) }}">Réserver maintenant</a>
+    {% set is_authenticated = legacy_auth.isAuthenticated() %}
+    {% set login_url = legacy_auth.getLoginUrl(app.request.requestUri) %}
+    <section class="section-head">
+        <div>
+            <span class="eyebrow">{{ destination.typeDestination ? destination.typeDestination.nom : 'Sans type' }}</span>
+            <h1>{{ destination.nom }}</h1>
+        </div>
+        <div class="action-row">
+            <a class="btn btn-secondary" href="{{ path('app_client_destination_index') }}">Retour</a>
+            {% if is_authenticated %}
+                <button class="btn btn-secondary btn-small {{ is_favorite ? 'is-favorite-active' : '' }}"
+                        type="button"
+                        data-url="{{ path('app_client_destination_favorite_toggle', {'id': destination.id}) }}"
+                        data-id="{{ destination.id }}"
+                        data-favorite-button
+                        aria-pressed="{{ is_favorite ? 'true' : 'false' }}">
+                    {{ is_favorite ? 'Retirer des favoris' : 'Ajouter aux favoris' }}
+                </button>
+                <a class="btn btn-primary" href="{{ path('app_client_reservation_new', {'destination': destination.id}) }}">Reserver</a>
             {% else %}
-                <a class="btn-primary-harmony btn-harmony" href="{{ path('app_login') }}">Connexion pour réserver</a>
+                <a class="btn btn-primary" href="{{ login_url }}">Connexion</a>
             {% endif %}
         </div>
-    </header>
+    </section>
 
-    <div class="panel-harmony" style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 48px; padding: 48px;">
+    <div class="hero">
         <div>
-            <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px;">
-                <span class="pill-harmony">{{ destination.region }}</span>
-                <span class="pill-harmony pill-harmony-accent">{{ destination.difficulte }}</span>
-                <span class="pill-harmony">{{ destination.statut }}</span>
-                <span class="pill-harmony">⭐ {{ destination.note is not null ? destination.note ~ '/5' : 'Sans avis' }}</span>
+            <div class="pill-row">
+                <span class="pill">{{ destination.region }}</span>
+                <span class="pill pill-soft">{{ destination.difficulte }}</span>
+                <span class="pill pill-soft">{{ destination.statut }}</span>
+                <span class="pill pill-soft">{{ destination.note is not null ? destination.note ~ '/5' : 'Sans avis' }}</span>
             </div>
-            <p style="font-size: 1.1rem; line-height: 1.8; color: var(--text-main); margin-bottom: 32px;">{{ destination.description }}</p>
-            
-            <div class="form-grid-harmony" style="grid-template-columns: 1fr 1fr; gap: 24px; border-top: 1px solid rgba(0,0,0,0.05); padding-top: 32px;">
-                <div class="form-group-harmony">
-                    <label>Ville</label>
-                    <div style="font-weight: 700; color: var(--primary-teal);">📍 {{ destination.ville }}</div>
-                </div>
-                <div class="form-group-harmony">
-                    <label>Adresse</label>
-                    <div style="font-weight: 700; color: var(--primary-teal);">🏢 {{ destination.adresse }}</div>
-                </div>
-                <div class="form-group-harmony">
-                    <label>Date du voyage</label>
-                    <div style="font-weight: 700; color: var(--primary-teal);">📅 {{ destination.dateVoyage ? destination.dateVoyage|date('d/m/Y H:i') : 'À définir' }}</div>
-                </div>
-                <div class="form-group-harmony">
-                    <label>Durée</label>
-                    <div style="font-weight: 700; color: var(--primary-teal);">⏳ {{ destination.duree }}</div>
-                </div>
+            <p>{{ destination.description }}</p>
+            <div class="form-grid">
+                <div><strong>Ville:</strong> {{ destination.ville }}</div>
+                <div><strong>Adresse:</strong> {{ destination.adresse }}</div>
+                <div><strong>Date:</strong> {{ destination.dateVoyage ? destination.dateVoyage|date('d/m/Y H:i') : 'A definir' }}</div>
+                <div><strong>Duree:</strong> {{ destination.duree }}</div>
+                <div><strong>Note:</strong> {{ destination.note is not null ? destination.note : 'Non notee' }}</div>
             </div>
         </div>
-        <div class="trip-image-harmony" style="height: 100%; border-radius: var(--radius-md); box-shadow: var(--shadow-medium);">
+        <div class="trip-image">
             {% if destination.image %}
-                <img src="{{ destination.image starts with 'http' ? destination.image : asset(destination.image|trim('/')) }}" alt="{{ destination.nom }}">
+                {% set imagePath = media_resolver.publicUrl(destination.image, 'destinations') %}
+                <img src="{{ imagePath }}" alt="{{ destination.nom }}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                <div class="trip-placeholder" style="display:none;">TuniVoyage</div>
             {% else %}
-                <div style="height: 100%; display: flex; align-items: center; justify-content: center; background: var(--bg-creme); color: var(--primary-teal); font-weight: 800; font-size: 2rem;">TuniVoyage</div>
+                <div class="trip-placeholder">TuniVoyage</div>
             {% endif %}
         </div>
     </div>
 
-    <section style="margin-top: 64px;">
-        <header style="margin-bottom: 32px;">
-            <span class="espace-label">Avis clients</span>
-            <h2 style="color: var(--primary-teal); font-weight: 800; margin-top: 8px;">Notes et commentaires</h2>
-        </header>
-
-        <div style="display: grid; grid-template-columns: 300px 1fr; gap: 32px; margin-bottom: 48px;">
-            <article class="panel-harmony" style="text-align: center; display: flex; flex-direction: column; justify-content: center;">
-                <h3 style="margin-top: 0; font-size: 0.9rem; text-transform: uppercase; color: var(--text-muted);">Moyenne générale</h3>
-                <div style="font-size: 4rem; font-weight: 800; color: var(--primary-teal); margin: 12px 0;">
-                    {{ destination.note is not null ? destination.note : '--' }}<span style="font-size: 1.5rem; color: var(--text-muted);">/5</span>
-                </div>
-                <span class="pill-harmony" style="margin: 0 auto;">{{ avis_list|length }} avis vérifiés</span>
-            </article>
-
-            <article class="panel-harmony">
-                <h3 style="margin-top: 0; color: var(--primary-teal); font-weight: 800;">Laisser un avis</h3>
-                {% if app.user and can_review %}
-                    {{ form_start(avis_form) }}
-                        <div style="display: flex; gap: 16px; margin-bottom: 24px;">
-                            {% for child in avis_form.note %}
-                                <label style="cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px; border: 1px solid rgba(0,0,0,0.05); border-radius: var(--radius-sm); transition: all 0.2s ease;" onmouseover="this.style.background='var(--bg-creme)'" onmouseout="this.style.background='white'">
-                                    {{ form_widget(child) }}
-                                    <span style="font-size: 0.8rem; font-weight: 700; color: var(--primary-teal);">{{ child.vars.label }} ⭐</span>
-                                </label>
-                            {% endfor %}
-                        </div>
-                        <div class="form-group-harmony">
-                            {{ form_label(avis_form.commentaire, "Votre commentaire") }}
-                            {{ form_widget(avis_form.commentaire, {'attr': {'class': 'input-harmony', 'rows': 4, 'placeholder': 'Partagez votre expérience...'}}) }}
-                        </div>
-                        <div style="margin-top: 24px;">
-                            <button class="btn-primary-harmony btn-harmony" type="submit">Publier mon avis</button>
-                        </div>
-                    {{ form_end(avis_form) }}
-                {% else %}
-                    <div class="empty-state-harmony" style="padding: 32px;">
-                        <p style="margin: 0; color: var(--text-muted);">Connectez-vous pour partager votre expérience sur cette destination.</p>
-                    </div>
-                {% endif %}
-            </article>
-        </div>
-
-        <div class="card-grid-harmony">
-            {% for avis in avis_list %}
-                <article class="trip-card-harmony" style="background: var(--glass-bg);">
-                    <div class="trip-body-harmony">
-                        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
-                            <div style="display: flex; align-items: center; gap: 12px;">
-                                <div style="width: 32px; height: 32px; background: var(--primary-teal); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.8rem;">
-                                    {{ avis.user.username|slice(0,1)|upper }}
-                                </div>
-                                <strong style="color: var(--primary-teal);">{{ avis.user.username }}</strong>
-                            </div>
-                            <span class="pill-harmony pill-harmony-accent">⭐ {{ avis.note }}/5</span>
-                        </div>
-                        <p style="font-style: italic; color: var(--text-main);">"{{ avis.commentaire ?: 'L\'utilisateur n\'a pas laissé de commentaire détaillé.' }}"</p>
-                        <div style="margin-top: 12px; font-size: 0.75rem; color: var(--text-muted); text-align: right;">
-                            Publié le {{ avis.createdAt ? avis.createdAt|date('d/m/Y') : '-' }}
-                        </div>
-                    </div>
-                </article>
-            {% else %}
-                <div class="empty-state-harmony" style="grid-column: 1 / -1;">
-                    <h3 style="color: var(--primary-teal); margin-bottom: 8px;">Aucun avis pour le moment</h3>
-                    <p style="color: var(--text-muted);">Soyez le premier à partager votre expérience !</p>
-                </div>
-            {% endfor %}
+    <section class="section-head">
+        <div>
+            <span class="eyebrow">Infos en direct</span>
+            <h2>Meteo et localisation</h2>
         </div>
     </section>
+
+    <div class="dashboard-grid">
+        <article class="panel live-panel">
+            <div class="live-panel__header">
+                <h3>Meteo actuelle</h3>
+                <button type="button" class="btn btn-secondary btn-small" id="weather-refresh-button">Actualiser</button>
+            </div>
+            <div id="weather-widget" class="weather-widget" data-weather-url="{{ path('app_client_destination_weather', {'id': destination.id}) }}">
+                <p class="weather-widget__status">Chargement de la meteo...</p>
+            </div>
+        </article>
+
+        <article class="panel live-panel">
+            <div class="live-panel__header">
+                <h3>Carte interactive</h3>
+            </div>
+            <div class="form-grid">
+                <div>
+                    <input type="text" id="map-search-input" value="{{ destination.adresse }}, {{ destination.ville }}, {{ destination.region }}" placeholder="Rechercher un lieu ou une adresse">
+                </div>
+                <div>
+                    <button type="button" class="btn btn-primary btn-small" id="map-search-button">Rechercher</button>
+                </div>
+            </div>
+            <div id="destination-map"
+                 class="destination-map"
+                 data-location-query="{{ destination.adresse }}, {{ destination.ville }}, {{ destination.region }}, Tunisie"
+                 data-destination-name="{{ destination.nom }}"
+                 data-destination-city="{{ destination.ville }}"
+                 data-destination-region="{{ destination.region }}"></div>
+            <p class="map-status" id="map-status">Recherche de la localisation...</p>
+        </article>
+    </div>
+
+    <div class="dashboard-grid" style="margin-top: 2rem;">
+        <article class="panel live-panel">
+            <div class="live-panel__header">
+                <h3>Informations culturelles</h3>
+                <button type="button" class="btn btn-primary btn-small" id="culture-refresh-button">Charger les infos</button>
+            </div>
+            <div id="culture-widget" class="weather-widget culture-widget" data-culture-url="{{ path('app_client_destination_culture', {'id': destination.id}) }}">
+                <p class="weather-widget__status">Découvrez l'histoire, les traditions et les anecdotes de {{ destination.nom }}.</p>
+            </div>
+        </article>
+    </div>
+
+    <section class="section-head">
+        <div>
+            <span class="eyebrow">Avis clients</span>
+            <h2>Notes et commentaires</h2>
+        </div>
+    </section>
+
+    <div class="dashboard-grid">
+        <article class="panel">
+            <h3>Moyenne</h3>
+            <div class="rating-summary">
+                <strong>{{ destination.note is not null ? destination.note ~ '/5' : '--' }}</strong>
+                <span>{{ avis_list|length }} avis</span>
+            </div>
+        </article>
+
+        <article class="panel">
+            <h3>Laisser un avis</h3>
+            {% if is_authenticated and can_review %}
+                {{ form_start(avis_form, {'attr': {'class': 'entity-form'}}) }}
+                    <div class="rating-choice-row">
+                        {% for child in avis_form.note %}
+                            <label class="star-option">
+                                {{ form_widget(child) }}
+                                <span>{{ child.vars.label }} / 5</span>
+                            </label>
+                        {% endfor %}
+                    </div>
+                    {{ form_errors(avis_form.note) }}
+                    <div class="form-grid one-col">
+                        <div>
+                            {{ form_label(avis_form.commentaire) }}
+                            {{ form_widget(avis_form.commentaire) }}
+                            {{ form_errors(avis_form.commentaire) }}
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button class="btn btn-primary" type="submit">Enregistrer mon avis</button>
+                    </div>
+                {{ form_end(avis_form) }}
+            {% else %}
+                <p>Connectez-vous pour ajouter votre note et votre commentaire.</p>
+            {% endif %}
+        </article>
+    </div>
+
+    <div class="card-grid">
+        {% for avis in avis_list %}
+            <article class="trip-card">
+                <div class="trip-body">
+                    <div class="pill-row">
+                        <span class="pill">{{ avis.user.username }}</span>
+                        <span class="pill pill-soft">{{ avis.note }}/5</span>
+                        <span class="pill pill-soft">{{ avis.createdAt ? avis.createdAt|date('d/m/Y') : '-' }}</span>
+                    </div>
+                    <p>{{ avis.commentaire ?: 'Aucun commentaire detaille.' }}</p>
+                </div>
+            </article>
+        {% else %}
+            <article class="empty-state">
+                <h3>Aucun avis pour le moment</h3>
+                <p>Soyez le premier client a partager votre experience.</p>
+            </article>
+        {% endfor %}
+    </div>
+{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    <script>
+        (() => {
+            const weatherWidget = document.getElementById('weather-widget');
+            const weatherRefreshButton = document.getElementById('weather-refresh-button');
+            const mapElement = document.getElementById('destination-map');
+            const mapSearchInput = document.getElementById('map-search-input');
+            const mapSearchButton = document.getElementById('map-search-button');
+            const mapStatus = document.getElementById('map-status');
+            const favoriteButton = document.querySelector('[data-favorite-button]');
+            let map = null;
+            let markerLayer = null;
+
+            const renderWeather = (payload) => {
+                if (!weatherWidget) {
+                    return;
+                }
+
+                const weather = payload.weather;
+                const location = payload.location;
+                weatherWidget.innerHTML = `
+                    <div class="weather-widget__top">
+                        <div>
+                            <strong>${weather.temperature ?? '--'}&deg;C</strong>
+                            <span>${weather.description ?? 'Conditions variables'}</span>
+                        </div>
+                        <div class="weather-widget__mini">Aujourd'hui</div>
+                    </div>
+                    <div class="weather-widget__grid">
+                        <div><span>Humidite</span><strong>${weather.humidity ?? '--'}%</strong></div>
+                        <div><span>Vent</span><strong>${weather.wind ?? '--'} km/h</strong></div>
+                        <div><span>Min</span><strong>${weather.min ?? '--'}&deg;C</strong></div>
+                        <div><span>Max</span><strong>${weather.max ?? '--'}&deg;C</strong></div>
+                    </div>
+                    <p class="weather-widget__location">${location.label}</p>
+                `;
+
+                updateMapView({
+                    latitude: location.latitude,
+                    longitude: location.longitude,
+                    label: location.label
+                }, true);
+            };
+
+            const loadWeather = async () => {
+                if (!weatherWidget) {
+                    return;
+                }
+
+                weatherWidget.innerHTML = '<p class="weather-widget__status">Chargement de la meteo...</p>';
+
+                try {
+                    const response = await fetch(weatherWidget.dataset.weatherUrl, {
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                    });
+                    const payload = await response.json();
+
+                    if (!response.ok) {
+                        throw new Error(payload.error || 'weather_error');
+                    }
+
+                    renderWeather(payload);
+                } catch (error) {
+                    weatherWidget.innerHTML = '<p class="weather-widget__status">Meteo indisponible pour le moment.</p>';
+                }
+            };
+
+            favoriteButton?.addEventListener('click', async () => {
+                try {
+                    const response = await fetch(favoriteButton.dataset.url, {
+                        method: 'POST',
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                    });
+                    const payload = await response.json();
+
+                    if (!response.ok || !payload.success) {
+                        throw new Error(payload.error || 'favorite_error');
+                    }
+
+                    const active = payload.action === 'added';
+                    favoriteButton.classList.toggle('is-favorite-active', active);
+                    favoriteButton.setAttribute('aria-pressed', active ? 'true' : 'false');
+                    favoriteButton.textContent = active ? 'Retirer des favoris' : 'Ajouter aux favoris';
+                } catch (error) {
+                    window.alert('Impossible de mettre a jour les favoris pour le moment.');
+                }
+            });
+
+            if (!mapElement || typeof L === 'undefined') {
+                weatherRefreshButton?.addEventListener('click', loadWeather);
+                loadWeather();
+                return;
+            }
+
+            map = L.map(mapElement, {
+                zoomControl: true,
+                scrollWheelZoom: true
+            }).setView([36.8065, 10.1815], 6);
+
+            markerLayer = L.layerGroup().addTo(map);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19,
+                attribution: '&copy; OpenStreetMap'
+            }).addTo(map);
+
+            L.control.scale({ imperial: false }).addTo(map);
+
+            const updateMapView = (result, focusOnCity = false) => {
+                if (!map || !markerLayer || !result) {
+                    return;
+                }
+
+                markerLayer.clearLayers();
+                const marker = L.marker([result.latitude, result.longitude]).addTo(markerLayer);
+                const popupLabel = result.label || `${mapElement.dataset.destinationName}, ${mapElement.dataset.destinationCity}`;
+
+                marker.bindPopup(`
+                    <strong>${mapElement.dataset.destinationName || 'Destination'}</strong><br>
+                    <span>${popupLabel}</span>
+                `).openPopup();
+
+                const zoomLevel = focusOnCity ? 13 : 11;
+                map.flyTo([result.latitude, result.longitude], zoomLevel, {
+                    animate: true,
+                    duration: 1.2
+                });
+                window.setTimeout(() => map.invalidateSize(), 250);
+                mapStatus.textContent = popupLabel;
+            };
+
+            const searchLocation = async (query) => {
+                mapStatus.textContent = 'Recherche en cours...';
+
+                try {
+                    const response = await fetch(`{{ path('app_location_search') }}?q=${encodeURIComponent(query)}`, {
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                    });
+                    const payload = await response.json();
+                    const result = payload.results?.[0];
+
+                    if (!result) {
+                        throw new Error('location_not_found');
+                    }
+
+                    updateMapView(result);
+                } catch (error) {
+                    mapStatus.textContent = 'Impossible de trouver ce lieu.';
+                }
+            };
+
+            mapSearchButton?.addEventListener('click', () => {
+                searchLocation(mapSearchInput?.value || mapElement.dataset.locationQuery || '');
+            });
+
+            mapSearchInput?.addEventListener('keydown', (event) => {
+                if (event.key === 'Enter') {
+                    event.preventDefault();
+                    searchLocation(mapSearchInput.value);
+                }
+            });
+
+            window.setTimeout(() => map.invalidateSize(), 100);
+            searchLocation(`${mapElement.dataset.destinationCity || ''}, ${mapElement.dataset.destinationRegion || ''}, Tunisie`);
+            const cultureWidget = document.getElementById('culture-widget');
+            const cultureRefreshButton = document.getElementById('culture-refresh-button');
+
+            const loadCulture = async () => {
+                if (!cultureWidget) return;
+                cultureWidget.innerHTML = '<p class="weather-widget__status">Consultation de l\'assistant culturel...</p>';
+                try {
+                    const response = await fetch(cultureWidget.dataset.cultureUrl, {
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                    });
+                    const payload = await response.json();
+                    
+                    let html = `<p style="line-height: 1.6; font-size: 0.95rem; color: var(--eco-stone);">${payload.info}</p>`;
+                    
+                    if (payload.source) {
+                        html += `
+                            <div style="display: flex; justify-content: flex-end; align-items: center; gap: 12px; margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(26, 77, 62, 0.08);">
+                                <span style="font-size: 0.75rem; opacity: 0.7;">Source: ${payload.source}</span>
+                                ${payload.source.toLowerCase().includes('wikipedia') ? 
+                                    `<a href="https://fr.wikipedia.org/wiki/${encodeURIComponent('{{ destination.nom }}')}" target="_blank" class="btn btn-secondary btn-small" style="background: #e7f3ef; color: #1a4d3e; border: 1px solid #c9e2d9;">Wikipedia</a>` : 
+                                    ''
+                                }
+                            </div>
+                        `;
+                    }
+                    
+                    cultureWidget.innerHTML = html;
+                } catch (error) {
+                    cultureWidget.innerHTML = '<p class="weather-widget__status">Infos culturelles indisponibles.</p>';
+                }
+            };
+
+            cultureRefreshButton?.addEventListener('click', loadCulture);
+            weatherRefreshButton?.addEventListener('click', loadWeather);
+            loadWeather();
+        })();
+    </script>
 {% endblock %}

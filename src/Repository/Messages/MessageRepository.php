@@ -104,7 +104,7 @@ WHERE (
     (m.sender_id = :otherUserId AND m.receiver_id = :currentUserId)
 )
 {$afterClause}
-ORDER BY m.created_at ASC, m.id_message ASC
+ORDER BY m.id_message ASC
 SQL;
 
         $params = [
@@ -219,7 +219,7 @@ WHERE
     (m.sender_id = :userAId AND m.receiver_id = :userBId)
     OR
     (m.sender_id = :userBId AND m.receiver_id = :userAId)
-ORDER BY m.created_at ASC, m.id_message ASC
+ORDER BY m.id_message ASC
 SQL;
 
         return $this->connection()->fetchAllAssociative($sql, [
@@ -247,6 +247,19 @@ SQL;
                 'currentUserId' => ParameterType::INTEGER,
                 'otherUserId' => ParameterType::INTEGER,
             ]
+        );
+    }
+
+    public function countUnreadForUser(int $userId): int
+    {
+        if ($userId <= 0) {
+            return 0;
+        }
+
+        return (int) $this->connection()->fetchOne(
+            'SELECT COUNT(*) FROM messages WHERE receiver_id = :userId AND is_read = 0',
+            ['userId' => $userId],
+            ['userId' => ParameterType::INTEGER]
         );
     }
 

@@ -10,7 +10,7 @@ use App\Entity\Utilisateur\User;
 use App\Repository\Forum\CommentRepository;
 use App\Repository\Forum\PostRepository;
 use App\Repository\Forum\RatingRepository;
-use App\Repository\UserRepository;
+use App\Repository\Utilisateur\UserRepository;
 use App\Service\Messages\MessagingService;
 use App\Service\Shared\MediaPathResolver;
 use App\Service\Shared\SocialUploadStorage;
@@ -630,5 +630,41 @@ class ForumService
         return str_starts_with($path, 'http')
             ? $path
             : $this->mediaPathResolver->publicUrl($path, 'profiles');
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    public function buildAdminPosts(): array
+    {
+        $posts = $this->postRepository->findBy([], ['createdAt' => 'DESC']);
+        
+        return array_map(function (Post $post): array {
+            return [
+                'id' => (int) $post->getId(),
+                'content' => $post->getContent(),
+                'username' => $post->getUser()?->getUsername() ?: 'Inconnu',
+                'created_at' => $post->getCreatedAt(),
+                'image_path' => $post->getImagePath(),
+            ];
+        }, $posts);
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    public function buildAdminComments(): array
+    {
+        $comments = $this->commentRepository->findBy([], ['createdAt' => 'DESC']);
+
+        return array_map(function (Comment $comment): array {
+            return [
+                'id' => (int) $comment->getId(),
+                'content' => $comment->getContent(),
+                'username' => $comment->getUser()?->getUsername() ?: 'Inconnu',
+                'created_at' => $comment->getCreatedAt(),
+                'post_id' => $comment->getPost()?->getId(),
+            ];
+        }, $comments);
     }
 }

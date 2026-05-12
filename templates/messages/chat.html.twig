@@ -4,6 +4,7 @@
 
 {% block extra_stylesheets %}
     {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('assets/css/harmony.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}?v={{ "now"|date("U") }}">
     <link rel="stylesheet" href="{{ asset('assets/css/messenger.css') }}?v={{ "now"|date("U") }}">
     <style>
@@ -167,7 +168,7 @@
                                                 data-voice-label="{{ (message.is_voice ? 'Message vocal' : (message.file_name ?: 'Audio'))|e('html_attr') }}"
                                             >
                                                 <audio preload="metadata" class="tv-voice-note-audio">
-                                                    <source src="{{ message.file_url }}" type="{{ message.file_type|default('audio/webm') }}">
+                                                    <source src="{{ message.file_url }}">
                                                 </audio>
                                                 <button type="button" class="tv-voice-note-control" data-voice-toggle aria-label="Lire le message vocal">
                                                     <span class="tv-voice-note-play-icon"></span>
@@ -221,7 +222,7 @@
 
                 <!-- Zone saisie avec Preview du fichier -->
                 <div class="tv-composer">
-                    <form id="message-form" action="{{ path('app_messages_send_ajax', {'id': other_user.id}) }}" method="POST" enctype="multipart/form-data" class="tv-composer-form">
+                    <form id="chat-form" action="{{ path('app_messages_send_ajax', {'id': other_user.id}) }}" method="POST" enctype="multipart/form-data" class="tv-composer-form">
                         <input type="hidden" name="_token" value="{{ csrf_token('send_message') }}">
 
                         <div class="tv-composer-left">
@@ -285,7 +286,7 @@
         // ====================== VOICE RECORDING ======================
         let mediaRecorder, audioChunks = [], isRecording = false;
         const recordBtn = document.getElementById('voice-record-btn');
-        const form = document.getElementById('message-form');
+        const form = document.getElementById('chat-form');
         const translateLastSenderBtn = document.getElementById('translate-last-sender-message');
         const translateTextUrl = '{{ path('app_messages_translate_text') }}';
         const initializedVoiceNotes = new WeakSet();
@@ -400,16 +401,39 @@
             if (!isRecording) {
                 try {
                     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-                    mediaRecorder = new MediaRecorder(stream, { mimeType: 'audio/webm' });
+                    
+                    // Détecter le meilleur format supporté par le navigateur
+                    let mimeType = 'audio/webm';
+                    if (!MediaRecorder.isTypeSupported(mimeType)) {
+                        mimeType = 'audio/ogg';
+                    }
+                    if (!MediaRecorder.isTypeSupported(mimeType)) {
+                        mimeType = ''; // Utiliser le défaut du navigateur
+                    }
+
+                    const options = mimeType ? { mimeType } : {};
+                    mediaRecorder = new MediaRecorder(stream, options);
                     audioChunks = [];
-                    mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
-                    mediaRecorder.onstop = sendVoiceMessage;
+                    
+                    mediaRecorder.ondataavailable = e => {
+                        if (e.data.size > 0) {
+                            audioChunks.push(e.data);
+                        }
+                    };
+                    
+                    mediaRecorder.onstop = () => {
+                        // Arrêter tous les flux du micro pour libérer le matériel
+                        stream.getTracks().forEach(track => track.stop());
+                        sendVoiceMessage();
+                    };
+
                     mediaRecorder.start();
                     isRecording = true;
                     recordBtn.textContent = '⏹';
                     recordBtn.style.color = '#ff4444';
                 } catch (e) {
-                    alert("Impossible d'accéder au microphone");
+                    console.error('Microphone error:', e);
+                    alert("Impossible d'accéder au microphone. Vérifiez les permissions de votre navigateur.");
                 }
             } else {
                 mediaRecorder.stop();
@@ -420,12 +444,41 @@
         }
 
         async function sendVoiceMessage() {
-            if (audioChunks.length === 0) return;
-            const blob = new Blob(audioChunks, { type: 'audio/webm' });
+            if (audioChunks.length === 0) {
+                alert("Erreur: Aucune donnée audio capturée. Parlez plus fort ou vérifiez votre micro.");
+                return;
+            }
+            
+            const mimeType = mediaRecorder.mimeType || 'audio/webm';
+            const blob = new Blob(audioChunks, { type: mimeType });
+            console.log('Sending voice message:', { mimeType, size: blob.size });
+
+            if (blob.size < 100) {
+                alert("Le message est trop court ou vide.");
+                return;
+            }
+
             const fd = new FormData(form);
-            fd.append('attachment', blob, 'voice-' + Date.now() + '.webm');
-            const res = await fetch(form.action, { method: 'POST', body: fd });
-            if ((await res.json()).success) location.reload();
+            const extension = mimeType.includes('ogg') ? 'ogg' : 'webm';
+            fd.set('attachment', blob, 'voice-' + Date.now() + '.' + extension);
+            
+            try {
+                const res = await fetch(form.action, { 
+                    method: 'POST', 
+                    body: fd,
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                });
+                const result = await res.json();
+                console.log('Server response:', result);
+                if (result.success) {
+                    location.reload();
+                } else {
+                    alert("Erreur lors de l'envoi: " + (result.error || 'Inconnue'));
+                }
+            } catch (err) {
+                console.error('Fetch error:', err);
+                alert("Erreur réseau lors de l'envoi du vocal.");
+            }
         }
 
         function escapeHtml(value) {

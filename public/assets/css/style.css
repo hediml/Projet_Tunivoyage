@@ -4587,6 +4587,72 @@ body.legacy-shell .site-backdrop {
     font-weight: 800;
 }
 
+/* Register page visual match */
+.legacy-shell .auth-register-shell {
+    width: min(980px, 100%);
+}
+
+.legacy-shell .auth-register-card {
+    width: min(860px, 100%);
+    background: rgba(246, 249, 245, 0.94);
+    border-radius: 28px;
+    padding: 20px 20px 24px;
+}
+
+.legacy-shell .auth-register-card .auth-title {
+    margin-top: 10px;
+    margin-bottom: 6px;
+    font-size: clamp(2.1rem, 3.8vw, 3rem);
+}
+
+.legacy-shell .auth-register-card .auth-subtitle {
+    margin-bottom: 18px;
+}
+
+.legacy-shell .auth-register-card .form-group input {
+    min-height: 50px;
+    border-radius: 16px;
+    border: 1px solid rgba(26, 77, 62, 0.09);
+    background: #ffffff;
+}
+
+.legacy-shell .register-camera-section {
+    grid-template-columns: 300px minmax(0, 1fr);
+    gap: 16px;
+    background: rgba(255, 255, 255, 0.56);
+    border-radius: 20px;
+}
+
+.legacy-shell .register-camera-preview {
+    min-height: 220px;
+    border-radius: 16px;
+    background: #e9f3ef;
+}
+
+.legacy-shell .register-camera-actions {
+    gap: 10px;
+}
+
+.legacy-shell .register-camera-actions .btn {
+    min-height: 44px;
+    border-radius: 999px;
+}
+
+.legacy-shell .register-camera-actions .btn:not(.btn-primary):not(.btn-soft) {
+    background: #eceff3;
+    color: #1f2937;
+}
+
+.legacy-shell .register-camera-actions .btn-primary {
+    background: linear-gradient(135deg, #0b688f, #0a5c7a);
+}
+
+.legacy-shell .auth-register-card .auth-submit {
+    margin-top: 14px;
+    min-width: 190px;
+    background: linear-gradient(135deg, #0b688f, #0a5c7a);
+}
+
 .legacy-shell .profile-summary {
     display: flex;
     align-items: center;

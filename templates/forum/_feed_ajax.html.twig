@@ -1,0 +1,52 @@
+{# AJAX partial: renders a simplified post feed for live polling refresh #}
+{% for post in posts %}
+    <article class="panel forum-post forum-post-card legacy-forum-post">
+        <div class="forum-post-header">
+            <div class="forum-post-author">
+                {% if post.imagePath and post.imagePath starts with 'http' %}
+                    <img class="forum-post-avatar-image" src="{{ post.imagePath }}" alt="Photo de {{ post.user ? post.user.username : 'Utilisateur' }}">
+                {% else %}
+                    <span class="forum-post-avatar">{{ (post.user ? post.user.username : '?')|slice(0,1)|upper }}</span>
+                {% endif %}
+                <div>
+                    <strong class="forum-post-user">
+                        {% if post.user %}
+                            <a class="forum-post-user-link" href="{{ path('app_forum_user_posts', {'id': post.user.id}) }}">{{ post.user.username }}</a>
+                        {% else %}
+                            Utilisateur
+                        {% endif %}
+                    </strong>
+                    <div class="forum-post-meta">
+                        <span>{{ post.createdAt ? post.createdAt|date('d/m/Y H:i') : '' }}</span>
+                        {% if post.sentiment %}
+                            <span class="forum-post-dot">&middot;</span>
+                            <span>{{ post.sentiment }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="forum-post-content">{{ post.content|e|nl2br }}</div>
+
+        {% if post.imagePath %}
+            <div class="forum-post-image-wrap">
+                <img class="forum-post-image" src="{{ post.imagePath starts with 'http' ? post.imagePath : asset(post.imagePath) }}" alt="Image du post">
+            </div>
+        {% endif %}
+
+        <div class="forum-post-footer forum-post-actions">
+            <div class="forum-post-social-bar">
+                <a href="{{ path('app_forum_show', {'id': post.id}) }}" class="forum-social-action">
+                    <span class="forum-social-action-icon">💬</span>
+                    <span>Voir le post</span>
+                </a>
+            </div>
+        </div>
+    </article>
+{% else %}
+    <article class="empty-state">
+        <h3>Aucune publication</h3>
+        <p>Le forum est pret. Soyez le premier a partager une experience.</p>
+    </article>
+{% endfor %}

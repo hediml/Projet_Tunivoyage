@@ -4,16 +4,12 @@ namespace App\Repository;
 
 use App\Entity\Utilisateur\User;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
-use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
-use Symfony\Component\Security\Core\Exception\UnsupportedUserException;
-use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
-use Symfony\Component\Security\Core\User\PasswordUpgraderInterface;
 
 /**
  * @extends ServiceEntityRepository<User>
  */
-class UserRepository extends ServiceEntityRepository implements PasswordUpgraderInterface
+class UserRepository extends ServiceEntityRepository
 {
     public function __construct(ManagerRegistry $registry)
     {
@@ -31,53 +27,95 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
     }
 
     /**
-     * @return User[]
-     */
-    public function findAllExcept(int $excludedUserId): array
-    {
-        $qb = $this->createQueryBuilder('u')
-            ->orderBy('u.username', 'ASC');
-
-        if ($excludedUserId > 0) {
-            $qb
-                ->andWhere('u.id != :excludedUserId')
-                ->setParameter('excludedUserId', $excludedUserId);
-        }
-
-        return $qb->getQuery()->getResult();
-    }
-
-    /**
-     * @param int[] $userIds
+     * Returns all users except the one with the given ID.
      *
      * @return User[]
      */
-    public function findByIds(array $userIds): array
+    public function findAllExcept(int $excludeId): array
     {
-        $userIds = array_values(array_unique(array_filter(array_map('intval', $userIds), static fn (int $id): bool => $id > 0)));
-        if ($userIds === []) {
-            return [];
-        }
-
         return $this->createQueryBuilder('u')
-            ->andWhere('u.id IN (:userIds)')
-            ->setParameter('userIds', $userIds)
+            ->andWhere('u.id != :excludeId')
+            ->setParameter('excludeId', $excludeId)
             ->orderBy('u.username', 'ASC')
             ->getQuery()
             ->getResult();
     }
 
-    public function upgradePassword(PasswordAuthenticatedUserInterface $user, string $newHashedPassword): void
+    /**
+     * Returns users by an array of IDs.
+     *
+     * @param int[] $ids
+     *
+     * @return User[]
+     */
+    public function findByIds(array $ids): array
     {
-        if (!$user instanceof User) {
-            throw new UnsupportedUserException(sprintf('Instances of "%s" are not supported.', $user::class));
+        $ids = array_values(array_filter(array_map('intval', $ids), static fn (int $id): bool => $id > 0));
+        if ($ids === []) {
+            return [];
         }
 
-        $user->setPassword($newHashedPassword);
+        return $this->createQueryBuilder('u')
+            ->andWhere('u.id IN (:ids)')
+            ->setParameter('ids', $ids)
+            ->getQuery()
+            ->getResult();
+    }
 
-        /** @var EntityManagerInterface $em */
-        $em = $this->getEntityManager();
-        $em->persist($user);
-        $em->flush();
+    /**
+     * @return User[]
+     */
+    public function searchByQuery(string $query, int $excludeId, int $limit = 10): array
+    {
+        return $this->createQueryBuilder('u')
+            ->andWhere('u.id != :excludeId')
+            ->andWhere('u.username LIKE :query OR u.email LIKE :query')
+            ->setParameter('excludeId', $excludeId)
+            ->setParameter('query', '%' . $query . '%')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
+    }
+
+    /**
+     * @return array<int, array{label: string, total: int}>
+     */
+    public function countByRole(): array
+    {
+        return $this->createQueryBuilder('u')
+            ->select('u.role AS label, COUNT(u.id) AS total')
+            ->groupBy('u.role')
+            ->getQuery()
+            ->getArrayResult();
+    }
+
+    /**
+     * @return array<int, array{label: string, total: int}>
+     */
+    public function countByVerificationStatus(): array
+    {
+        return $this->createQueryBuilder('u')
+            ->select('CASE WHEN u.isVerified = 1 THEN \'Verified\' ELSE \'Pending\' END AS label, COUNT(u.id) AS total')
+            ->groupBy('label')
+            ->getQuery()
+            ->getArrayResult();
+    }
+
+    /**
+     * @return array<int, array{label: string, total: int}>
+     */
+    public function countByRegistrationMonth(): array
+    {
+        $conn = $this->getEntityManager()->getConnection();
+        
+        // Use SUBSTRING for better cross-database compatibility if DATE_FORMAT is not available
+        $sql = "SELECT SUBSTRING(created_at, 1, 7) as label, COUNT(id_user) as total 
+                FROM users 
+                WHERE created_at IS NOT NULL 
+                GROUP BY label 
+                ORDER BY label ASC 
+                LIMIT 12";
+                
+        return $conn->executeQuery($sql)->fetchAllAssociative();
     }
 }

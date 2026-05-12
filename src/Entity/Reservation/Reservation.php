@@ -4,6 +4,7 @@ namespace App\Entity\Reservation;
 
 use App\Entity\Destination\Destination;
 use App\Repository\ReservationRepository;
+
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 
@@ -31,27 +32,34 @@ class Reservation
     private ?\DateTimeInterface $dateReservation = null;
 
     #[ORM\Column(name: 'participants', nullable: true)]
+    #[Assert\NotNull(message: 'Le nombre de participants est obligatoire.')]
     #[Assert\Range(min: 1, max: 10, notInRangeMessage: 'Le nombre de participants doit etre entre {{ min }} et {{ max }}.')]
     private ?int $participants = 1;
 
     #[ORM\Column(name: 'terrain', length: 50, nullable: true)]
     #[Assert\NotBlank(message: 'Le type de terrain est obligatoire.')]
-    #[Assert\Choice(choices: self::TERRAINS)]
+    #[Assert\Choice(choices: self::TERRAINS, message: 'Selectionnez un type de terrain valide.')]
     private ?string $terrain = null;
 
     #[ORM\Column(length: 50, nullable: true)]
     #[Assert\NotBlank(message: 'La difficulte est obligatoire.')]
-    #[Assert\Choice(choices: self::DIFFICULTES)]
+    #[Assert\Choice(choices: self::DIFFICULTES, message: 'Selectionnez un niveau de difficulte valide.')]
     private ?string $difficulte = null;
 
     #[ORM\Column(name: 'nom', length: 100, nullable: true)]
     #[Assert\NotBlank(message: 'Le nom du client est obligatoire.')]
-    #[Assert\Length(min: 3, max: 150)]
+    #[Assert\Length(
+        min: 3,
+        max: 100,
+        minMessage: 'Le nom du client doit contenir au moins 3 caracteres.',
+        maxMessage: 'Le nom du client ne doit pas depasser 100 caracteres.'
+    )]
     private ?string $nomClient = null;
 
     #[ORM\Column(length: 100, nullable: true)]
     #[Assert\NotBlank(message: 'L email est obligatoire.')]
     #[Assert\Email(message: 'Veuillez saisir une adresse email valide.')]
+    #[Assert\Length(max: 100, maxMessage: 'L email ne doit pas depasser {{ limit }} caracteres.')]
     private ?string $email = null;
 
     #[ORM\Column(length: 20, nullable: true)]
@@ -61,15 +69,18 @@ class Reservation
 
     #[ORM\Column(length: 20, nullable: true)]
     #[Assert\NotBlank(message: 'Le statut est obligatoire.')]
-    #[Assert\Choice(choices: self::STATUTS)]
+    #[Assert\Choice(choices: self::STATUTS, message: 'Selectionnez un statut valide.')]
     private ?string $statut = 'en_attente';
 
     #[ORM\Column(name: 'user_id', nullable: true)]
     private ?int $userId = null;
 
+    private ?\DateTimeInterface $createdAt = null;
+
     public function __construct()
     {
         $this->dateReservation = new \DateTime('+7 days');
+        $this->createdAt = new \DateTime();
     }
 
     public function getId(): ?int
@@ -118,9 +129,9 @@ class Reservation
         return $this->terrain;
     }
 
-    public function setTerrain(string $terrain): static
+    public function setTerrain(?string $terrain): static
     {
-        $this->terrain = $terrain;
+        $this->terrain = $terrain !== null ? trim($terrain) : null;
 
         return $this;
     }
@@ -130,9 +141,9 @@ class Reservation
         return $this->difficulte;
     }
 
-    public function setDifficulte(string $difficulte): static
+    public function setDifficulte(?string $difficulte): static
     {
-        $this->difficulte = $difficulte;
+        $this->difficulte = $difficulte !== null ? trim($difficulte) : null;
 
         return $this;
     }
@@ -144,7 +155,7 @@ class Reservation
 
     public function setNomClient(string $nomClient): static
     {
-        $this->nomClient = $nomClient;
+        $this->nomClient = trim($nomClient);
 
         return $this;
     }
@@ -156,7 +167,7 @@ class Reservation
 
     public function setEmail(string $email): static
     {
-        $this->email = $email;
+        $this->email = strtolower(trim($email));
 
         return $this;
     }
@@ -168,7 +179,7 @@ class Reservation
 
     public function setTelephone(string $telephone): static
     {
-        $this->telephone = $telephone;
+        $this->telephone = trim($telephone);
 
         return $this;
     }
@@ -180,7 +191,7 @@ class Reservation
 
     public function setStatut(string $statut): static
     {
-        $this->statut = $statut;
+        $this->statut = trim($statut);
 
         return $this;
     }
@@ -202,6 +213,18 @@ class Reservation
     public function setUserId(?int $userId): static
     {
         $this->userId = $userId;
+
+        return $this;
+    }
+
+    public function getCreatedAt(): ?\DateTimeInterface
+    {
+        return $this->createdAt;
+    }
+
+    public function setCreatedAt(?\DateTimeInterface $createdAt): static
+    {
+        $this->createdAt = $createdAt;
 
         return $this;
     }

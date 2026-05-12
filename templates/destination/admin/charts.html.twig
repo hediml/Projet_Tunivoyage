@@ -1,0 +1,348 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Graphiques destination{% endblock %}
+
+{% block body %}
+    <section class="admin-dashboard destination-charts-shell">
+        <div class="java-admin-hero analytics-hero">
+            <div>
+                <span class="eyebrow">Destination analytics</span>
+                <h1>Graphiques destination</h1>
+                <p>Nouvel espace visuel avec Symfony UX Chart.js, ajoute a cote des statistiques existantes pour lire la performance destination plus rapidement.</p>
+            </div>
+            <div class="action-row">
+                <a class="btn btn-secondary" href="{{ path('app_destination_index') }}">Retour gestion</a>
+                <a class="btn btn-light" href="{{ path('app_destination_statistics') }}">Statistiques detaillees</a>
+            </div>
+        </div>
+
+        <div class="kpi-row">
+            <article class="kpi-card">
+                <div class="kpi-header">
+                    <span>Destinations</span>
+                    <span class="kpi-badge">{{ summary.active_destinations }} actives</span>
+                </div>
+                <div class="kpi-value">{{ summary.total_destinations }}</div>
+                <div class="kpi-footer"><span>{{ summary.archived_destinations }} archivees</span></div>
+            </article>
+            <article class="kpi-card">
+                <div class="kpi-header">
+                    <span>Note moyenne</span>
+                    <span class="kpi-badge">{{ summary.rating_users }} utilisateurs</span>
+                </div>
+                <div class="kpi-value">{{ summary.average_rating }}/5</div>
+                <div class="kpi-footer"><span>qualite percue globale</span></div>
+            </article>
+            <article class="kpi-card">
+                <div class="kpi-header">
+                    <span>Favoris</span>
+                </div>
+                <div class="kpi-value">{{ summary.favorite_links }}</div>
+                <div class="kpi-footer"><span>ajouts en favoris</span></div>
+            </article>
+        </div>
+
+        <div class="destination-chart-grid">
+            <article class="dashboard-secondary-card destination-chart-card destination-chart-card--wide">
+                <h3 class="board-title">Activite mensuelle</h3>
+                <div class="chart-canvas-shell">
+                    <canvas id="destination-activity-chart"></canvas>
+                </div>
+            </article>
+
+            <article class="dashboard-secondary-card destination-chart-card">
+                <h3 class="board-title">Statut des destinations</h3>
+                <div class="chart-canvas-shell chart-canvas-shell--compact">
+                    <canvas id="destination-status-chart"></canvas>
+                </div>
+            </article>
+
+            <article class="dashboard-secondary-card destination-chart-card">
+                <h3 class="board-title">Par region</h3>
+                <div class="chart-canvas-shell">
+                    <canvas id="destination-region-chart"></canvas>
+                </div>
+            </article>
+
+            <article class="dashboard-secondary-card destination-chart-card">
+                <h3 class="board-title">Par type</h3>
+                <div class="chart-canvas-shell">
+                    <canvas id="destination-type-chart"></canvas>
+                </div>
+            </article>
+
+            <article class="dashboard-secondary-card destination-chart-card">
+                <h3 class="board-title">Distribution des notes</h3>
+                <div class="chart-canvas-shell">
+                    <canvas id="destination-ratings-chart"></canvas>
+                </div>
+            </article>
+
+            <article class="dashboard-secondary-card destination-chart-card">
+                <h3 class="board-title">Top favoris</h3>
+                <div class="chart-canvas-shell">
+                    <canvas id="destination-favorites-chart"></canvas>
+                </div>
+            </article>
+
+            <article class="dashboard-secondary-card destination-chart-card destination-chart-card--wide">
+                <h3 class="board-title">Top reservations</h3>
+                <div class="chart-canvas-shell">
+                    <canvas id="destination-reservations-chart"></canvas>
+                </div>
+            </article>
+        </div>
+    </section>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
+    <script>
+        (() => {
+            const charts = [
+                ['destination-activity-chart', {{ activity_chart|json_encode(constant('JSON_UNESCAPED_UNICODE'))|raw }}],
+                ['destination-status-chart', {{ status_chart|json_encode(constant('JSON_UNESCAPED_UNICODE'))|raw }}],
+                ['destination-region-chart', {{ region_chart|json_encode(constant('JSON_UNESCAPED_UNICODE'))|raw }}],
+                ['destination-type-chart', {{ type_chart|json_encode(constant('JSON_UNESCAPED_UNICODE'))|raw }}],
+                ['destination-ratings-chart', {{ ratings_chart|json_encode(constant('JSON_UNESCAPED_UNICODE'))|raw }}],
+                ['destination-favorites-chart', {{ favorites_chart|json_encode(constant('JSON_UNESCAPED_UNICODE'))|raw }}],
+                ['destination-reservations-chart', {{ reservations_chart|json_encode(constant('JSON_UNESCAPED_UNICODE'))|raw }}],
+            ];
+
+            const getDatasetColor = (dataset, index, fallback) => {
+                const source = Array.isArray(dataset.backgroundColor) ? dataset.backgroundColor[index] : dataset.backgroundColor;
+
+                return source || dataset.borderColor || fallback;
+            };
+
+            const drawFallbackBarChart = (canvas, config) => {
+                const context = canvas.getContext('2d');
+                if (!context) {
+                    return;
+                }
+
+                const labels = config.data?.labels || [];
+                const dataset = config.data?.datasets?.[0] || { data: [] };
+                const values = dataset.data || [];
+                const max = Math.max(1, ...values.map((value) => Number(value) || 0));
+                const width = canvas.width;
+                const height = canvas.height;
+                const padding = 36;
+                const chartWidth = width - padding * 2;
+                const chartHeight = height - padding * 2;
+                const horizontal = config.options?.indexAxis === 'y';
+
+                context.clearRect(0, 0, width, height);
+                context.fillStyle = '#f7f5ef';
+                context.fillRect(0, 0, width, height);
+                context.font = '12px Manrope, sans-serif';
+                context.fillStyle = '#325447';
+
+                if (horizontal) {
+                    const rowHeight = chartHeight / Math.max(labels.length, 1);
+                    values.forEach((rawValue, index) => {
+                        const value = Number(rawValue) || 0;
+                        const y = padding + index * rowHeight + 8;
+                        const barHeight = Math.max(16, rowHeight - 18);
+                        const barWidth = max > 0 ? (value / max) * (chartWidth - 120) : 0;
+
+                        context.fillStyle = 'rgba(15, 118, 110, 0.10)';
+                        context.fillRect(padding + 90, y, chartWidth - 120, barHeight);
+                        context.fillStyle = getDatasetColor(dataset, index, '#0f766e');
+                        context.fillRect(padding + 90, y, barWidth, barHeight);
+                        context.fillStyle = '#325447';
+                        context.fillText(String(labels[index] || ''), padding, y + barHeight - 3);
+                        context.fillText(String(value), padding + 98 + barWidth, y + barHeight - 3);
+                    });
+
+                    return;
+                }
+
+                const barWidth = chartWidth / Math.max(values.length, 1);
+                values.forEach((rawValue, index) => {
+                    const value = Number(rawValue) || 0;
+                    const x = padding + index * barWidth + 10;
+                    const innerWidth = Math.max(18, barWidth - 20);
+                    const barHeight = max > 0 ? (value / max) * (chartHeight - 36) : 0;
+                    const y = height - padding - barHeight;
+
+                    context.fillStyle = 'rgba(15, 118, 110, 0.10)';
+                    context.fillRect(x, padding, innerWidth, chartHeight - 12);
+                    context.fillStyle = getDatasetColor(dataset, index, '#0f766e');
+                    context.fillRect(x, y, innerWidth, barHeight);
+                    context.fillStyle = '#325447';
+                    context.fillText(String(value), x, y - 8);
+                    context.save();
+                    context.translate(x + 4, height - 10);
+                    context.rotate(-0.35);
+                    context.fillText(String(labels[index] || ''), 0, 0);
+                    context.restore();
+                });
+            };
+
+            const drawFallbackDoughnutChart = (canvas, config) => {
+                const context = canvas.getContext('2d');
+                if (!context) {
+                    return;
+                }
+
+                const labels = config.data?.labels || [];
+                const dataset = config.data?.datasets?.[0] || { data: [] };
+                const values = dataset.data || [];
+                const total = values.reduce((sum, value) => sum + (Number(value) || 0), 0);
+                const width = canvas.width;
+                const height = canvas.height;
+                const centerX = width / 2;
+                const centerY = height / 2 - 14;
+                const radius = Math.min(width, height) * 0.26;
+                const innerRadius = radius * 0.56;
+
+                context.clearRect(0, 0, width, height);
+                context.fillStyle = '#f7f5ef';
+                context.fillRect(0, 0, width, height);
+
+                let startAngle = -Math.PI / 2;
+                values.forEach((rawValue, index) => {
+                    const value = Number(rawValue) || 0;
+                    const slice = total > 0 ? (value / total) * Math.PI * 2 : 0;
+
+                    context.beginPath();
+                    context.moveTo(centerX, centerY);
+                    context.arc(centerX, centerY, radius, startAngle, startAngle + slice);
+                    context.closePath();
+                    context.fillStyle = getDatasetColor(dataset, index, '#0f766e');
+                    context.fill();
+                    startAngle += slice;
+                });
+
+                context.beginPath();
+                context.arc(centerX, centerY, innerRadius, 0, Math.PI * 2);
+                context.fillStyle = '#f7f5ef';
+                context.fill();
+
+                context.fillStyle = '#325447';
+                context.font = 'bold 22px Manrope, sans-serif';
+                context.textAlign = 'center';
+                context.fillText(String(total), centerX, centerY + 6);
+
+                context.textAlign = 'left';
+                context.font = '12px Manrope, sans-serif';
+                labels.forEach((label, index) => {
+                    const legendY = height - 72 + index * 18;
+                    context.fillStyle = getDatasetColor(dataset, index, '#0f766e');
+                    context.fillRect(24, legendY - 9, 10, 10);
+                    context.fillStyle = '#325447';
+                    context.fillText(`${label}: ${values[index] ?? 0}`, 42, legendY);
+                });
+            };
+
+            const drawFallbackLineChart = (canvas, config) => {
+                const context = canvas.getContext('2d');
+                if (!context) {
+                    return;
+                }
+
+                const labels = config.data?.labels || [];
+                const datasets = config.data?.datasets || [];
+                const allValues = datasets.flatMap((dataset) => dataset.data || []).map((value) => Number(value) || 0);
+                const max = Math.max(1, ...allValues);
+                const width = canvas.width;
+                const height = canvas.height;
+                const padding = 36;
+                const chartWidth = width - padding * 2;
+                const chartHeight = height - padding * 2;
+
+                context.clearRect(0, 0, width, height);
+                context.fillStyle = '#f7f5ef';
+                context.fillRect(0, 0, width, height);
+
+                context.strokeStyle = 'rgba(50, 84, 71, 0.12)';
+                context.lineWidth = 1;
+                for (let i = 0; i < 5; i += 1) {
+                    const y = padding + (chartHeight / 4) * i;
+                    context.beginPath();
+                    context.moveTo(padding, y);
+                    context.lineTo(width - padding, y);
+                    context.stroke();
+                }
+
+                datasets.forEach((dataset, datasetIndex) => {
+                    const values = (dataset.data || []).map((value) => Number(value) || 0);
+                    const stepX = values.length > 1 ? chartWidth / (values.length - 1) : chartWidth;
+
+                    context.strokeStyle = dataset.borderColor || (datasetIndex === 0 ? '#0f766e' : '#f97316');
+                    context.lineWidth = 3;
+                    context.beginPath();
+
+                    values.forEach((value, index) => {
+                        const x = padding + stepX * index;
+                        const y = height - padding - ((value / max) * chartHeight);
+
+                        if (index === 0) {
+                            context.moveTo(x, y);
+                        } else {
+                            context.lineTo(x, y);
+                        }
+                    });
+
+                    context.stroke();
+
+                    values.forEach((value, index) => {
+                        const x = padding + stepX * index;
+                        const y = height - padding - ((value / max) * chartHeight);
+                        context.fillStyle = dataset.borderColor || (datasetIndex === 0 ? '#0f766e' : '#f97316');
+                        context.beginPath();
+                        context.arc(x, y, 4, 0, Math.PI * 2);
+                        context.fill();
+                    });
+                });
+
+                context.fillStyle = '#325447';
+                context.font = '12px Manrope, sans-serif';
+                labels.forEach((label, index) => {
+                    const stepX = labels.length > 1 ? chartWidth / (labels.length - 1) : chartWidth;
+                    const x = padding + stepX * index - 10;
+                    context.fillText(String(label || ''), x, height - 12);
+                });
+            };
+
+            const drawFallbackChart = (canvas, config) => {
+                const type = config?.type || 'bar';
+
+                if (type === 'line') {
+                    drawFallbackLineChart(canvas, config);
+                    return;
+                }
+
+                if (type === 'doughnut' || type === 'pie') {
+                    drawFallbackDoughnutChart(canvas, config);
+                    return;
+                }
+
+                drawFallbackBarChart(canvas, config);
+            };
+
+            charts.forEach(([id, config]) => {
+                const canvas = document.getElementById(id);
+
+                if (!canvas || !config) {
+                    return;
+                }
+
+                const context = canvas.getContext('2d');
+
+                if (!context) {
+                    return;
+                }
+
+                if (window.Chart) {
+                    new window.Chart(context, config);
+                    return;
+                }
+
+                drawFallbackChart(canvas, config);
+            });
+        })();
+    </script>
+{% endblock %}

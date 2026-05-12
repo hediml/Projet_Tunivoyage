@@ -165,17 +165,26 @@ class DestinationRepository extends ServiceEntityRepository
     /**
      * @return array<int, array{name: string, reservations_count: int}>
      */
-    public function findMostReservedDestinations(int $limit = 5): array
+    public function findMostReservedDestinations(int $limit = 5, bool $visibleOnly = false): array
     {
-        return $this->createQueryBuilder('d')
+        $qb = $this->createQueryBuilder('d')
             ->select('d.nom AS name, COUNT(r.id) AS reservations_count')
             ->leftJoin('d.reservations', 'r')
             ->groupBy('d.id, d.nom')
             ->orderBy('reservations_count', 'DESC')
             ->addOrderBy('d.nom', 'ASC')
-            ->setMaxResults($limit)
-            ->getQuery()
-            ->getArrayResult();
+            ->setMaxResults($limit);
+
+        if ($visibleOnly) {
+            $qb
+                ->andWhere('d.statut != :archive')
+                ->setParameter('archive', 'Archive');
+        }
+
+        return array_map(static fn (array $row): array => [
+            'name' => (string) $row['name'],
+            'reservations_count' => (int) $row['reservations_count'],
+        ], $qb->getQuery()->getArrayResult());
     }
 
     /**
@@ -232,6 +241,162 @@ class DestinationRepository extends ServiceEntityRepository
             ->orderBy('d.dateVoyage', 'ASC')
             ->getQuery()
             ->getResult();
+    }
+
+    /**
+     * @return array<int, array{statut: string, total: int}>
+     */
+    public function countByStatus(bool $visibleOnly = false): array
+    {
+        $qb = $this->createQueryBuilder('d')
+            ->select('COALESCE(d.statut, :unknown) AS statut, COUNT(d.id) AS total')
+            ->setParameter('unknown', 'Inconnu')
+            ->groupBy('d.statut')
+            ->orderBy('total', 'DESC')
+            ->setMaxResults(10);
+
+        if ($visibleOnly) {
+            $qb
+                ->andWhere('d.statut != :archive')
+                ->setParameter('archive', 'Archive');
+        }
+
+        return array_map(static fn (array $row): array => [
+            'statut' => (string) $row['statut'],
+            'total' => (int) $row['total'],
+        ], $qb->getQuery()->getArrayResult());
+    }
+
+    /**
+     * @return array<int, array{label: string, total: int}>
+     */
+    public function countByRegion(int $limit = 8, bool $visibleOnly = false): array
+    {
+        $qb = $this->createQueryBuilder('d')
+            ->select('COALESCE(d.region, :unknown) AS label, COUNT(d.id) AS total')
+            ->setParameter('unknown', 'Sans region')
+            ->groupBy('d.region')
+            ->orderBy('total', 'DESC')
+            ->addOrderBy('label', 'ASC')
+            ->setMaxResults($limit);
+
+        if ($visibleOnly) {
+            $qb
+                ->andWhere('d.statut != :archive')
+                ->setParameter('archive', 'Archive');
+        }
+
+        return array_map(static fn (array $row): array => [
+            'label' => (string) $row['label'],
+            'total' => (int) $row['total'],
+        ], $qb->getQuery()->getArrayResult());
+    }
+
+    /**
+     * @return array<int, array{label: string, total: int}>
+     */
+    public function countByType(int $limit = 8, bool $visibleOnly = false): array
+    {
+        $qb = $this->createQueryBuilder('d')
+            ->select('COALESCE(t.nom, :unknown) AS label, COUNT(d.id) AS total')
+            ->leftJoin('d.typeDestination', 't')
+            ->setParameter('unknown', 'Sans type')
+            ->groupBy('t.nom')
+            ->orderBy('total', 'DESC')
+            ->addOrderBy('label', 'ASC')
+            ->setMaxResults($limit);
+
+        if ($visibleOnly) {
+            $qb
+                ->andWhere('d.statut != :archive')
+                ->setParameter('archive', 'Archive');
+        }
+
+        return array_map(static fn (array $row): array => [
+            'label' => (string) $row['label'],
+            'total' => (int) $row['total'],
+        ], $qb->getQuery()->getArrayResult());
+    }
+
+    public function countArchived(): int
+    {
+        return (int) $this->createQueryBuilder('d')
+            ->select('COUNT(d.id)')
+            ->andWhere('d.statut = :archive')
+            ->setParameter('archive', 'Archive')
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
+    /**
+     * @return array<int, array{name: string, favorites_count: int}>
+     */
+    public function findMostFavoritedDestinations(int $limit = 5, bool $visibleOnly = false): array
+    {
+        $qb = $this->createQueryBuilder('d')
+            ->select('d.nom AS name, COUNT(u.id) AS favorites_count')
+            ->innerJoin('d.favoritedBy', 'u')
+            ->groupBy('d.id, d.nom')
+            ->orderBy('favorites_count', 'DESC')
+            ->addOrderBy('d.nom', 'ASC')
+            ->setMaxResults($limit);
+
+        if ($visibleOnly) {
+            $qb
+                ->andWhere('d.statut != :archive')
+                ->setParameter('archive', 'Archive');
+        }
+
+        return array_map(static fn (array $row): array => [
+            'name' => (string) $row['name'],
+            'favorites_count' => (int) $row['favorites_count'],
+        ], $qb->getQuery()->getArrayResult());
+    }
+
+    public function countFavoritesTotal(bool $visibleOnly = false): int
+    {
+        return $this->getFavoritesSummary($visibleOnly)['total_links'];
+    }
+
+    public function countDistinctFavoritingUsers(bool $visibleOnly = false): int
+    {
+        return $this->getFavoritesSummary($visibleOnly)['distinct_users'];
+    }
+
+    public function countDistinctFavoritedDestinations(bool $visibleOnly = false): int
+    {
+        return $this->getFavoritesSummary($visibleOnly)['distinct_destinations'];
+    }
+
+    /**
+     * @return array{total_links: int, distinct_users: int, distinct_destinations: int}
+     */
+    public function getFavoritesSummary(bool $visibleOnly = false): array
+    {
+        $sql = <<<'SQL'
+            SELECT
+                COUNT(*) AS total_links,
+                COUNT(DISTINCT udf.user_id) AS distinct_users,
+                COUNT(DISTINCT udf.destination_id) AS distinct_destinations
+            FROM user_favorite_destination udf
+            %s
+        SQL;
+
+        $whereClause = $visibleOnly
+            ? "WHERE udf.destination_id IN (SELECT d.id FROM destination d WHERE d.statut != 'Archive')"
+            : '';
+
+        try {
+            $row = $this->getEntityManager()->getConnection()->fetchAssociative(sprintf($sql, $whereClause));
+        } catch (\Throwable) {
+            $row = false;
+        }
+
+        return [
+            'total_links' => (int) ($row['total_links'] ?? 0),
+            'distinct_users' => (int) ($row['distinct_users'] ?? 0),
+            'distinct_destinations' => (int) ($row['distinct_destinations'] ?? 0),
+        ];
     }
 
     /**

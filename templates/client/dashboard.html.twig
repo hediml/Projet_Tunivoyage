@@ -1,86 +1,384 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Tableau de bord | TuniVoyage{% endblock %}
+{% block title %}Accueil | TuniVoyage{% endblock %}
 
-{% block body_class %}client-body{% endblock %}
+{% block extra_stylesheets %}
+<style>
+    :root {
+        --dash-primary: var(--eco-forest);
+        --dash-accent: var(--eco-turquoise);
+        --dash-bg-glass: rgba(255, 255, 255, 0.7);
+        --dash-shadow: 0 10px 40px rgba(26, 77, 62, 0.08);
+    }
+
+    .dashboard-hero {
+        padding: 60px 40px;
+        background: radial-gradient(circle at top right, rgba(72, 184, 184, 0.1), transparent),
+                    radial-gradient(circle at bottom left, rgba(212, 163, 115, 0.08), transparent);
+        border-radius: var(--eco-radius-xl);
+        margin-bottom: 40px;
+        position: relative;
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.4);
+        box-shadow: var(--dash-shadow);
+    }
+
+    .dashboard-hero::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: conic-gradient(from 0deg, transparent, rgba(72, 184, 184, 0.05), transparent 40%);
+        animation: rotateHero 20s linear infinite;
+        pointer-events: none;
+    }
+
+    @keyframes rotateHero {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+
+    .hero-content {
+        position: relative;
+        z-index: 1;
+    }
+
+    .hero-tag {
+        display: inline-block;
+        padding: 6px 16px;
+        background: var(--dash-accent);
+        color: white;
+        border-radius: 100px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 20px;
+        box-shadow: 0 4px 12px rgba(72, 184, 184, 0.3);
+    }
+
+    .hero-title {
+        font-family: var(--eco-display);
+        font-size: 3.5rem;
+        color: var(--dash-primary);
+        margin-bottom: 16px;
+        font-weight: 800;
+        line-height: 1.1;
+    }
+
+    .hero-subtitle {
+        font-size: 1.2rem;
+        color: var(--eco-stone);
+        max-width: 600px;
+        line-height: 1.6;
+        margin-bottom: 32px;
+    }
+
+    .hero-actions {
+        display: flex;
+        gap: 16px;
+    }
+
+    .hero-btn {
+        padding: 14px 28px;
+        border-radius: var(--eco-radius-md);
+        font-weight: 700;
+        text-decoration: none;
+        transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .hero-btn-primary {
+        background: var(--dash-primary);
+        color: white;
+        box-shadow: 0 8px 25px rgba(26, 77, 62, 0.25);
+    }
+
+    .hero-btn-primary:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 30px rgba(26, 77, 62, 0.35);
+    }
+
+    .hero-btn-secondary {
+        background: white;
+        color: var(--dash-primary);
+        border: 1px solid rgba(26, 77, 62, 0.1);
+        box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    }
+
+    .hero-btn-secondary:hover {
+        background: #f8f9fa;
+        transform: translateY(-4px);
+    }
+
+    /* Stats Grid */
+    .stats-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 24px;
+        margin-bottom: 50px;
+    }
+
+    .stat-card {
+        background: var(--dash-bg-glass);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        padding: 30px;
+        border-radius: var(--eco-radius-lg);
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        display: flex;
+        flex-direction: column;
+        transition: all 0.4s ease;
+        box-shadow: var(--dash-shadow);
+    }
+
+    .stat-card:hover {
+        transform: translateY(-8px);
+        background: rgba(255, 255, 255, 0.85);
+        border-color: var(--dash-accent);
+    }
+
+    .stat-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 20px;
+    }
+
+    .stat-icon-box {
+        width: 54px;
+        height: 54px;
+        border-radius: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+    }
+
+    .is-forest .stat-icon-box { background: rgba(26, 77, 62, 0.1); color: var(--eco-forest); }
+    .is-sea .stat-icon-box { background: rgba(10, 92, 122, 0.1); color: var(--eco-sea); }
+    .is-sun .stat-icon-box { background: rgba(233, 183, 65, 0.1); color: var(--eco-sun); }
+
+    .stat-label {
+        font-weight: 700;
+        color: var(--eco-stone-soft);
+        font-size: 0.95rem;
+    }
+
+    .stat-value {
+        font-family: var(--eco-display);
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: var(--dash-primary);
+        margin-bottom: 8px;
+    }
+
+    .stat-desc {
+        font-size: 0.85rem;
+        color: var(--eco-stone-soft);
+        line-height: 1.5;
+    }
+
+    /* Services Grid */
+    .services-grid-wrapper {
+        background: var(--dash-bg-glass);
+        backdrop-filter: blur(16px);
+        padding: 50px 40px;
+        border-radius: var(--eco-radius-xl);
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        box-shadow: var(--dash-shadow);
+    }
+
+    .section-header {
+        margin-bottom: 40px;
+    }
+
+    .section-title {
+        font-family: var(--eco-display);
+        font-size: 2.2rem;
+        font-weight: 800;
+        color: var(--dash-primary);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .section-title::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: linear-gradient(to right, rgba(26, 77, 62, 0.2), transparent);
+        margin-left: 20px;
+    }
+
+    .services-nav-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 20px;
+    }
+
+    .nav-card {
+        padding: 24px;
+        background: white;
+        border-radius: var(--eco-radius-md);
+        text-decoration: none;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        transition: all 0.3s ease;
+        border: 1px solid rgba(0,0,0,0.04);
+    }
+
+    .nav-card:hover {
+        transform: scale(1.05);
+        box-shadow: 0 15px 35px rgba(26, 77, 62, 0.12);
+        border-color: var(--dash-accent);
+    }
+
+    .nav-card-icon {
+        font-size: 2.5rem;
+        margin-bottom: 16px;
+        transition: transform 0.3s ease;
+    }
+
+    .nav-card:hover .nav-card-icon {
+        transform: translateY(-5px);
+    }
+
+    .nav-card strong {
+        color: var(--dash-primary);
+        font-size: 1.1rem;
+        font-weight: 700;
+    }
+
+    .nav-card span {
+        font-size: 0.8rem;
+        color: var(--eco-stone-soft);
+        margin-top: 4px;
+    }
+
+    @media (max-width: 768px) {
+        .hero-title { font-size: 2.5rem; }
+        .dashboard-hero { padding: 40px 20px; }
+        .stats-container { grid-template-columns: 1fr; }
+    }
+</style>
+{% endblock %}
 
 {% block body %}
-<div class="dashboard-container">
-    <header class="hero-greeting">
-        <span class="espace-label">Espace Client</span>
-        <h1>Bonjour, {{ app.user.username }}!</h1>
-        <p>Retrouvez vos destinations, boutique, reservations, reclamations, profil, forum et messages depuis cette page d'accueil.</p>
-        
-        <div style="margin-top: 32px; display: flex; gap: 16px;">
-            <a href="{{ path('app_client_destination_index') }}" class="btn-primary-harmony btn-harmony">Explorer les destinations</a>
-            <a href="{{ path('app_client_my_reservations') }}" class="btn-secondary-harmony btn-harmony">Mes reservations</a>
+<div class="container" style="padding-top: 30px; padding-bottom: 60px;">
+    
+    <!-- Hero Section -->
+    <header class="dashboard-hero">
+        <div class="hero-content">
+            <span class="hero-tag">Tableau de Bord</span>
+            <h1 class="hero-title">Bonjour, {{ app.user.username }} !</h1>
+            <p class="hero-subtitle">
+                Bienvenue sur votre espace personnel TuniVoyage. 
+                Gérez vos voyages, vos points et communiquez avec notre communauté en toute simplicité.
+            </p>
+            <div class="hero-actions">
+                <a href="{{ path('app_client_destination_index') }}" class="hero-btn hero-btn-primary">
+                    <span>🌍 Explorer les destinations</span>
+                </a>
+                <a href="{{ path('app_client_my_reservations') }}" class="hero-btn hero-btn-secondary">
+                    <span>🗓️ Mes réservations</span>
+                </a>
+            </div>
         </div>
     </header>
 
-    <div class="stat-cards-row">
-        <article class="dashboard-card glass-effect">
-            <span class="card-label">Reservations</span>
-            <div class="card-value">{{ stats.reservations|default(0) }}</div>
-            <div class="card-footer">
-                Vos reservations client suivent maintenant le meme habillage que les pages Symfony.
+    <!-- Stats Cards -->
+    <div class="stats-container">
+        <article class="stat-card is-forest">
+            <div class="stat-header">
+                <span class="stat-label">Réservations</span>
+                <div class="stat-icon-box">📅</div>
             </div>
+            <div class="stat-value">{{ stats.reservations|default(0) }}</div>
+            <p class="stat-desc">Nombre total de séjours réservés et planifiés avec TuniVoyage.</p>
         </article>
 
-        <article class="dashboard-card glass-effect">
-            <span class="card-label">Messages</span>
-            <div class="card-value">{{ stats.messages|default(0) }}</div>
-            <div class="card-footer">
-                Gardez un acces rapide a vos conversations depuis le meme layout unifie.
+        <article class="stat-card is-sea">
+            <div class="stat-header">
+                <span class="stat-label">Messages</span>
+                <div class="stat-icon-box">💬</div>
             </div>
+            <div class="stat-value">{{ stats.messages|default(0) }}</div>
+            <p class="stat-desc">Échanges dans vos conversations privées et notifications reçues.</p>
         </article>
 
-        <article class="dashboard-card glass-effect">
-            <span class="card-label">Points Fidelite</span>
-            <div class="card-value">4</div>
-            <div class="card-footer">
-                Retrouvez vos indicateurs principaux dans des cartes coherentes avec reclamations et reservations.
+        <article class="stat-card is-sun">
+            <div class="stat-header">
+                <span class="stat-label">Points Fidélité</span>
+                <div class="stat-icon-box">✨</div>
             </div>
+            <div class="stat-value">125</div>
+            <p class="stat-desc">Points cumulés grâce à vos activités, échangeables en boutique.</p>
         </article>
     </div>
 
-    <section class="services-section glass-effect">
-        <span class="espace-label">Services</span>
-        <h2 style="font-size: 2.5rem; color: var(--primary-teal); margin: 16px 0 32px; font-weight: 800;">Services disponibles</h2>
+    <!-- Services Grid -->
+    <section class="services-grid-wrapper">
+        <div class="section-header">
+            <h2 class="section-title">Accès Rapide</h2>
+        </div>
         
-        <div class="services-grid">
-            <a href="{{ path('app_client_destination_index') }}" class="service-item">
-                <div class="service-icon">🌍</div>
+        <div class="services-nav-grid">
+            <a href="{{ path('app_client_destination_index') }}" class="nav-card">
+                <div class="nav-card-icon">🏝️</div>
                 <strong>Destinations</strong>
+                <span>Découvrir le monde</span>
             </a>
-            <a href="{{ path('app_client_my_reservations') }}" class="service-item">
-                <div class="service-icon">🗓️</div>
-                <strong>Mes reservations</strong>
-            </a>
-            <a href="{{ path('app_forum_index') }}" class="service-item">
-                <div class="service-icon">💬</div>
+            
+            <a href="{{ path('app_forum_index') }}" class="nav-card">
+                <div class="nav-card-icon">🤝</div>
                 <strong>Forum</strong>
+                <span>Communauté & Partage</span>
             </a>
-            <a href="{{ path('app_messages_index') }}" class="service-item">
-                <div class="service-icon">✉️</div>
+
+            <a href="{{ path('app_messages_index') }}" class="nav-card">
+                <div class="nav-card-icon">📩</div>
                 <strong>Messages</strong>
+                <span>Vos discussions</span>
             </a>
-            <a href="{{ path('app_client_profile') }}" class="service-item">
-                <div class="service-icon">👤</div>
-                <strong>Mon profil</strong>
-            </a>
-            <a href="#" class="service-item">
-                <div class="service-icon">🛍️</div>
+
+            <a href="{{ path('app_boutique_client_index') }}" class="nav-card">
+                <div class="nav-card-icon">🎁</div>
                 <strong>Boutique</strong>
+                <span>Produits & Cadeaux</span>
             </a>
-            <a href="#" class="service-item">
-                <div class="service-icon">📝</div>
-                <strong>Reclamations</strong>
+
+            <a href="{{ path('app_profile_show') }}" class="nav-card">
+                <div class="nav-card-icon">⚙️</div>
+                <strong>Mon Profil</strong>
+                <span>Paramètres & Photo</span>
             </a>
-            <a href="{{ path('app_client_calendar') }}" class="service-item">
-                <div class="service-icon">📅</div>
+
+            <a href="{{ path('app_reclamation_client_index') }}" class="nav-card">
+                <div class="nav-card-icon">🛠️</div>
+                <strong>Assistance</strong>
+                <span>Réclamations & Aide</span>
+            </a>
+
+            <a href="{{ path('app_client_calendar') }}" class="nav-card">
+                <div class="nav-card-icon">📆</div>
                 <strong>Calendrier</strong>
+                <span>Planning des sorties</span>
+            </a>
+
+            <a href="{{ path('app_client_favorites') }}" class="nav-card">
+                <div class="nav-card-icon">❤️</div>
+                <strong>Favoris</strong>
+                <span>Vos coups de cœur</span>
             </a>
         </div>
     </section>
+
 </div>
 {% endblock %}

@@ -1,0 +1,171 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}IA Stock Advisor - TuniVoyage{% endblock %}
+
+{% block body %}
+    <section class="section-head">
+        <div>
+            <span class="eyebrow">Analyse Intelligente Interne</span>
+            <h1>Conseiller Stock Dynamique</h1>
+        </div>
+        <div class="action-row">
+            <a class="btn btn-secondary" href="{{ path('app_boutique_admin_product_index') }}">Retour aux materiels</a>
+            <form action="{{ path('app_boutique_admin_stock_advisor_refresh') }}" method="post" style="display:inline;">
+                <button type="submit" class="btn btn-primary" onclick="this.innerHTML='Analyse en cours...'; this.disabled=true;">
+                    Forcer une nouvelle analyse
+                </button>
+            </form>
+        </div>
+    </section>
+
+    {% if analysis.error is defined %}
+        <div class="pill pill-soft" style="width: 100%; padding: 20px; border: 1px solid #fecdca; background: #fffbfa; color: #b42318; margin-bottom: 24px;">
+            <h3 style="margin-top:0;">⚠️ Erreur de l'IA</h3>
+            <p>{{ analysis.error }}</p>
+            {% if analysis.details is defined %}
+                <p style="font-size: 0.9em; opacity: 0.8;">{{ analysis.details }}</p>
+            {% endif %}
+        </div>
+    {% else %}
+        <div class="form-grid" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); margin-bottom: 24px;">
+            <div class="panel" style="background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);">
+                <span class="eyebrow" style="color: #0369a1;">Période d'analyse</span>
+                <div style="font-size: 1.1em; font-weight: bold; margin-top: 8px;">
+                    Du {{ analysis.analysis_period.start_date|default('N/A') }} au {{ analysis.analysis_period.end_date|default('N/A') }}
+                </div>
+                <div class="muted" style="margin-top: 4px;">
+                    Confiance : 
+                    <span class="pill pill-{{ analysis.analysis_period.confidence_level == 'high' ? 'success' : (analysis.analysis_period.confidence_level == 'medium' ? 'warning' : 'danger') }}">
+                        {{ analysis.analysis_period.confidence_level|upper }}
+                    </span>
+                </div>
+            </div>
+
+            <div class="panel" style="background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);">
+                <span class="eyebrow" style="color: #15803d;">Volume analysé</span>
+                <div style="font-size: 2em; font-weight: bold; margin-top: 4px;">
+                    {{ analysis.analysis_period.total_orders_analyzed|default(0) }}
+                </div>
+                <div class="muted">Commandes traitées</div>
+            </div>
+
+            <div class="panel" style="background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);">
+                <span class="eyebrow" style="color: #b45309;">Saison Détectée</span>
+                <div style="font-size: 1.1em; font-weight: bold; margin-top: 8px;">
+                    {{ analysis.seasonal_insights.detected_season|default('Stabilité') }}
+                </div>
+                <div class="muted" style="margin-top: 4px;">{{ analysis.seasonal_insights.suggestion|default('Continuer la surveillance') }}</div>
+            </div>
+        </div>
+
+        <h2 style="margin-bottom: 16px;">📈 Tendances et Ventes</h2>
+        <div class="form-grid" style="grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 40px;">
+            {# Produits en Hausse #}
+            <div class="panel">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                    <h3 style="margin:0;"><span style="color:#12b76a;">▲</span> En forte croissance</h3>
+                </div>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Matériel</th>
+                            <th>Evolution</th>
+                            <th>Stock</th>
+                            <th>Avis IA</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in analysis.trending_products|default([]) %}
+                            <tr>
+                                <td><strong>{{ item.name }}</strong></td>
+                                <td><span style="color:#12b76a; font-weight:bold;">{{ item.weekly_growth }}</span></td>
+                                <td>{{ item.current_stock }}</td>
+                                <td style="font-size: 0.85em; max-width: 150px;">{{ item.advice }}</td>
+                            </tr>
+                        {% else %}
+                            <tr><td colspan="4" class="empty-cell">Aucune croissance majeure détectée.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {# Produits en Baisse #}
+            <div class="panel">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                    <h3 style="margin:0;"><span style="color:#f04438;">▼</span> En déclin</h3>
+                </div>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Matériel</th>
+                            <th>Evolution</th>
+                            <th>Stock</th>
+                            <th>Avis IA</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in analysis.declining_products|default([]) %}
+                            <tr>
+                                <td><strong>{{ item.name }}</strong></td>
+                                <td><span style="color:#f04438; font-weight:bold;">{{ item.weekly_change }}</span></td>
+                                <td>{{ item.current_stock }}</td>
+                                <td style="font-size: 0.85em; max-width: 150px;">{{ item.advice }}</td>
+                            </tr>
+                        {% else %}
+                            <tr><td colspan="4" class="empty-cell">Aucune baisse alarmante détectée.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="form-grid" style="grid-template-columns: 2fr 1fr; gap: 24px;">
+            {# Stock Mort #}
+            <div class="panel" style="border-left: 5px solid #f04438;">
+                <h3>🏚️ Alerte Stock Mort</h3>
+                <p class="muted" style="margin-bottom: 16px;">Produits n'ayant généré aucune vente depuis trop longtemps.</p>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Produit</th>
+                            <th>Dernière vente</th>
+                            <th>Jours sans vente</th>
+                            <th>Conseil</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in analysis.dead_stock|default([]) %}
+                            <tr>
+                                <td><strong>{{ item.name }}</strong></td>
+                                <td>{{ item.last_sale_date }}</td>
+                                <td><span class="pill pill-danger">{{ item.days_without_sale }} j</span></td>
+                                <td>{{ item.advice }}</td>
+                            </tr>
+                        {% else %}
+                            <tr><td colspan="4" class="empty-cell">Félicitations ! Aucun stock mort identifié.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {# Opportunités #}
+            <div class="panel" style="border-left: 5px solid #2e90fa; background: #f5faff;">
+                <h3>💡 Opportunités de Marché</h3>
+                {% for item in analysis.new_opportunities|default([]) %}
+                    <div style="margin-bottom: 16px; padding: 12px; background: white; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+                        <div class="eyebrow" style="color: #1570ef;">Catégorie: {{ item.category }}</div>
+                        <div style="font-weight:bold; margin: 4px 0;">Suggéré: {{ item.suggested_product }}</div>
+                        <div style="font-size: 0.85em; color: #475467;">{{ item.reason }}</div>
+                    </div>
+                {% else %}
+                    <p class="empty-cell">L'IA n'a pas encore assez de données pour suggérer de nouveaux produits.</p>
+                {% endfor %}
+            </div>
+        </div>
+    {% endif %}
+
+    <div style="margin-top: 40px; text-align: center;" class="muted">
+        <p>Analyse générée par le <strong>Moteur Interne TuniVoyage</strong> (Analyse Hors-ligne).</p>
+        <p style="font-size: 0.8em; opacity: 0.5;">Dernière mise à jour : {{ "now"|date("d/m/Y H:i") }}</p>
+    </div>
+{% endblock %}

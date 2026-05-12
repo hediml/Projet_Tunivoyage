@@ -17,8 +17,12 @@
         <a class="nav-link-harmony {{ route starts with 'app_forum' ? 'active' : '' }}" href="{{ path('app_forum_index') }}">Forum</a>
         <a class="nav-link-harmony {{ route starts with 'app_messages' and not is_tuni_bot_route ? 'active' : '' }}" href="{{ path('app_messages_index') }}">Messages</a>
         <a class="nav-link-harmony {{ is_tuni_bot_route ? 'active' : '' }}" href="{{ path('app_tuni_bot_index') }}">Tuni-Bot</a>
+        <a class="nav-link-harmony {{ route starts with 'app_ai_' ? 'active' : '' }}" href="{{ path('app_ai_travel_match') }}">AI Voyage</a>
         <a class="nav-link-harmony {{ route starts with 'app_reclamation' ? 'active' : '' }}" href="{{ path('app_reclamation_client_index') }}">Reclamations</a>
         <a class="nav-link-harmony {{ route == 'app_client_profile' ? 'active' : '' }}" href="{{ path('app_client_profile') }}">Mon profil</a>
+        {% if is_granted('ROLE_ADMIN') %}
+            <a class="nav-link-harmony" href="{{ path('app_admin_dashboard') }}" style="color: var(--primary-teal); font-weight: 800;">Administration</a>
+        {% endif %}
     </nav>
 
     <div class="nav-user-harmony">

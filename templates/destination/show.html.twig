@@ -32,8 +32,9 @@
             </div>
         </div>
         <div class="trip-image">
-            {% if destination.image %}
-                <img src="{{ destination.image starts with 'http' ? destination.image : asset(destination.image|trim('/')) }}" alt="{{ destination.nom }}">
+            {% set imagePath = media_resolver.publicUrl(destination.image, 'destinations') %}
+            {% if imagePath %}
+                <img src="{{ imagePath }}" alt="{{ destination.nom }}">
             {% else %}
                 <div class="trip-placeholder">TuniVoyage</div>
             {% endif %}

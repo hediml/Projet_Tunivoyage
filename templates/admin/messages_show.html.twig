@@ -1,72 +1,30 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Admin | Conversation{% endblock %}
+{% block title %}Administration · Detail conversation{% endblock %}
 
 {% block body %}
     <section class="section-head">
         <div>
-            <span class="eyebrow">Messagerie Admin</span>
-            <h1>Conversation: {{ user_a.username }} et {{ user_b.username }}</h1>
+            <span class="eyebrow">Administration</span>
+            <h1>Conversation : {{ user_a.username }} & {{ user_b.username }}</h1>
         </div>
-        <a class="btn btn-secondary" href="{{ path('app_admin_messages') }}">Retour conversations</a>
+        <a href="{{ path('app_admin_messages') }}" class="btn btn-secondary">Retour aux conversations</a>
     </section>
 
-    <div class="panel">
-        <table class="data-table">
-            <thead>
-            <tr>
-                <th>ID</th>
-                <th>De</th>
-                <th>Vers</th>
-                <th>Message</th>
-                <th>Media</th>
-                <th>Date</th>
-            </tr>
-            </thead>
-            <tbody>
-            {% for message in messages %}
-                <tr>
-                    <td>{{ message.id_message }}</td>
-                    <td>{{ message.sender_name }}</td>
-                    <td>{{ message.receiver_name }}</td>
-                    <td>
-                        <div>{{ message.content }}</div>
-                        {% if message.shared_post_id > 0 %}
-                            <small>Post partage par {{ message.shared_post_username }}: {{ message.shared_post_content|length > 100 ? message.shared_post_content|slice(0, 100) ~ '...' : message.shared_post_content }}</small>
-                        {% endif %}
-                    </td>
-                    <td>
-                        {% if message.file_url %}
-                            {% if message.file_is_image %}
-                                <img src="{{ message.file_url }}" alt="Piece jointe" style="max-width: 130px; max-height: 90px; border-radius: 8px;">
-                            {% elseif message.file_is_audio %}
-                                <div style="display:flex; flex-direction:column; gap:6px; max-width:220px;">
-                                    <audio controls preload="metadata" style="width:100%;">
-                                        <source src="{{ message.file_url }}">
-                                    </audio>
-                                    <a class="text-link" href="{{ message.file_url }}" target="_blank" rel="noopener">
-                                        {{ message.file_name ?: 'Message vocal' }}
-                                    </a>
-                                </div>
-                            {% else %}
-                                <a class="text-link" href="{{ message.file_url }}" target="_blank" rel="noopener">
-                                    {{ message.file_name ?: 'Fichier' }}
-                                </a>
-                            {% endif %}
-                        {% elseif message.shared_post_image_url %}
-                            <img src="{{ message.shared_post_image_url }}" alt="Image post partage" style="max-width: 130px; max-height: 90px; border-radius: 8px;">
-                        {% else %}
-                            -
-                        {% endif %}
-                    </td>
-                    <td>{{ message.created_at }}</td>
-                </tr>
-            {% else %}
-                <tr>
-                    <td colspan="6" class="empty-cell">Aucun message dans cette conversation.</td>
-                </tr>
-            {% endfor %}
-            </tbody>
-        </table>
+    <div class="panel" style="max-height: 620px; overflow-y: auto;">
+        {% for msg in messages %}
+            <article style="padding: 12px 0; border-bottom: 1px solid var(--line-soft);">
+                <div style="display:flex; justify-content:space-between; gap:12px; align-items:center;">
+                    <strong>{{ msg.sender_name }}</strong>
+                    <small>{{ msg.created_at|date('d/m/Y H:i:s') }}</small>
+                </div>
+                <div style="margin-top:6px;">{{ msg.content }}</div>
+                {% if msg.file_path %}
+                    <div style="margin-top:8px;"><span class="pill">Piece jointe : {{ msg.file_path }}</span></div>
+                {% endif %}
+            </article>
+        {% else %}
+            <div class="empty-cell" style="padding: 20px 0;">Aucun message trouve dans cette conversation.</div>
+        {% endfor %}
     </div>
 {% endblock %}

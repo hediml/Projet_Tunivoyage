@@ -1,0 +1,72 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes reservations{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+        
+        @media (max-width: 768px) {
+            .action-buttons {
+                flex-direction: column;
+                width: 100%;
+            }
+            
+            .action-buttons .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+    <section class="section-head">
+        <div>
+            <span class="eyebrow">Espace client</span>
+            <h1>Mes reservations</h1>
+        </div>
+        <div class="action-buttons">
+            <a class="btn btn-secondary" href="{{ path('app_client_reservation_calendar') }}">
+                <i class="fas fa-calendar-alt"></i> Calendrier
+            </a>
+            <a class="btn btn-primary" href="{{ path('app_client_destination_index') }}">Nouvelle reservation</a>
+        </div>
+    </section>
+
+    <div class="panel" data-live-module="reservations" data-live-target="my-reservations-tbody">
+        <table class="data-table">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Destination</th>
+                <th>Date</th>
+                <th>Participants</th>
+                <th>Terrain</th>
+                <th>Statut</th>
+            </tr>
+            </thead>
+            <tbody id="my-reservations-tbody">
+            {% for reservation in reservations %}
+                <tr>
+                    <td>{{ reservation.id }}</td>
+                    <td>{{ reservation.destination ? reservation.destination.nom : 'N/A' }}</td>
+                    <td>{{ reservation.dateReservation ? reservation.dateReservation|date('d/m/Y') : '-' }}</td>
+                    <td>{{ reservation.participants }}</td>
+                    <td>{{ reservation.terrain }}</td>
+                    <td><span class="pill">{{ reservation.statutLabel }}</span></td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="6" class="empty-cell">Vous n avez pas encore de reservations.</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

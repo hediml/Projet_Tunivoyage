@@ -1,0 +1,35 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Vérification du code - Tunivoyage{% endblock %}
+
+{% block body %}
+<section class="auth-shell">
+    <div class="auth-card">
+        <span class="eyebrow">Vérification</span>
+        <h1>Validez votre code</h1>
+        <p>Entrez le code à 6 chiffres envoyé à <br><strong>{{ email }}</strong></p>
+
+        {% for message in app.flashes('error') %}
+            <div class="alert alert-danger">{{ message }}</div>
+        {% endfor %}
+
+        <form action="{{ path('app_forgot_password_verify') }}" method="POST" class="entity-form">
+            <div class="form-grid one-col">
+                <div>
+                    <label for="code">Code de vérification</label>
+                    <input type="text" name="code" id="code" 
+                           placeholder="123456" maxlength="6" pattern="\d{6}" 
+                           style="text-align: center; letter-spacing: 5px; font-size: 1.5rem; font-weight: bold;"
+                           required autofocus autocomplete="off">
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="margin-top: 1rem; width: 100%;">Vérifier le code</button>
+            
+            <div style="text-align:center; margin-top:2rem;">
+                <a href="{{ path('app_forgot_password') }}" style="color:var(--text-muted); text-decoration:none; font-size:0.85rem;">Email incorrect ? <span style="color:var(--primary); font-weight:600;">Recommencer</span></a>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

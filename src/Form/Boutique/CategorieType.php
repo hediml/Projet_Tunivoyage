@@ -25,6 +25,7 @@ class CategorieType extends AbstractType
     {
         $resolver->setDefaults([
             'data_class' => Categorie::class,
+            'attr' => ['novalidate' => 'novalidate'],
         ]);
     }
 }

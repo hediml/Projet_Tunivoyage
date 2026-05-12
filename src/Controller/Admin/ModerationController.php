@@ -5,7 +5,7 @@ namespace App\Controller\Admin;
 use App\Entity\Forum\Comment;
 use App\Entity\Forum\Post;
 use App\Entity\Utilisateur\User;
-use App\Repository\UserRepository;
+use App\Repository\Utilisateur\UserRepository;
 use App\Service\Forum\ForumService;
 use App\Service\Messages\MessagingService;
 use Doctrine\ORM\EntityManagerInterface;
@@ -98,7 +98,7 @@ final class ModerationController extends AbstractController
     #[Route('/users', name: 'app_admin_users_index', methods: ['GET'])]
     public function users(UserRepository $userRepository): Response
     {
-        return $this->render('admin/users_index.html.twig', [
+        return $this->render('admin/user/index.html.twig', [
             'users' => $userRepository->findBy([], ['createdAt' => 'DESC']),
         ]);
     }
@@ -124,3 +124,4 @@ final class ModerationController extends AbstractController
         return $this->redirectToRoute('app_admin_users_index');
     }
 }
+

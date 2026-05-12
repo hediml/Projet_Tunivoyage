@@ -9,6 +9,7 @@ use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Vich\UploaderBundle\Form\Type\VichImageType;
 
 class ReclamationType extends AbstractType
 {
@@ -35,20 +36,19 @@ class ReclamationType extends AbstractType
 
         if ($options['admin_mode']) {
             $builder
-                ->add('statut', ChoiceType::class, [
-                    'label' => 'Statut',
-                    'choices' => [
-                        'Non lu' => 'non_lu',
-                        'Lu' => 'lu',
-                        'Repondu' => 'repondu',
-                    ],
-                    'attr' => ['class' => 'form-control'],
-                ])
                 ->add('reponseAdmin', TextareaType::class, [
                     'label' => 'Reponse admin',
                     'required' => false,
                     'attr' => ['class' => 'form-control', 'rows' => 5],
                 ]);
+        } else {
+            $builder->add('imageFile', VichImageType::class, [
+                'label' => 'Piece jointe (optionnel, preuve visuelle)',
+                'required' => false,
+                'allow_delete' => true,
+                'download_uri' => true,
+                'attr' => ['class' => 'form-control'],
+            ]);
         }
     }
 
@@ -57,6 +57,7 @@ class ReclamationType extends AbstractType
         $resolver->setDefaults([
             'data_class' => Reclamation::class,
             'admin_mode' => false,
+            'attr' => ['novalidate' => 'novalidate'],
         ]);
 
         $resolver->setAllowedTypes('admin_mode', 'bool');

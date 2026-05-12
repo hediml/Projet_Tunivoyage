@@ -1,0 +1,139 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Réservations — Administration{% endblock %}
+
+{% block body %}
+<div class="page-header" style="display:flex; align-items:center; justify-content:space-between; margin-bottom:24px;">
+    <div>
+        <h1 style="margin:0;">Réservations</h1>
+        <small style="color:#6b7280;">Gestion de toutes les réservations</small>
+    </div>
+    <div style="display:flex; gap:10px;">
+        <a href="{{ path('app_reservation_export', {'search': filters.search}) }}" class="btn btn-secondary">⬇ Exporter Validées (Excel)</a>
+    </div>
+</div>
+
+{# Statistiques #}
+<div style="display:flex; gap:16px; margin-bottom:24px; flex-wrap:wrap;">
+    {% set statut_colors = {'en_attente': '#f59e0b', 'validee': '#10b981', 'refusee': '#ef4444'} %}
+    {% for statut, label in statuts %}
+        <div style="background:#fff; border:1px solid #e5e7eb; border-radius:10px; padding:16px 24px; min-width:140px; text-align:center; border-top:4px solid {{ statut_colors[statut] ?? '#6b7280' }};">
+            <div style="font-size:2rem; font-weight:700; color:{{ statut_colors[statut] ?? '#6b7280' }};">
+                {{ statistics[statut] ?? 0 }}
+            </div>
+            <div style="color:#6b7280; font-size:0.85rem;">{{ label }}</div>
+        </div>
+    {% endfor %}
+</div>
+
+{# Filtres #}
+<form method="get" style="display:flex; gap:12px; margin-bottom:20px; flex-wrap:wrap;">
+    <input
+        type="text"
+        name="search"
+        value="{{ filters.search }}"
+        placeholder="Rechercher (client, destination...)"
+        style="padding:8px 12px; border:1px solid #d1d5db; border-radius:6px; min-width:260px;"
+    >
+    <select name="statut" style="padding:8px 12px; border:1px solid #d1d5db; border-radius:6px;">
+        <option value="">Tous les statuts</option>
+        {% for statut, label in statuts %}
+            <option value="{{ statut }}" {{ filters.statut == statut ? 'selected' : '' }}>{{ label }}</option>
+        {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-primary">Filtrer</button>
+    {% if filters.search or filters.statut %}
+        <a href="{{ path('app_reservation_index') }}" class="btn btn-secondary">Réinitialiser</a>
+    {% endif %}
+</form>
+
+{# Table #}
+<div style="background:#fff; border:1px solid #e5e7eb; border-radius:10px; overflow:hidden;">
+    <table style="width:100%; border-collapse:collapse; font-size:0.9rem;">
+        <thead>
+            <tr style="background:#f3f4f6; text-align:left;">
+                <th style="padding:12px 16px; border-bottom:1px solid #e5e7eb;">ID</th>
+                <th style="padding:12px 16px; border-bottom:1px solid #e5e7eb;">Client</th>
+                <th style="padding:12px 16px; border-bottom:1px solid #e5e7eb;">Destination</th>
+                <th style="padding:12px 16px; border-bottom:1px solid #e5e7eb;">Date</th>
+                <th style="padding:12px 16px; border-bottom:1px solid #e5e7eb;">Participants</th>
+                <th style="padding:12px 16px; border-bottom:1px solid #e5e7eb;">Terrain</th>
+                <th style="padding:12px 16px; border-bottom:1px solid #e5e7eb;">Difficulté</th>
+                <th style="padding:12px 16px; border-bottom:1px solid #e5e7eb;">Statut</th>
+                <th style="padding:12px 16px; border-bottom:1px solid #e5e7eb;">Urgence</th>
+                <th style="padding:12px 16px; border-bottom:1px solid #e5e7eb;">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for reservation in reservations %}
+                {% set urgency = urgencyService.getUrgency(reservation) %}
+                <tr style="border-bottom:1px solid #f3f4f6; {{ urgency == 'high' ? 'background:#fff7ed;' : '' }}">
+                    <td style="padding:12px 16px; color:#6b7280;">#{{ reservation.id }}</td>
+                    <td style="padding:12px 16px;">
+                        <strong>{{ reservation.nomClient }}</strong><br>
+                        <small style="color:#6b7280;">{{ reservation.email }}</small>
+                    </td>
+                    <td style="padding:12px 16px;">{{ reservation.destination?.nom ?? '—' }}</td>
+                    <td style="padding:12px 16px;">{{ reservation.dateReservation ? reservation.dateReservation|date('d/m/Y') : '—' }}</td>
+                    <td style="padding:12px 16px; text-align:center;">{{ reservation.participants }}</td>
+                    <td style="padding:12px 16px;">{{ reservation.terrain }}</td>
+                    <td style="padding:12px 16px;">{{ reservation.difficulte }}</td>
+                    <td style="padding:12px 16px;">
+                        {% set statut_styles = {
+                            'en_attente': 'background:#fef3c7; color:#92400e;',
+                            'validee':    'background:#d1fae5; color:#065f46;',
+                            'refusee':    'background:#fee2e2; color:#991b1b;'
+                        } %}
+                        <span style="padding:3px 10px; border-radius:999px; font-size:0.78rem; font-weight:600; {{ statut_styles[reservation.statut] ?? '' }}">
+                            {{ reservation.statutLabel }}
+                        </span>
+                    </td>
+                    <td style="padding:12px 16px;">
+                        {% if urgency == 'high' %}
+                            <span style="color:#ef4444; font-weight:600;">🔴 Urgent</span>
+                        {% elseif urgency == 'medium' %}
+                            <span style="color:#f59e0b;">🟡 Bientôt</span>
+                        {% else %}
+                            <span style="color:#10b981;">🟢 OK</span>
+                        {% endif %}
+                    </td>
+                    <td style="padding:12px 16px;">
+                        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                            <a href="{{ path('app_reservation_show', {'id': reservation.id}) }}" class="btn btn-secondary btn-small">Voir</a>
+                            <a href="{{ path('app_reservation_edit', {'id': reservation.id}) }}" class="btn btn-primary btn-small">Modifier</a>
+
+                            {# Changement rapide de statut #}
+                            {% if reservation.statut != 'validee' %}
+                                <form method="post" action="{{ path('app_reservation_status', {'id': reservation.id, 'statut': 'validee'}) }}" style="display:inline;">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('status_reservation') }}">
+                                    <button type="submit" class="btn btn-small" style="background:#10b981; color:#fff; border:none; cursor:pointer;">✓ Valider</button>
+                                </form>
+                            {% endif %}
+                            {% if reservation.statut != 'refusee' %}
+                                <form method="post" action="{{ path('app_reservation_status', {'id': reservation.id, 'statut': 'refusee'}) }}" style="display:inline;">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('status_reservation') }}">
+                                    <button type="submit" class="btn btn-small" style="background:#ef4444; color:#fff; border:none; cursor:pointer;">✗ Refuser</button>
+                                </form>
+                            {% endif %}
+
+                            {# Suppression #}
+                            <form method="post" action="{{ path('app_reservation_delete', {'id': reservation.id}) }}" style="display:inline;"
+                                  onsubmit="return confirm('Supprimer cette réservation ?');">
+                                <input type="hidden" name="_method" value="DELETE">
+                                <input type="hidden" name="_token" value="{{ csrf_token('delete_reservation') }}">
+                                <button type="submit" class="btn btn-danger btn-small">Supprimer</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="10" style="padding:40px; text-align:center; color:#9ca3af;">
+                        Aucune réservation trouvée.
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

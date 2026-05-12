@@ -2,13 +2,41 @@
 
 {% block title %}Reservations{% endblock %}
 
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+        
+        @media (max-width: 768px) {
+            .action-buttons {
+                flex-direction: column;
+                width: 100%;
+            }
+            
+            .action-buttons .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+{% endblock %}
+
 {% block body %}
     <section class="section-head">
         <div>
             <span class="eyebrow">Module reservation</span>
             <h1>Gestion des reservations</h1>
         </div>
-        <a class="btn btn-primary" href="{{ path('app_reservation_new') }}">Nouvelle reservation</a>
+        <div class="action-buttons">
+            <a class="btn btn-secondary" href="{{ path('app_client_reservation_calendar') }}">
+                <i class="fas fa-calendar-alt"></i> Calendrier
+            </a>
+            <a class="btn btn-add" href="{{ path('app_reservation_new') }}">Nouvelle reservation</a>
+        </div>
     </section>
 
     <div class="panel">
@@ -62,20 +90,16 @@
                     <td><span class="pill">{{ reservation.statutLabel }}</span></td>
                     <td class="action-row">
                         <a class="btn btn-secondary btn-small" href="{{ path('app_reservation_show', {'id': reservation.id}) }}">Detail</a>
-                        <a class="btn btn-secondary btn-small" href="{{ path('app_reservation_edit', {'id': reservation.id}) }}">Modifier</a>
-                        <form method="post" action="{{ path('app_reservation_status', {'id': reservation.id, 'statut': 'en_attente'}) }}">
-                            <input type="hidden" name="_token" value="{{ csrf_token('status_reservation_' ~ reservation.id) }}">
-                            <button class="btn btn-secondary btn-small">En attente</button>
-                        </form>
+                        <a class="btn btn-edit btn-small" href="{{ path('app_reservation_edit', {'id': reservation.id}) }}">Modifier</a>
                         <form method="post" action="{{ path('app_reservation_status', {'id': reservation.id, 'statut': 'validee'}) }}">
                             <input type="hidden" name="_token" value="{{ csrf_token('status_reservation_' ~ reservation.id) }}">
-                            <button class="btn btn-secondary btn-small">Valider (Accepter)</button>
+                            <button class="btn btn-secondary btn-small">Valider</button>
                         </form>
                         <form method="post" action="{{ path('app_reservation_status', {'id': reservation.id, 'statut': 'refusee'}) }}">
                             <input type="hidden" name="_token" value="{{ csrf_token('status_reservation_' ~ reservation.id) }}">
                             <button class="btn btn-secondary btn-small">Refuser</button>
                         </form>
-                        {{ include('reservation/_delete_form.html.twig') }}
+                        {{ include('reservation/_delete_form.html.twig', { button_class: 'btn btn-danger btn-small' }) }}
                     </td>
                 </tr>
             {% else %}

@@ -2,94 +2,80 @@
 
 namespace App\Service\Shared;
 
-use Symfony\Component\HttpFoundation\RequestStack;
-
-class MediaPathResolver
+/**
+ * Resolves public URLs and detects media types for uploaded files.
+ */
+final class MediaPathResolver
 {
-    public function __construct(
-        private readonly RequestStack $requestStack,
-    ) {
+    private string $uploadRoot;
+
+    public function __construct()
+    {
+        $configured = $_ENV['TUNIVOYAGE_UPLOAD_DIR'] ?? $_SERVER['TUNIVOYAGE_UPLOAD_DIR'] ?? getenv('TUNIVOYAGE_UPLOAD_DIR');
+        $root = trim((string) ($configured ?: 'C:/xampp/htdocs/tunivoyage_uploads'));
+        $this->uploadRoot = rtrim(str_replace('\\', '/', $root), '/');
     }
 
-    public function normalizeStoredPath(?string $path, ?string $fallbackFolder = null): string
+    /**
+     * Returns a browser-accessible URL for the given relative path.
+     * Returns '' if path is empty.
+     */
+    public function publicUrl(?string $path, string $folder = ''): string
     {
-        $value = trim((string) $path);
-        if ($value === '') {
+        if (!$path || trim($path) === '') {
             return '';
         }
 
-        $normalized = str_replace('\\', '/', $value);
+        $path = trim(str_replace('\\', '/', $path));
 
-        if (preg_match('#(?:^|/)(uploads/.+)$#i', $normalized, $matches)) {
-            return ltrim($matches[1], '/');
+        // Already absolute URL
+        if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
+            return $path;
         }
 
-        if (preg_match('#(?:^|/)(uploads/(posts|messages|profiles|forum|destinations)/[^?]+)$#i', $normalized, $matches)) {
-            return 'uploads/'.$matches[2].'/'.basename($matches[1]);
+        // Normalise tunivoyage_uploads/ or uploads/ prefix
+        if (str_starts_with($path, 'tunivoyage_uploads/') || str_starts_with($path, '/tunivoyage_uploads/')) {
+            return '/' . ltrim($path, '/');
         }
 
-        if (preg_match('#(?:^|/)(posts|messages|profiles|forum|destinations)/([^/?\#]+)$#i', $normalized, $matches)) {
-            return 'uploads/'.strtolower($matches[1]).'/'.$matches[2];
+        if (str_starts_with($path, 'uploads/') || str_starts_with($path, '/uploads/')) {
+            return '/' . ltrim($path, '/');
         }
 
-        if (preg_match('#^https?://#i', $normalized)) {
-            $parsedPath = parse_url($normalized, PHP_URL_PATH);
-            if (is_string($parsedPath) && $parsedPath !== '') {
-                return $this->normalizeStoredPath($parsedPath, $fallbackFolder);
-            }
-
-            return $normalized;
+        // Bare filename → prepend folder
+        if ($folder !== '') {
+            return '/tunivoyage_uploads/' . trim($folder, '/') . '/' . ltrim($path, '/');
         }
 
-        if ($fallbackFolder) {
-            return 'uploads/'.trim($fallbackFolder, '/\\').'/'.basename($normalized);
-        }
-
-        return ltrim($normalized, '/');
+        return '/' . ltrim($path, '/');
     }
 
-    public function publicUrl(?string $path, ?string $fallbackFolder = null): string
+    /**
+     * Returns true if the file appears to be an image.
+     */
+    public function isImage(string $path, string $mimeType = ''): bool
     {
-        $normalized = $this->normalizeStoredPath($path, $fallbackFolder);
-        if ($normalized === '') {
-            return '';
-        }
-
-        if (preg_match('#^https?://#i', $normalized) || str_starts_with($normalized, '/')) {
-            return $normalized;
-        }
-
-        // Use basePath (without index.php) so static media URLs stay valid in all environments.
-        $baseUrl = rtrim((string) ($this->requestStack->getCurrentRequest()?->getBasePath() ?? ''), '/');
-
-        return ('' !== $baseUrl ? $baseUrl : '').'/'.ltrim($normalized, '/');
-    }
-
-    public function isImage(?string $path, ?string $fileType = null): bool
-    {
-        $type = strtolower(trim((string) $fileType));
-        if ($type !== '' && (str_starts_with($type, 'image/') || 'image' === $type)) {
+        $imageMimes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/svg+xml'];
+        if ($mimeType !== '' && in_array(strtolower($mimeType), $imageMimes, true)) {
             return true;
         }
 
-        $normalizedPath = str_replace('\\', '/', (string) $path);
-        $parsedPath = parse_url($normalizedPath, PHP_URL_PATH);
-        $extension = strtolower(pathinfo((string) ($parsedPath ?: $normalizedPath), PATHINFO_EXTENSION));
+        $ext = strtolower(pathinfo($path, PATHINFO_EXTENSION));
 
-        return in_array($extension, ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp'], true);
+        return in_array($ext, ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'], true);
     }
 
-    public function isAudio(?string $path, ?string $fileType = null): bool
+    /**
+     * Returns true if the file appears to be audio.
+     */
+    public function isAudio(string $path, string $mimeType = ''): bool
     {
-        $type = strtolower(trim((string) $fileType));
-        if ($type !== '' && str_starts_with($type, 'audio/')) {
+        if ($mimeType !== '' && str_starts_with(strtolower($mimeType), 'audio/')) {
             return true;
         }
 
-        $normalizedPath = str_replace('\\', '/', (string) $path);
-        $parsedPath = parse_url($normalizedPath, PHP_URL_PATH);
-        $extension = strtolower(pathinfo((string) ($parsedPath ?: $normalizedPath), PATHINFO_EXTENSION));
+        $ext = strtolower(pathinfo($path, PATHINFO_EXTENSION));
 
-        return in_array($extension, ['mp3', 'wav', 'ogg', 'oga', 'm4a', 'aac', 'webm'], true);
+        return in_array($ext, ['mp3', 'ogg', 'wav', 'webm', 'opus', 'm4a', 'aac', 'flac'], true);
     }
 }

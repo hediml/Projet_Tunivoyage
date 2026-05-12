@@ -2,38 +2,40 @@
 
 namespace App\Controller\Boutique\Admin;
 
-use App\Controller\Shared\SessionAccessControllerTrait;
+use App\Controller\Shared\SessionControllerTrait;
 use App\Entity\Boutique\Materiel;
 use App\Form\Boutique\MaterielType;
 use App\Repository\Boutique\CategorieRepository;
 use App\Repository\Boutique\MaterielRepository;
-use App\Service\Shared\UploadStorage;
+use App\Security\SessionAuth;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\String\Slugger\SluggerInterface;
 
 #[Route('/admin/boutique/materiels')]
 final class MaterielController extends AbstractController
 {
-    use SessionAccessControllerTrait;
+    use SessionControllerTrait;
+
+    private const LOW_STOCK_THRESHOLD = 5;
 
     #[Route('', name: 'app_boutique_admin_product_index', methods: ['GET'])]
     public function index(
         Request $request,
         MaterielRepository $materielRepository,
-        CategorieRepository $categorieRepository
+        CategorieRepository $categorieRepository,
+        SessionAuth $legacyAuth,
     ): Response {
-        if ($response = $this->requireAdmin($request)) {
+        if ($response = $this->requireLegacyAdmin($legacyAuth, $request)) {
             return $response;
         }
 
         $search = trim((string) $request->query->get('search', ''));
         $categoryId = $this->parsePositiveIntQueryValue($request->query->get('category'));
         $categorie = $categoryId > 0 ? $categorieRepository->find($categoryId) : null;
+        $lowStockProducts = $materielRepository->findLowStockProducts(self::LOW_STOCK_THRESHOLD);
 
         return $this->render('boutique/admin/materiels/index.html.twig', [
             'products' => $materielRepository->findByFilters($search ?: null, $categorie),
@@ -42,6 +44,8 @@ final class MaterielController extends AbstractController
                 'search' => $search,
                 'category' => $categoryId,
             ],
+            'low_stock_products' => $lowStockProducts,
+            'low_stock_threshold' => self::LOW_STOCK_THRESHOLD,
         ]);
     }
 
@@ -49,20 +53,18 @@ final class MaterielController extends AbstractController
     public function new(
         Request $request,
         EntityManagerInterface $entityManager,
-        UploadStorage $uploadStorage,
-        SluggerInterface $slugger,
+        SessionAuth $legacyAuth,
     ): Response {
-        if ($response = $this->requireAdmin($request)) {
+        if ($response = $this->requireLegacyAdmin($legacyAuth, $request)) {
             return $response;
         }
 
         $materiel = new Materiel();
-        $materiel->setIdUser($this->getAuthenticatedUser()?->getId());
+        $materiel->setIdUser($legacyAuth->getUserId());
         $form = $this->createForm(MaterielType::class, $materiel);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $this->handleImage($form->get('imageFile')->getData(), $materiel, $uploadStorage, $slugger);
             $entityManager->persist($materiel);
             $entityManager->flush();
             $this->addFlash('success', 'Materiel ajoute avec succes.');
@@ -77,12 +79,9 @@ final class MaterielController extends AbstractController
     }
 
     #[Route('/{id}', name: 'app_boutique_admin_product_show', methods: ['GET'])]
-    public function show(
-        Request $request,
-        Materiel $materiel
-    ): Response
+    public function show(Request $request, Materiel $materiel, SessionAuth $legacyAuth): Response
     {
-        if ($response = $this->requireAdmin($request)) {
+        if ($response = $this->requireLegacyAdmin($legacyAuth, $request)) {
             return $response;
         }
 
@@ -96,10 +95,9 @@ final class MaterielController extends AbstractController
         Request $request,
         Materiel $materiel,
         EntityManagerInterface $entityManager,
-        UploadStorage $uploadStorage,
-        SluggerInterface $slugger,
+        SessionAuth $legacyAuth,
     ): Response {
-        if ($response = $this->requireAdmin($request)) {
+        if ($response = $this->requireLegacyAdmin($legacyAuth, $request)) {
             return $response;
         }
 
@@ -107,9 +105,8 @@ final class MaterielController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $this->handleImage($form->get('imageFile')->getData(), $materiel, $uploadStorage, $slugger);
             if (!$materiel->getIdUser()) {
-                $materiel->setIdUser($this->getAuthenticatedUser()?->getId());
+                $materiel->setIdUser($legacyAuth->getUserId());
             }
             $entityManager->flush();
             $this->addFlash('success', 'Materiel modifie avec succes.');
@@ -127,13 +124,15 @@ final class MaterielController extends AbstractController
     public function delete(
         Request $request,
         Materiel $materiel,
-        EntityManagerInterface $entityManager
+        EntityManagerInterface $entityManager,
+        SessionAuth $legacyAuth,
     ): Response {
-        if ($response = $this->requireAdmin($request)) {
+        if ($response = $this->requireLegacyAdmin($legacyAuth, $request)) {
             return $response;
         }
 
-        if ($this->isCsrfTokenValid('delete_boutique_product', (string) $request->request->get('_token'))) {
+        $tokenId = 'delete_boutique_product_'.$materiel->getId();
+        if ($this->isCsrfTokenValid($tokenId, (string) $request->request->get('_token'))) {
             try {
                 $entityManager->remove($materiel);
                 $entityManager->flush();
@@ -141,28 +140,13 @@ final class MaterielController extends AbstractController
             } catch (\Throwable) {
                 $this->addFlash('error', 'Ce materiel est lie a des commandes et ne peut pas etre supprime.');
             }
+        } else {
+            $this->addFlash('error', 'Jeton CSRF invalide, suppression annulee.');
         }
 
         return $this->redirectToRoute('app_boutique_admin_product_index');
     }
 
-    private function handleImage(
-        mixed $uploadedFile,
-        Materiel $materiel,
-        UploadStorage $uploadStorage,
-        SluggerInterface $slugger,
-    ): void {
-        if ($uploadedFile instanceof UploadedFile) {
-            $materiel->setImage($uploadStorage->storeUploadedFile($uploadedFile, 'boutique', $slugger));
-
-            return;
-        }
-
-        $image = trim((string) $materiel->getImage());
-        if ($image !== '') {
-            $materiel->setImage($image);
-        }
-    }
 
     private function parsePositiveIntQueryValue(mixed $value): int
     {

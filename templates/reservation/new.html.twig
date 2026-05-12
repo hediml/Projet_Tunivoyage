@@ -4,124 +4,136 @@
 
 {% block body %}
     <section class="java-reservation-shell">
-        <div class="java-reservation-top" style="background: #2d4f3b; padding: 20px 40px; border-radius: 20px 20px 0 0; display: flex; justify-content: space-between; align-items: center; color: white;">
-            <div class="java-brand-row" style="display: flex; align-items: center; gap: 12px;">
-                <div class="brand-mark" style="background: rgba(255,255,255,0.2); width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; font-weight: 800;">TV</div>
-                <strong style="font-size: 1.2rem; letter-spacing: -0.5px;">TuniVoyage</strong>
+        <div class="java-reservation-top">
+            <div class="java-brand-row">
+                <div class="brand-mark">TV</div>
+                <strong>TuniVoyage</strong>
             </div>
-            <a class="java-cancel-top" href="{{ path(cancel_path|default('app_reservation_index')) }}" style="color: white; opacity: 0.8; text-decoration: none; border: 1px solid rgba(255,255,255,0.3); padding: 6px 20px; border-radius: 12px; font-size: 0.9rem;">Annuler</a>
+            <a class="java-cancel-top" href="{{ path(cancel_path|default('app_reservation_index')) }}">Annuler</a>
         </div>
 
-        {{ form_start(form, {'attr': {'class': 'java-step-form', 'id': 'reservation-step-form', 'style': 'background: #f8fbf2; padding: 40px; border-radius: 0 0 20px 20px;'}}) }}
-            <div class="java-reservation-center" style="max-width: 800px; margin: 0 auto;">
-                <div class="java-reservation-heading" style="text-align: center; margin-bottom: 40px;">
-                    <h1 style="color: #0a5d73; font-size: 2.5rem; margin-bottom: 8px;">Reservez votre aventure</h1>
-                    <p style="color: #64748b; font-size: 1.1rem;">Planifiez votre prochaine randonnee en quelques etapes simples</p>
+        {{ form_start(form, {'attr': {'class': 'java-step-form', 'id': 'reservation-step-form'}}) }}
+            <div class="java-reservation-center">
+                <div class="java-reservation-heading">
+                    <h1>Reservez votre aventure</h1>
+                    <p>Planifiez votre prochaine randonnee en quelques etapes simples</p>
                 </div>
 
-                <div class="stepper-harmony">
-                    <div class="step-item-harmony active" data-step-badge="1">
-                        <div class="step-badge-harmony">1</div>
-                        <span>Destination</span>
-                    </div>
-                    <div class="step-line-harmony"></div>
-                    <div class="step-item-harmony" data-step-badge="2">
-                        <div class="step-badge-harmony">2</div>
-                        <span>Type de randonnee</span>
-                    </div>
-                    <div class="step-line-harmony"></div>
-                    <div class="step-item-harmony" data-step-badge="3">
-                        <div class="step-badge-harmony">3</div>
-                        <span>Informations</span>
-                    </div>
+                <div class="java-stepper">
+                    <div class="java-step-item active" data-step-badge="1">Destination</div>
+                    <div class="java-step-line"></div>
+                    <div class="java-step-item" data-step-badge="2">Type de randonnee</div>
+                    <div class="java-step-line"></div>
+                    <div class="java-step-item" data-step-badge="3">Informations</div>
                 </div>
 
                 <div class="java-step-card active" data-step-panel="1">
-                    <h2 style="color: #0a5d73; margin-bottom: 24px;">Details de la destination</h2>
+                    <h2>Details de la destination</h2>
 
-                    <div class="panel-harmony" style="padding: 24px; margin-bottom: 24px;">
-                        <div style="margin-bottom: 20px;">
-                            <label style="display: block; margin-bottom: 8px; font-weight: 700; color: #475569;">Destination</label>
-                            {{ form_widget(form.destination, {'attr': {'class': 'input-harmony', 'data-role': 'destination-select', 'style': 'width: 100%; cursor: pointer;'}}) }}
+                    <div class="java-destination-highlight">
+                        <div>
+                            <label>Destination</label>
+                            {{ form_widget(form.destination, {'attr': {'class': 'java-hidden-select', 'data-role': 'destination-select'}}) }}
                             {{ form_errors(form.destination) }}
                         </div>
-                        <h3 id="destName" style="color: #0a5d73; margin: 0 0 8px 0;">{{ selected_destination ? selected_destination.nom : 'Choisissez une destination' }}</h3>
-                        <p id="destDesc" style="color: #64748b; margin-bottom: 16px;">{{ selected_destination ? selected_destination.description : 'Selectionnez une destination pour afficher ses details.' }}</p>
-                        <div id="destExtra" style="display: flex; gap: 20px; color: var(--primary-teal); font-weight: 700;">
+                        <h3 id="destName">{{ selected_destination ? selected_destination.nom : 'Choisissez une destination' }}</h3>
+                        <p id="destDesc">{{ selected_destination ? selected_destination.description : 'Selectionnez une destination pour afficher ses details.' }}</p>
+                        <strong id="destExtra">
                             {% if selected_destination %}
-                                <span>Duree: {{ selected_destination.duree }}</span>
-                                <span>Niveau: {{ selected_destination.difficulte }}</span>
+                                Duree: {{ selected_destination.duree }}   Niveau: {{ selected_destination.difficulte }}
                             {% else %}
-                                <span>Duree: --</span>
-                                <span>Niveau: --</span>
+                                Duree: --   Niveau: --
                             {% endif %}
+                        </strong>
+                    </div>
+
+                    <div class="java-two-cols">
+                        <div>
+                            <label for="{{ form.dateReservation.vars.id }}">Date souhaitee</label>
+                            {{ form_widget(form.dateReservation) }}
+                            {{ form_errors(form.dateReservation) }}
+                        </div>
+                        <div>
+                            <label for="{{ form.participants.vars.id }}">Nombre de participants</label>
+                            {{ form_widget(form.participants) }}
+                            {{ form_errors(form.participants) }}
                         </div>
                     </div>
 
-                    <div class="java-two-cols" style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 32px;">
-                        <div>
-                            <label style="display: block; margin-bottom: 8px; font-weight: 700; color: #475569;">Date souhaitee</label>
-                            {{ form_widget(form.dateReservation, {'attr': {'class': 'input-harmony'}}) }}
-                        </div>
-                        <div>
-                            <label style="display: block; margin-bottom: 8px; font-weight: 700; color: #475569;">Nombre de participants</label>
-                            {{ form_widget(form.participants, {'attr': {'class': 'input-harmony'}}) }}
-                        </div>
-                    </div>
-
-                    <button class="btn-primary-harmony" type="button" data-next-step="2" style="width: 100%; padding: 18px; font-size: 1.1rem;">Continuer</button>
+                    <button class="btn btn-primary btn-block" type="button" data-next-step="2">Continuer</button>
                 </div>
 
-                <div class="java-step-card" data-step-panel="2" style="display: none;">
-                    <h2 style="color: #0a5d73; margin-bottom: 24px;">Type de randonnee</h2>
+                <div class="java-step-card" data-step-panel="2">
+                    <h2>Type de randonnee</h2>
 
-                    <div style="margin-bottom: 32px;">
-                        <label style="font-weight: 800; color: #0a5d73; font-size: 1.1rem;">Type de terrain</label>
-                        <div class="radio-grid-harmony">
+                    <div class="java-choice-group">
+                        <label>Type de terrain</label>
+                        <div class="java-radio-grid">
                             {% for child in form.terrain %}
-                                <label class="radio-card-harmony">
+                                <label class="java-radio-card">
                                     {{ form_widget(child) }}
                                     <span>{{ child.vars.label }}</span>
                                 </label>
                             {% endfor %}
                         </div>
+                        {{ form_errors(form.terrain) }}
                     </div>
 
-                    <div style="margin-bottom: 32px;">
-                        <label style="font-weight: 800; color: #0a5d73; font-size: 1.1rem;">Niveau de difficulte</label>
-                        <div class="radio-grid-harmony">
+                    <div class="java-choice-group">
+                        <label>Niveau de difficulte</label>
+                        <div class="java-radio-grid">
                             {% for child in form.difficulte %}
-                                <label class="radio-card-harmony">
+                                <label class="java-radio-card">
                                     {{ form_widget(child) }}
                                     <span>{{ child.vars.label }}</span>
                                 </label>
                             {% endfor %}
                         </div>
+                        {{ form_errors(form.difficulte) }}
                     </div>
 
-                    <div class="java-split-actions" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
-                        <button class="btn-secondary-harmony" type="button" data-prev-step="1">Retour</button>
-                        <button class="btn-primary-harmony" type="button" data-next-step="3">Continuer</button>
+                    <div class="java-split-actions">
+                        <button class="btn btn-secondary" type="button" data-prev-step="1">Retour</button>
+                        <button class="btn btn-primary" type="button" data-next-step="3">Continuer</button>
                     </div>
                 </div>
 
-                <div class="java-step-card" data-step-panel="3" style="display: none;">
-                    <h2 style="color: #0a5d73; margin-bottom: 24px;">Vos informations</h2>
+                <div class="java-step-card" data-step-panel="3">
+                    <h2>Vos informations</h2>
 
-                    <div class="panel-harmony" style="padding: 24px; margin-bottom: 24px; display: flex; flex-direction: column; gap: 16px;">
-                        {{ form_widget(form.nomClient, {'attr': {'class': 'input-harmony', 'placeholder': 'Votre nom complet'}}) }}
-                        {{ form_widget(form.email, {'attr': {'class': 'input-harmony', 'placeholder': 'votre@email.com'}}) }}
-                        {{ form_widget(form.telephone, {'attr': {'class': 'input-harmony', 'placeholder': 'Numero de telephone (8 chiffres)'}}) }}
+                    <div class="java-info-fields">
+                        <div>
+                            {{ form_widget(form.nomClient, {'attr': {'placeholder': 'Votre nom complet'}}) }}
+                            {{ form_errors(form.nomClient) }}
+                        </div>
+                        <div>
+                            {{ form_widget(form.email, {'attr': {'placeholder': 'votre@email.com'}}) }}
+                            {{ form_errors(form.email) }}
+                        </div>
+                        <div>
+                            {{ form_widget(form.telephone, {'attr': {'placeholder': 'Numero de telephone (8 chiffres)'}}) }}
+                            {{ form_errors(form.telephone) }}
+                        </div>
                     </div>
 
-                    <div class="panel-harmony" style="padding: 24px; margin-bottom: 32px; background: var(--primary-teal-soft); border-left: 4px solid var(--primary-teal);">
-                        <strong style="color: #2d4f3b; display: block; margin-bottom: 12px; font-size: 1.1rem;">Recapitulatif</strong>
-                        <div id="reservationRecap" style="white-space: pre-wrap; line-height: 1.8; color: #475569; font-weight: 500;"></div>
+                    <div class="java-summary-box">
+                        <strong>Recapitulatif</strong>
+                        <pre id="reservationRecap">Destination: --
+Date: --
+Participants: --
+Terrain: --
+Difficulte: --</pre>
                     </div>
 
-                    <div class="java-split-actions" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
-                        <button class="btn-secondary-harmony" type="button" data-prev-step="2">Retour</button>
-                        <button class="btn-primary-harmony" type="submit">Confirmer la reservation</button>
+                    {% if form.statut is defined %}
+                        <div class="java-hidden-status">
+                            {{ form_widget(form.statut) }}
+                        </div>
+                    {% endif %}
+
+                    <div class="java-split-actions">
+                        <button class="btn btn-secondary" type="button" data-prev-step="2">Retour</button>
+                        <button class="btn btn-primary" type="submit">Confirmer la reservation</button>
                     </div>
                 </div>
             </div>
@@ -179,14 +191,7 @@ Difficulte: ${selectedText(difficulteInputs)}`;
             }
 
             function goToStep(step) {
-                panels.forEach(panel => {
-                    const isActive = panel.dataset.stepPanel === String(step);
-                    panel.classList.toggle('active', isActive);
-                    panel.style.display = isActive ? 'block' : 'none';
-                    if (isActive) {
-                        panel.style.animation = 'fadeIn 0.4s ease-out forwards';
-                    }
-                });
+                panels.forEach(panel => panel.classList.toggle('active', panel.dataset.stepPanel === String(step)));
                 badges.forEach((badge, index) => {
                     badge.classList.toggle('active', index + 1 <= step);
                 });

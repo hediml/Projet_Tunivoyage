@@ -17,10 +17,12 @@ class LigneCommande
 
     #[ORM\ManyToOne(inversedBy: 'lignes')]
     #[ORM\JoinColumn(name: 'idCommande', referencedColumnName: 'idCommande', nullable: false)]
+    #[Assert\NotNull(message: 'La commande est obligatoire.')]
     private ?Commande $commande = null;
 
     #[ORM\ManyToOne(inversedBy: 'lignesCommande')]
     #[ORM\JoinColumn(name: 'idMateriel', referencedColumnName: 'idMateriel', nullable: false)]
+    #[Assert\NotNull(message: 'Le materiel est obligatoire.')]
     private ?Materiel $materiel = null;
 
     #[ORM\Column]

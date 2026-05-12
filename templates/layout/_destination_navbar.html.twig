@@ -15,16 +15,18 @@
                 <a href="{{ path('app_admin_dashboard') }}">Dashboard</a>
                 <a href="{{ path('app_type_destination_index') }}">Types</a>
                 <a href="{{ path('app_destination_index') }}">Destinations</a>
+                <a href="{{ path('app_destination_calendar') }}">Calendrier destinations</a>
+                <a href="{{ path('app_destination_statistics') }}">Stats destinations</a>
                 <a href="{{ path('app_reservation_index') }}">Reservations</a>
-                <a href="{{ path('app_admin_users_index') }}">Utilisateurs</a>
-                <a href="{{ path('app_admin_forum_posts') }}">Posts</a>
-                <a href="{{ path('app_admin_forum_comments') }}">Commentaires</a>
-                <a href="{{ path('app_admin_messages') }}">Conversations</a>
+                <a href="{{ path('app_admin_user_index') }}">Utilisateurs</a>
                 <a href="{{ path('app_boutique_admin_product_index') }}">Boutique</a>
                 <a href="{{ path('app_reclamation_admin_index') }}">Reclamations</a>
+                <a href="{{ path('app_admin_forum_posts') }}">Moderation Forum</a>
+                <a href="{{ path('app_home') }}" style="color: var(--secondary-harmony); margin-left: auto;">Espace Client</a>
             {% else %}
                 <a href="{{ path('app_client_destination_index') }}">Destinations</a>
                 <a href="{{ path('app_client_calendar') }}">Calendrier</a>
+                <a href="{{ path('app_ai_travel_match') }}">AI Voyage</a>
                 {% if app.user %}
                     <a href="{{ path('app_client_favorites') }}">Mes favoris</a>
                     <a href="{{ path('app_client_profile') }}">Mon profil</a>
@@ -35,6 +37,7 @@
                 {% endif %}
                 {% if is_granted('ROLE_ADMIN') %}
                     <a href="{{ path('app_admin_dashboard') }}">Administration</a>
+                    <a href="{{ path('app_type_destination_index') }}">Types</a>
                 {% endif %}
             {% endif %}
         </nav>

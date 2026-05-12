@@ -48,7 +48,7 @@
     </div>
 
     <div class="form-actions">
-        <button class="btn btn-primary">{{ button_label|default('Enregistrer') }}</button>
+        <button class="{{ button_class|default('btn btn-add') }}">{{ button_label|default('Enregistrer') }}</button>
         <a class="btn btn-secondary" href="{{ path('app_reservation_index') }}">Retour</a>
     </div>
 {{ form_end(form) }}

@@ -3,33 +3,17 @@
 namespace App\Service\Shared;
 
 use Symfony\Component\HttpFoundation\File\UploadedFile;
-use Symfony\Component\HttpKernel\KernelInterface;
 use Symfony\Component\String\Slugger\SluggerInterface;
 
 final class UploadStorage
 {
     private string $uploadRoot;
 
-    public function __construct(
-        KernelInterface $kernel,
-    )
+    public function __construct()
     {
-        $configured = $_ENV['TUNIVOYAGE_BOUTIQUE_UPLOAD_DIR']
-            ?? $_SERVER['TUNIVOYAGE_BOUTIQUE_UPLOAD_DIR']
-            ?? getenv('TUNIVOYAGE_BOUTIQUE_UPLOAD_DIR');
-
-        $root = trim((string) ($configured ?: 'C:/xampp/htdocs/tunivoyages_uploads'));
-
-        if (!str_starts_with($root, '/') && !preg_match('/^[A-Za-z]:[\\\\\\/]/', $root)) {
-            $root = $kernel->getProjectDir().'/'.$root;
-        }
-
+        $configured = $_ENV['TUNIVOYAGE_UPLOAD_DIR'] ?? $_SERVER['TUNIVOYAGE_UPLOAD_DIR'] ?? getenv('TUNIVOYAGE_UPLOAD_DIR');
+        $root = trim((string) ($configured ?: 'C:/xampp/htdocs/tunivoyage_uploads'));
         $this->uploadRoot = rtrim(str_replace('\\', '/', $root), '/');
-    }
-
-    public function getUploadRoot(): string
-    {
-        return $this->uploadRoot;
     }
 
     public function storeUploadedFile(UploadedFile $uploadedFile, string $folder, SluggerInterface $slugger): string
@@ -49,6 +33,6 @@ final class UploadStorage
 
         $uploadedFile->move($targetDirectory, $newFilename);
 
-        return sprintf('tunivoyages_uploads/%s/%s', $normalizedFolder, $newFilename);
+        return sprintf('tunivoyage_uploads/%s/%s', $normalizedFolder, $newFilename);
     }
 }

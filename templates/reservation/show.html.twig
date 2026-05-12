@@ -9,7 +9,7 @@
             <h1>Reservation #{{ reservation.id }}</h1>
         </div>
         <div class="action-row">
-            <a class="btn btn-secondary" href="{{ path('app_reservation_edit', {'id': reservation.id}) }}">Modifier</a>
+            <a class="btn btn-edit" href="{{ path('app_reservation_edit', {'id': reservation.id}) }}">Modifier</a>
             <a class="btn btn-secondary" href="{{ path('app_reservation_index') }}">Retour</a>
         </div>
     </section>

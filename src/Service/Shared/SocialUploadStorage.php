@@ -3,63 +3,66 @@
 namespace App\Service\Shared;
 
 use Symfony\Component\HttpFoundation\File\UploadedFile;
-use Symfony\Component\HttpKernel\KernelInterface;
-use Symfony\Component\String\Slugger\SluggerInterface;
 
-class SocialUploadStorage
+/**
+ * Handles social (forum/messages) image uploads.
+ * Stores files in the tunivoyage_uploads directory.
+ */
+final class SocialUploadStorage
 {
     private string $uploadRoot;
 
-    public function __construct(
-        KernelInterface $kernel,
-        private readonly SluggerInterface $slugger,
-        private readonly MediaPathResolver $mediaPathResolver,
-    ) {
+    public function __construct()
+    {
         $configured = $_ENV['TUNIVOYAGE_UPLOAD_DIR'] ?? $_SERVER['TUNIVOYAGE_UPLOAD_DIR'] ?? getenv('TUNIVOYAGE_UPLOAD_DIR');
-        $root = trim((string) ($configured ?: 'public/uploads'));
-
-        if (!str_starts_with($root, '/') && !preg_match('/^[A-Za-z]:[\\\\\\/]/', $root)) {
-            $root = $kernel->getProjectDir().'/'.$root;
-        }
-
+        $root = trim((string) ($configured ?: 'C:/xampp/htdocs/tunivoyage_uploads'));
         $this->uploadRoot = rtrim(str_replace('\\', '/', $root), '/');
     }
 
-    public function store(UploadedFile $uploadedFile, string $folder): string
+    /**
+     * Stores an uploaded file in the given folder and returns the relative path.
+     */
+    public function store(UploadedFile $file, string $folder): string
     {
-        $normalizedFolder = trim(str_replace('\\', '/', $folder), '/');
-        $targetDirectory = $this->uploadRoot.'/'.($normalizedFolder !== '' ? $normalizedFolder : '');
-        $targetDirectory = rtrim($targetDirectory, '/');
+        $folder = trim(str_replace('\\', '/', $folder), '/');
+        $targetDir = $this->uploadRoot . '/' . $folder;
 
-        if (!is_dir($targetDirectory) && !@mkdir($targetDirectory, 0775, true) && !is_dir($targetDirectory)) {
-            throw new \RuntimeException(sprintf('Impossible de creer le dossier d upload: %s', $targetDirectory));
+        if (!is_dir($targetDir) && !@mkdir($targetDir, 0775, true) && !is_dir($targetDir)) {
+            throw new \RuntimeException(sprintf('Impossible de creer le dossier d upload: %s', $targetDir));
         }
 
-        $originalFilename = pathinfo($uploadedFile->getClientOriginalName(), PATHINFO_FILENAME);
-        $safeFilename = (string) $this->slugger->slug($originalFilename !== '' ? $originalFilename : 'fichier');
-        $extension = $uploadedFile->guessExtension() ?: $uploadedFile->getClientOriginalExtension() ?: 'bin';
-        $newFilename = sprintf('%s-%s.%s', $safeFilename, uniqid('', true), strtolower($extension));
+        $originalName = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
+        $safeOriginal = preg_replace('/[^a-zA-Z0-9._-]/', '_', $originalName) ?: 'file';
+        $extension = strtolower($file->guessExtension() ?: $file->getClientOriginalExtension() ?: 'bin');
+        $newFilename = sprintf('%s-%s.%s', $safeOriginal, uniqid('', true), $extension);
 
-        $uploadedFile->move($targetDirectory, $newFilename);
+        $file->move($targetDir, $newFilename);
 
-        return sprintf('uploads/%s/%s', $normalizedFolder, $newFilename);
+        return 'tunivoyage_uploads/' . $folder . '/' . $newFilename;
     }
 
-    public function remove(?string $storedPath, ?string $fallbackFolder = null): void
+    /**
+     * Removes a stored file (safe – does nothing if path is invalid or file doesn't exist).
+     */
+    public function remove(?string $path, string $folder = ''): void
     {
-        $normalized = $this->mediaPathResolver->normalizeStoredPath($storedPath, $fallbackFolder);
-        if ($normalized === '' || !str_starts_with($normalized, 'tunivoyage_uploads/')) {
+        if (!$path || !str_starts_with($path, 'tunivoyage_uploads/')) {
             return;
         }
 
-        $withinRoot = ltrim(substr($normalized, strlen('tunivoyage_uploads/')), '/');
-        if ($withinRoot === '') {
+        $relative = ltrim(substr($path, strlen('tunivoyage_uploads/')), '/');
+        if ($relative === '') {
             return;
         }
 
-        $absolutePath = $this->uploadRoot.'/'.str_replace('\\', '/', $withinRoot);
-        if (is_file($absolutePath)) {
-            @unlink($absolutePath);
+        $absolute = $this->uploadRoot . '/' . $relative;
+        if (is_file($absolute)) {
+            @unlink($absolute);
         }
+    }
+
+    public function getUploadRoot(): string
+    {
+        return $this->uploadRoot;
     }
 }

@@ -2,11 +2,13 @@
 
 namespace App\Controller\Reclamation\Client;
 
-use App\Controller\Shared\SessionAccessControllerTrait;
+use App\Controller\Shared\SessionControllerTrait;
 use App\Entity\Reclamation\Reclamation;
 use App\Entity\Utilisateur\User;
 use App\Form\Reclamation\ReclamationType;
 use App\Repository\Reclamation\ReclamationRepository;
+use App\Repository\Utilisateur\UserRepository;
+use App\Security\SessionAuth;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -16,20 +18,22 @@ use Symfony\Component\Routing\Attribute\Route;
 #[Route('/reclamations')]
 final class ReclamationController extends AbstractController
 {
-    use SessionAccessControllerTrait;
+    use SessionControllerTrait;
 
     #[Route('', name: 'app_reclamation_client_index', methods: ['GET'])]
     public function index(
         Request $request,
-        ReclamationRepository $reclamationRepository
+        UserRepository $userRepository,
+        ReclamationRepository $reclamationRepository,
+        SessionAuth $legacyAuth,
     ): Response {
-        if ($response = $this->requireLogin($request)) {
+        if ($response = $this->requireLegacyLogin($legacyAuth, $request)) {
             return $response;
         }
 
-        $user = $this->getAuthenticatedUser();
+        $user = $this->getLegacyAuthenticatedUser($legacyAuth, $userRepository);
         if (!$user instanceof User) {
-            return $this->redirectToRoute('app_login', ['redirect' => $request->getRequestUri()]);
+            return $this->redirect($legacyAuth->getLoginUrl($request->getRequestUri()));
         }
 
         return $this->render('reclamation/client/index.html.twig', [
@@ -40,15 +44,17 @@ final class ReclamationController extends AbstractController
     #[Route('/new', name: 'app_reclamation_client_new', methods: ['GET', 'POST'])]
     public function new(
         Request $request,
-        EntityManagerInterface $entityManager
+        UserRepository $userRepository,
+        EntityManagerInterface $entityManager,
+        SessionAuth $legacyAuth,
     ): Response {
-        if ($response = $this->requireLogin($request)) {
+        if ($response = $this->requireLegacyLogin($legacyAuth, $request)) {
             return $response;
         }
 
-        $user = $this->getAuthenticatedUser();
+        $user = $this->getLegacyAuthenticatedUser($legacyAuth, $userRepository);
         if (!$user instanceof User) {
-            return $this->redirectToRoute('app_login', ['redirect' => $request->getRequestUri()]);
+            return $this->redirect($legacyAuth->getLoginUrl($request->getRequestUri()));
         }
 
         $reclamation = new Reclamation();
@@ -62,6 +68,12 @@ final class ReclamationController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $reclamation->setUser($user);
             $reclamation->setDateEnvoi(new \DateTime());
+
+            $msgLower = mb_strtolower((string) $reclamation->getMessage());
+            if (str_contains($msgLower, 'grave') || str_contains($msgLower, 'danger') || str_contains($msgLower, 'urgent')) {
+                $reclamation->setEstUrgente(true);
+            }
+
             $entityManager->persist($reclamation);
             $entityManager->flush();
             $this->addFlash('success', 'Reclamation envoyee avec succes.');
@@ -78,13 +90,15 @@ final class ReclamationController extends AbstractController
     #[Route('/{id}', name: 'app_reclamation_client_show', methods: ['GET'], requirements: ['id' => '\d+'])]
     public function show(
         Request $request,
-        Reclamation $reclamation
+        Reclamation $reclamation,
+        UserRepository $userRepository,
+        SessionAuth $legacyAuth,
     ): Response {
-        if ($response = $this->requireLogin($request)) {
+        if ($response = $this->requireLegacyLogin($legacyAuth, $request)) {
             return $response;
         }
 
-        $user = $this->getAuthenticatedUser();
+        $user = $this->getLegacyAuthenticatedUser($legacyAuth, $userRepository);
         if (!$user instanceof User || !$this->isOwnedByUser($reclamation, $user)) {
             $this->addFlash('error', 'Cette reclamation ne vous appartient pas.');
 
@@ -100,13 +114,15 @@ final class ReclamationController extends AbstractController
     public function edit(
         Request $request,
         Reclamation $reclamation,
-        EntityManagerInterface $entityManager
+        UserRepository $userRepository,
+        EntityManagerInterface $entityManager,
+        SessionAuth $legacyAuth,
     ): Response {
-        if ($response = $this->requireLogin($request)) {
+        if ($response = $this->requireLegacyLogin($legacyAuth, $request)) {
             return $response;
         }
 
-        $user = $this->getAuthenticatedUser();
+        $user = $this->getLegacyAuthenticatedUser($legacyAuth, $userRepository);
         if (!$user instanceof User || !$this->isOwnedByUser($reclamation, $user)) {
             $this->addFlash('error', 'Cette reclamation ne vous appartient pas.');
 
@@ -133,13 +149,15 @@ final class ReclamationController extends AbstractController
     public function delete(
         Request $request,
         Reclamation $reclamation,
-        EntityManagerInterface $entityManager
+        UserRepository $userRepository,
+        EntityManagerInterface $entityManager,
+        SessionAuth $legacyAuth,
     ): Response {
-        if ($response = $this->requireLogin($request)) {
+        if ($response = $this->requireLegacyLogin($legacyAuth, $request)) {
             return $response;
         }
 
-        $user = $this->getAuthenticatedUser();
+        $user = $this->getLegacyAuthenticatedUser($legacyAuth, $userRepository);
         if (!$user instanceof User || !$this->isOwnedByUser($reclamation, $user)) {
             $this->addFlash('error', 'Cette reclamation ne vous appartient pas.');
 

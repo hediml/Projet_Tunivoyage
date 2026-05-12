@@ -1,0 +1,22 @@
+{% for order in commandes %}
+    <tr>
+        <td>{{ order.id }}</td>
+        <td>{{ order.reference ?: 'CMD-' ~ order.id }}</td>
+        <td>{{ order.nom }} {{ order.prenom }}</td>
+        <td>{{ order.dateCommande ? order.dateCommande|date('d/m/Y H:i') : '-' }}</td>
+        <td><span class="pill">{{ order.statutLabel }}</span></td>
+        <td>{{ order.montantTTC is not null ? order.montantTTC|number_format(2, '.', ' ') ~ ' DT' : '-' }}</td>
+        <td class="action-row">
+            <a class="btn btn-secondary btn-small" href="{{ path('app_boutique_admin_order_show', {'id': order.id}) }}">Voir</a>
+            <a class="btn btn-secondary btn-small" href="{{ path('app_boutique_admin_order_edit', {'id': order.id}) }}">Modifier</a>
+            <form method="post" action="{{ path('app_boutique_admin_order_delete', {'id': order.id}) }}" onsubmit="return confirm('Supprimer cette commande ?');">
+                <input type="hidden" name="_token" value="{{ csrf_token('delete_boutique_order') }}">
+                <button class="btn btn-danger btn-small">Supprimer</button>
+            </form>
+        </td>
+    </tr>
+{% else %}
+    <tr>
+        <td colspan="7" class="empty-cell">Aucune commande enregistree.</td>
+    </tr>
+{% endfor %}

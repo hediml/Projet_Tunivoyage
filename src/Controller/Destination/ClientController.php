@@ -5,11 +5,13 @@ namespace App\Controller\Destination;
 use App\Entity\Destination\Avis;
 use App\Entity\Destination\Destination;
 use App\Entity\Utilisateur\User;
-use App\Form\AvisType;
-use App\Form\ProfileType;
+use App\Form\Destination\AvisType;
+use App\Form\Utilisateur\ProfileType;
 use App\Repository\AvisRepository;
 use App\Repository\DestinationRepository;
 use App\Repository\ReservationRepository;
+use App\Service\LocationLookupService;
+use App\Service\WeatherService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -227,6 +229,33 @@ final class ClientController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            $photoFile = $form->get('photo_file')->getData();
+            $photoData = $form->get('photo_data')->getData();
+
+            if ($photoFile || $photoData) {
+                $newFilename = null;
+                $publicDir = $this->getParameter('kernel.project_dir') . '/public';
+                $uploadDir = $publicDir . '/tunivoyage_uploads/profiles';
+                
+                if (!is_dir($uploadDir)) {
+                    mkdir($uploadDir, 0777, true);
+                }
+
+                if ($photoFile) {
+                    $extension = $photoFile->guessExtension() ?? 'jpg';
+                    $newFilename = 'profile_' . uniqid() . '.' . $extension;
+                    $photoFile->move($uploadDir, $newFilename);
+                } elseif ($photoData) {
+                    $newFilename = 'profile_' . uniqid() . '.jpg';
+                    $data = base64_decode(preg_replace('#^data:image/\w+;base64,#i', '', (string)$photoData));
+                    file_put_contents($uploadDir . '/' . $newFilename, $data);
+                }
+
+                if ($newFilename) {
+                    $user->setPhotoProfil('tunivoyage_uploads/profiles/' . $newFilename);
+                }
+            }
+
             $entityManager->flush();
             $this->addFlash('success', 'Profil mis a jour avec succes.');
 
@@ -242,7 +271,7 @@ final class ClientController extends AbstractController
         }
 
         return $this->render('client/profile.html.twig', [
-            'form' => $form,
+            'form' => $form->createView(),
             'reservations' => $reservations,
             'avis' => $avis,
             'stats' => [
@@ -283,6 +312,53 @@ final class ClientController extends AbstractController
         ]);
     }
 
+    #[Route('/destinations/{id}/weather', name: 'app_client_destination_weather', methods: ['GET'])]
+    public function destinationWeather(
+        Destination $destination,
+        LocationLookupService $locationLookupService,
+        WeatherService $weatherService
+    ): JsonResponse {
+        $location = $locationLookupService->geocodeDestination(
+            (string) $destination->getAdresse(),
+            (string) $destination->getVille(),
+            (string) $destination->getRegion()
+        );
+
+        if (null === $location) {
+            $location = $locationLookupService->searchOne(trim(implode(', ', array_filter([
+                (string) $destination->getNom(),
+                (string) $destination->getVille(),
+                (string) $destination->getRegion(),
+                'Tunisia',
+            ]))));
+        }
+
+        if (null === $location) {
+            return $this->json(['error' => 'Localisation introuvable.'], Response::HTTP_NOT_FOUND);
+        }
+
+        $weather = $weatherService->getCurrentWeather($location['latitude'], $location['longitude']);
+        if (null === $weather) {
+            return $this->json(['error' => 'Meteo indisponible pour le moment.'], Response::HTTP_BAD_GATEWAY);
+        }
+
+        return $this->json([
+            'location' => $location,
+            'weather' => $weather,
+            'generated_at' => (new \DateTimeImmutable())->format(\DateTimeInterface::ATOM),
+        ]);
+    }
+
+    #[Route('/locations/search', name: 'app_location_search', methods: ['GET'])]
+    public function locationSearch(Request $request, LocationLookupService $locationLookupService): JsonResponse
+    {
+        $query = trim((string) $request->query->get('q', ''));
+
+        return $this->json([
+            'results' => $locationLookupService->search($query),
+        ]);
+    }
+
     /**
      * @return int[]
      */
@@ -299,5 +375,22 @@ final class ClientController extends AbstractController
             static fn(Destination $destination): int => (int) $destination->getId(),
             $user->getFavoriteDestinations()->toArray()
         );
+    }
+
+    #[Route('/client/destination/{id}/culture', name: 'app_client_destination_culture', methods: ['GET'])]
+    public function destinationCulture(
+        Destination $destination,
+        GroqAiService $groqAiService
+    ): JsonResponse {
+        $info = $groqAiService->getCulturalInfo(
+            (string) $destination->getNom(),
+            (string) $destination->getRegion(),
+            (string) $destination->getVille()
+        );
+
+        return $this->json([
+            'info' => $info,
+            'source' => 'Wikipedia'
+        ]);
     }
 }

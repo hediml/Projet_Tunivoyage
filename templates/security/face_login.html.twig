@@ -1,0 +1,267 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Vérification Faciale - Tunivoyage{% endblock %}
+
+{% block stylesheets %}
+<style>
+    .face-auth-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 40px;
+        min-height: 80vh;
+        background: linear-gradient(135deg, #1e1e2f 0%, #0f0f1a 100%);
+        color: white;
+        text-align: center;
+    }
+    .video-wrapper {
+        position: relative;
+        width: 640px;
+        height: 480px;
+        border-radius: 24px;
+        overflow: hidden;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        background: #000;
+        border: 4px solid rgba(255, 255, 255, 0.1);
+        margin: 2rem 0;
+    }
+    #webcam {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transform: scaleX(-1);
+    }
+    #overlay-canvas {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        transform: scaleX(-1);
+    }
+    .status-panel {
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(12px);
+        padding: 20px 40px;
+        border-radius: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        width: 100%;
+        max-width: 500px;
+    }
+    .progress-container {
+        margin-top: 15px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        height: 12px;
+        width: 100%;
+        overflow: hidden;
+    }
+    #match-bar {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, #ff4b2b, #ff416c);
+        transition: width 0.3s ease, background 0.3s ease;
+    }
+    .loader-spinner {
+        width: 24px;
+        height: 24px;
+        border: 3px solid rgba(255,255,255,0.1);
+        border-top: 3px solid #ff416c;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        display: inline-block;
+        margin-right: 10px;
+        vertical-align: middle;
+    }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+</style>
+{% endblock %}
+
+{% block body %}
+{% set face_ref_path = user.photoProfil ?: user.profilePicture %}
+<div class="face-auth-container">
+    <h1 style="font-size: 2.5rem; font-weight: 800; margin-bottom: 0.5rem;">Authentification Faciale</h1>
+    <p style="color: #a0aec0; margin-bottom: 2rem;">Veuillez regarder la caméra pour confirmer votre identité.</p>
+
+    <div class="video-wrapper">
+        <video id="webcam" autoplay muted playsinline></video>
+        <canvas id="overlay-canvas"></canvas>
+        <div id="camera-overlay" style="position:absolute; top:0; left:0; width:100%; height:100%; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,0.8); z-index:100;">
+             <button id="start-btn" onclick="requestCameraAccess()" style="background:#ff416c; color:white; border:none; padding:15px 30px; border-radius:10px; cursor:pointer; font-weight:bold; font-size:1.1rem; box-shadow: 0 4px 15px rgba(255,65,108,0.4); z-index:101; position:relative;">Démarrer la Caméra</button>
+        </div>
+    </div>
+
+    <div class="status-panel">
+        <div id="status-header">
+            <div class="loader-spinner" id="loader"></div>
+            <span id="status-message" style="font-weight: 600;">Action requise: Cliquez sur le bouton rose.</span>
+        </div>
+        
+        <div class="progress-container">
+            <div id="match-bar"></div>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-top: 8px; font-size: 0.9rem; color: #a0aec0;">
+            <span>Ressemblance</span>
+            <span id="resemblance-percent">0%</span>
+        </div>
+    </div>
+
+    <!-- Reference Image -->
+    {% if face_ref_path %}
+        <img id="ref-image" src="{{ asset(face_ref_path) }}" style="display: none;" crossorigin="anonymous">
+    {% else %}
+        <div style="margin-top: 16px; color: #fbb6ce; font-size: 0.95rem;">
+            Aucune photo de profil detectee. Ajoutez une photo dans votre profil pour utiliser la connexion faciale.
+        </div>
+    {% endif %}
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+<script>
+async function requestCameraAccess() {
+    const video = document.getElementById('webcam');
+    const canvas = document.getElementById('overlay-canvas');
+    const statusMsg = document.getElementById('status-message');
+    const overlay = document.getElementById('camera-overlay');
+    const matchBar = document.getElementById('match-bar');
+    const percentText = document.getElementById('resemblance-percent');
+    const loader = document.getElementById('loader');
+    const refImg = document.getElementById('ref-image');
+    if (!refImg) {
+        statusMsg.style.color = "#ff416c";
+        statusMsg.innerText = "Photo de reference manquante. Mettez a jour votre profil puis reessayez.";
+        return;
+    }
+
+    const MODEL_PATH = 'https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js@master/weights';
+    let isVerifying = false;
+
+    try {
+        statusMsg.innerText = "Accès à la caméra...";
+        overlay.style.display = "none";
+
+        const stream = await navigator.mediaDevices.getUserMedia({ 
+            video: { width: 640, height: 480 } 
+        });
+        video.srcObject = stream;
+
+        statusMsg.innerText = "Chargement de l'IA...";
+        
+        if (typeof faceapi === 'undefined') {
+            throw new Error("Impossible de charger face-api.js.");
+        }
+
+        await Promise.all([
+            faceapi.nets.ssdMobilenetv1.loadFromUri(MODEL_PATH),
+            faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_PATH),
+            faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_PATH)
+        ]);
+
+        statusMsg.innerText = "Analyse du profil...";
+        const refDetection = await faceapi.detectSingleFace(refImg).withFaceLandmarks().withFaceDescriptor();
+        
+        if (!refDetection) throw new Error("Visage non détecté sur votre photo de profil.");
+
+        const faceMatcher = new faceapi.FaceMatcher(refDetection, 0.5);
+        loader.style.display = 'none';
+        statusMsg.innerText = "Prêt! Veuillez regarder la caméra.";
+
+        const displaySize = { width: video.videoWidth, height: video.videoHeight };
+        faceapi.matchDimensions(canvas, displaySize);
+
+        const faceInterval = setInterval(async () => {
+            if (video.paused || video.ended || isVerifying) return;
+            
+            const detections = await faceapi.detectAllFaces(video).withFaceLandmarks();
+            const resizedDetections = faceapi.resizeResults(detections, displaySize);
+            
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            if (detections.length > 0) {
+                const box = resizedDetections[0].detection.box;
+                ctx.strokeStyle = '#ff416c';
+                ctx.lineWidth = 4;
+                ctx.strokeRect(box.x, box.y, box.width, box.height);
+
+                // Auto-trigger verification if a face is clearly seen
+                if (!isVerifying) {
+                    isVerifying = true;
+                    loader.style.display = 'inline-block';
+                    statusMsg.innerText = "Analyse faciale par l'IA...";
+
+                    // 1. Get Live Face Descriptor for precise matching
+                    const liveDetection = await faceapi.detectSingleFace(video).withFaceLandmarks().withFaceDescriptor();
+                    
+                    if (!liveDetection) {
+                        isVerifying = false;
+                        return;
+                    }
+
+                    // 2. Perform match on frontend (high precision)
+                    const match = faceMatcher.findBestMatch(liveDetection.descriptor);
+                    const resemblance = Math.round((1 - match.distance) * 100);
+                    
+                    // 3. Prepare image for backend sync
+                    const captureCanvas = document.createElement('canvas');
+                    captureCanvas.width = 160;
+                    captureCanvas.height = 160;
+                    const b = liveDetection.detection.box;
+                    captureCanvas.getContext('2d').drawImage(video, b.x, b.y, b.width, b.height, 0, 0, 160, 160);
+                    const base64Image = captureCanvas.toDataURL('image/jpeg', 0.8).split(',')[1];
+
+                    try {
+                        // 4. Notify Symfony of the result
+                        const res = await fetch("{{ path('app_face_login_success') }}", {
+                            method: 'POST',
+                            headers: {'Content-Type': 'application/json'},
+                            body: JSON.stringify({ 
+                                image: base64Image,
+                                frontend_verified: match.label !== 'unknown',
+                                resemblance: resemblance
+                            })
+                        });
+                        
+                        const data = await res.json();
+                        
+                        if (res.ok && data.success) {
+                            clearInterval(faceInterval);
+                            statusMsg.style.color = "#48bb78";
+                            statusMsg.innerText = "Identité confirmée (" + resemblance + "%) ! Redirection...";
+                            matchBar.style.width = "100%";
+                            matchBar.style.background = "#48bb78";
+                            setTimeout(() => {
+                                window.location.href = data.redirectUrl || "{{ path('app_home') }}";
+                            }, 800);
+                        } else {
+                            statusMsg.style.color = "#ff416c";
+                            statusMsg.innerText = data.message || "Non reconnu.";
+                            matchBar.style.width = resemblance + "%";
+                            
+                            setTimeout(() => {
+                                isVerifying = false;
+                                statusMsg.style.color = "white";
+                                statusMsg.innerText = "Regardez bien la caméra...";
+                                loader.style.display = 'none';
+                            }, 2000);
+                        }
+                    } catch (e) {
+                        console.error(e);
+                        isVerifying = false;
+                        statusMsg.innerText = "Erreur technique.";
+                        loader.style.display = 'none';
+                    }
+                }
+            }
+        }, 500);
+
+    } catch (err) {
+        statusMsg.style.color = "#ff416c";
+        statusMsg.innerText = "Erreur: " + err.message;
+        overlay.style.display = "flex";
+        console.error(err);
+    }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,241 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Reservations{% endblock %}
+
+{% block body %}
+    <style>
+        .reservation-stats-linked {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1.25rem;
+            align-items: start;
+        }
+
+        .reservation-chart-wrap {
+            position: relative;
+            width: 100%;
+        }
+
+        .reservation-chart-wrap--line {
+            height: 260px;
+        }
+
+        .reservation-chart-wrap--pie {
+            height: 260px;
+            max-width: 320px;
+            margin: 0 auto;
+        }
+
+        @media (max-width: 1024px) {
+            .reservation-stats-linked {
+                grid-template-columns: 1fr;
+            }
+
+            .reservation-chart-wrap--pie {
+                max-width: 280px;
+            }
+        }
+    </style>
+
+    <section class="section-head">
+        <div>
+            <span class="eyebrow">Module reservation</span>
+            <h1>Gestion des reservations</h1>
+        </div>
+        <a class="btn btn-primary" href="{{ path('app_reservation_new') }}">Nouvelle reservation</a>
+    </section>
+
+    <div class="panel" style="margin-bottom: 2rem;">
+        <div class="reservation-stats-linked">
+            <div>
+                <h3 style="margin-top: 0;">Évolution des réservations par date</h3>
+                <div class="reservation-chart-wrap reservation-chart-wrap--line">
+                    <canvas id="reservationsChart"></canvas>
+                </div>
+            </div>
+
+            <div>
+                <h3 style="margin-top: 0;">Membres / destination</h3>
+                {% if topDestination.name %}
+                    <p style="margin-top: .5rem; color: #0f766e; font-weight: 600;">
+                        Top destination : {{ topDestination.name }} ({{ topDestination.count }} réservations)
+                    </p>
+                {% else %}
+                    <p style="margin-top: .5rem; color: #6b7280;">Aucune réservation pour le moment.</p>
+                {% endif %}
+                {% if validatedPeopleByDestination is not empty %}
+                    <p style="margin: .5rem 0 .25rem; font-weight: 600;">Personnes par destination validée :</p>
+                    <ul style="margin: 0 0 .75rem 1rem; padding: 0;">
+                        {% for destinationName, peopleCount in validatedPeopleByDestination %}
+                            <li>{{ destinationName }} : {{ peopleCount }} personne{{ peopleCount > 1 ? 's' : '' }}</li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p style="margin: .5rem 0 .75rem; color: #6b7280;">Aucune réservation validée.</p>
+                {% endif %}
+                <div class="reservation-chart-wrap reservation-chart-wrap--pie">
+                    <canvas id="membersByDestinationChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <form method="get" class="entity-form">
+            <div class="form-grid">
+                <div>
+                    <label for="search">Recherche</label>
+                    <input id="search" name="search" type="text" value="{{ filters.search }}" placeholder="Nom, email ou destination">
+                </div>
+                <div>
+                    <label for="statut">Statut</label>
+                    <select id="statut" name="statut">
+                        <option value="">Tous</option>
+                        {% for statut in statuts %}
+                            <option value="{{ statut }}" {{ filters.statut == statut ? 'selected' : '' }}>{{ statut }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button class="btn btn-primary">Filtrer</button>
+                <a class="btn btn-secondary" href="{{ path('app_reservation_index') }}">Reinitialiser</a>
+                {% if filters.search is not empty or filters.statut is not empty %}
+                    <a href="{{ path('app_reservation_export', {'search': filters.search, 'statut': filters.statut}) }}" 
+                       class="btn btn-success" 
+                       style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); border: none; color: white; padding: 0.75rem 1.5rem; border-radius: 0.5rem; text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem; transition: all 0.3s ease; box-shadow: 0 4px 6px rgba(16, 185, 129, 0.1);"
+                       onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 12px rgba(16, 185, 129, 0.2)';"
+                       onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 6px rgba(16, 185, 129, 0.1)';">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z"/>
+                            <path d="M8,12H16V14H8V12M8,16H13V18H8V16Z"/>
+                        </svg>
+                        Exporter Excel
+                    </a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+
+    <div class="panel" data-live-module="reservations" data-live-target="reservations-tbody">
+        <table class="data-table">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Destination</th>
+                <th>Client</th>
+                <th>Date</th>
+                <th>Participants</th>
+                <th>Statut</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody id="reservations-tbody">
+            {% for reservation in reservations %}
+                <tr>
+                    <td>{{ reservation.id }}</td>
+                    <td>{{ reservation.destination ? reservation.destination.nom : 'N/A' }}</td>
+                    <td>
+                        {{ reservation.nomClient }}<br>
+                        <small>{{ reservation.email }}</small>
+                    </td>
+                    <td>{{ reservation.dateReservation ? reservation.dateReservation|date('d/m/Y') : '' }}</td>
+                    <td>{{ reservation.participants }}</td>
+                    <td><span class="pill">{{ reservation.statutLabel }}</span></td>
+                    <td class="action-row">
+                        <a class="btn btn-secondary btn-small" href="{{ path('app_reservation_show', {'id': reservation.id}) }}">Detail</a>
+                        <a class="btn btn-secondary btn-small" href="{{ path('app_reservation_edit', {'id': reservation.id}) }}">Modifier</a>
+                        <form method="post" action="{{ path('app_reservation_status', {'id': reservation.id, 'statut': 'validee'}) }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token('status_reservation') }}">
+                            <button class="btn btn-secondary btn-small">Valider</button>
+                        </form>
+                        <form method="post" action="{{ path('app_reservation_status', {'id': reservation.id, 'statut': 'refusee'}) }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token('status_reservation') }}">
+                            <button class="btn btn-secondary btn-small">Refuser</button>
+                        </form>
+                        {{ include('reservation/admin/_delete_form.html.twig') }}
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="7" class="empty-cell">Aucune reservation trouvee.</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            var ctx = document.getElementById('reservationsChart').getContext('2d');
+            var chartData = {{ chartData|json_encode|raw }};
+            var validatedPeopleByDestination = {{ validatedPeopleByDestination|json_encode|raw }};
+            
+            var labels = Object.keys(chartData);
+            var data = Object.values(chartData);
+
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Total réservations',
+                        data: data,
+                        borderColor: '#2563EB',
+                        backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.3,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { stepSize: 1 }
+                        }
+                    }
+                }
+            });
+
+            var pieCanvas = document.getElementById('membersByDestinationChart');
+            if (pieCanvas) {
+                var pieLabels = Object.keys(validatedPeopleByDestination);
+                var pieValues = Object.values(validatedPeopleByDestination);
+
+                new Chart(pieCanvas.getContext('2d'), {
+                    type: 'pie',
+                    data: {
+                        labels: pieLabels,
+                        datasets: [{
+                            label: 'Personnes (réservations validées)',
+                            data: pieValues,
+                            backgroundColor: [
+                                '#2563EB', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6',
+                                '#06B6D4', '#84CC16', '#F97316', '#14B8A6', '#6366F1'
+                            ],
+                            borderColor: '#ffffff',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        radius: '72%',
+                        plugins: {
+                            legend: {
+                                position: 'bottom'
+                            }
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+{% endblock %}

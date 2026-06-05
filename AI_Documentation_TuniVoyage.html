@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Documentation IA - TuniVoyage</title>
+    <style>
+        :root {
+            --primary: #1b5e20;
+            --secondary: #4caf50;
+            --accent: #e65100;
+            --bg: #f1f8e9;
+            --text: #263238;
+            --code-bg: #2b2b2b;
+            --code-text: #a9b7c6;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--text);
+            background-color: var(--bg);
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 40px auto;
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: var(--primary);
+            text-align: center;
+            border-bottom: 3px solid var(--secondary);
+            padding-bottom: 10px;
+            font-size: 2.5em;
+        }
+        h2 {
+            color: var(--primary);
+            margin-top: 40px;
+            border-left: 5px solid var(--secondary);
+            padding-left: 15px;
+        }
+        h3 {
+            color: var(--secondary);
+            margin-top: 25px;
+        }
+        p {
+            margin-bottom: 20px;
+        }
+        .feature-box {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            border-right: 4px solid var(--secondary);
+            margin: 20px 0;
+        }
+        code {
+            background: #eee;
+            padding: 2px 5px;
+            border-radius: 4px;
+            font-family: 'Courier New', Courier, monospace;
+        }
+        pre {
+            background: var(--code-bg);
+            color: var(--code-text);
+            padding: 20px;
+            border-radius: 10px;
+            overflow-x: auto;
+            font-size: 0.9em;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
+        }
+        .keyword { color: #cc7832; }
+        .string { color: #6a8759; }
+        .method { color: #ffc66d; }
+        .comment { color: #808080; font-style: italic; }
+        
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .alert-info { background-color: #e3f2fd; border-left: 5px solid #2196f3; color: #0d47a1; }
+        .alert-warning { background-color: #fff3e0; border-left: 5px solid #ff9800; color: #e65100; }
+        
+        .footer {
+            text-align: center;
+            margin-top: 50px;
+            padding: 20px;
+            color: #777;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🚀 Documentation Intégration IA</h1>
+    <p>Ce document détaille les fonctionnalités intelligentes intégrées dans <strong>TuniVoyage</strong>, incluant la correction de texte, la traduction, les réponses suggérées et l'analyse de sentiments.</p>
+
+    <div class="alert alert-info">
+        <strong>Architecture :</strong> Le système repose sur deux moteurs : <strong>Groq</strong> (primaire) et <strong>Google Gemini</strong> (fallback). Cette dualité garantit que l'app reste fonctionnelle même si l'un des services est saturé.
+    </div>
+
+    <h2>1. Configuration des Clés API</h2>
+    <p>Toutes les clés sont centralisées dans le fichier <code>config.properties</code> pour une sécurité et une maintenance facilitées.</p>
+    <pre>
+<span class="comment"># Google Gemini (Fallback)</span>
+gemini.api.key=AIzaSy...
+<span class="comment"># Groq (Moteur Principal)</span>
+groq.api.key=gsk_...
+groq.model=llama-3.3-70b-versatile</pre>
+
+    <h2>2. Correction Orthographique & Syntaxique</h2>
+    <div class="feature-box">
+        <strong>Fonctionnalité :</strong> Analyse le texte d'un post et corrige les fautes tout en préservant le ton de l'utilisateur.
+    </div>
+    <h3>Le Moteur (GroqAiService)</h3>
+    <p>Utilise un prompt d'expert éditeur pour garantir des corrections précises.</p>
+    <pre>
+<span class="keyword">public</span> String <span class="method">correctText</span>(String text) {
+    String prompt = <span class="string">"You are a professional editor. Fix all spelling, grammar, and punctuation errors..."</span>;
+    <span class="keyword">return</span> callAI(prompt, <span class="keyword">1000</span>, <span class="keyword">0.1</span>); <span class="comment">// Température basse pour la précision</span>
+}</pre>
+
+    <h3>Système de Cache (TextCorrectorService)</h3>
+    <p>Pour économiser le quota d'API et accélérer l'application, nous avons intégré un <strong>Cache en mémoire</strong>.</p>
+    <pre>
+<span class="comment">// Mémorise les résultats pour éviter les appels API inutiles</span>
+<span class="keyword">private static final</span> Map&lt;String, CorrectionResult&gt; correctionCache = <span class="keyword">new</span> HashMap&lt;&gt;();
+
+<span class="keyword">public</span> CorrectionResult <span class="method">correctText</span>(String text) {
+    <span class="keyword">if</span> (correctionCache.containsKey(text)) <span class="keyword">return</span> correctionCache.get(text);
+    <span class="comment">// ... Appel AI seulement si non présent ...</span>
+}</pre>
+
+    <h2>3. Traduction en Temps Réel</h2>
+    <div class="feature-box">
+        <strong>Fonctionnalité :</strong> Permet de traduire instantanément les messages reçus en Français (+100 langues supportées en interne).
+    </div>
+    <p>La commande est déclenchée dans <code>MessagerieController</code> via le bouton 🤖 qui détecte maintenant la langue source automatiquement.</p>
+    <pre>
+<span class="keyword">public</span> String <span class="method">translateText</span>(String text, String targetLanguage) {
+    String prompt = <span class="string">"Translate the following text into "</span> + targetLanguage + <span class="string">"..."</span>;
+    <span class="keyword">return</span> callAI(prompt, <span class="keyword">500</span>, <span class="keyword">0.3</span>);
+}</pre>
+
+    <h2>4. Réponses Suggérées (Smart Replies)</h2>
+    <p>Cette fonctionnalité génère dynamiquement 3 bulles de réponse basées sur le contexte de la conversation.</p>
+    <div class="alert alert-warning">
+        <strong>Robustesse :</strong> Pour éviter les erreurs 404/429, le système teste successivement <strong>8 modèles Gemini</strong> et deux versions de l'API (v1/v1beta).
+    </div>
+    <pre>
+<span class="comment">// Liste des modèles testés par ordre de fiabilité</span>
+<span class="keyword">private static final</span> String[] GEMINI_MODELS = {
+    <span class="string">"gemini-1.5-flash"</span>, <span class="string">"gemini-1.5-pro"</span>, <span class="string">"gemini-2.0-flash"</span>...
+};</pre>
+
+    <h2>5. Analyse de Sentiments & Alertes</h2>
+    <p>Le service <code>EmotionAnalysisService</code> scrute les messages pour détecter la tension.</p>
+    <ul>
+        <li><strong>Détection :</strong> Repère les mots-clés (Colère, Joie, Tristesse).</li>
+        <li><strong>Alertes :</strong> Si la tension dépasse 70% ou si plusieurs messages de colère s'enchaînent, une alerte visuelle s'affiche dans l'UI.</li>
+    </ul>
+
+    <h2>6. Gestion de la Charge (Quota)</h2>
+    <p>Pour garantir une expérience fluide sans erreurs bloquantes :</p>
+    <ol>
+        <li><strong>Cooldown :</strong> Si un modèle renvoie une erreur 429, il est banni pendant 2 minutes.</li>
+        <li><strong>Loading :</strong> Les boutons UI passent en état <code>Vérification...</code> pour informer l'utilisateur.</li>
+        <li><strong>Error Handling :</strong> Des messages explicites invitent l'utilisateur à réessayer si tout le système est surchargé.</li>
+    </ol>
+
+    <div class="footer">
+        © 2026 TuniVoyage - Module AI Intélligent par Antigravity
+    </div>
+</div>
+
+</body>
+</html>

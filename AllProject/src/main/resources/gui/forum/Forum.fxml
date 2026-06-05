@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+
+<?import javafx.scene.control.Tooltip?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane prefHeight="700" prefWidth="900"
+            stylesheets="@../../css/eco-horizon.css"
+            styleClass="root"
+            xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="controllers.forum.ForumController">
+
+    <!-- The NavbarController will automatically inject the top navigation here -->
+
+    <center>
+        <ScrollPane fx:id="scrollPane" fitToHeight="false" fitToWidth="true" hbarPolicy="NEVER"
+                    styleClass="scroll-pane" vbarPolicy="AS_NEEDED">
+            <VBox alignment="TOP_CENTER" spacing="20" style="-fx-padding: 30 40; -fx-background-color: transparent;">
+                
+                <!-- Post Creation Card -->
+                <VBox spacing="15" styleClass="card" maxWidth="800">
+                    <HBox alignment="CENTER_LEFT" spacing="15">
+                        <Label fx:id="lblUsername" style="-fx-font-weight: bold; -fx-text-fill: #1b5e20;" text="Non connecté" />
+                        <Region HBox.hgrow="ALWAYS" />
+                        <Label fx:id="lblUnreadCount" text="0" visible="false" managed="false"
+                               style="-fx-background-color: #f44336; -fx-text-fill: white; -fx-font-weight: bold;
+                                      -fx-padding: 2 8; -fx-background-radius: 10; -fx-font-size: 11;"/>
+                    </HBox>
+
+                    <TextArea fx:id="txtNewPost" prefRowCount="3" promptText="Quoi de neuf ? Partagez votre expérience..."
+                              styleClass="text-area" wrapText="true" />
+
+                    <!-- DÉTECTION D'ÉMOTION -->
+                    <HBox fx:id="hboxEmotion" alignment="CENTER_LEFT" spacing="10" visible="false" managed="false">
+                        <Label fx:id="lblEmotionPreview" text=""
+                               style="-fx-text-fill: #4caf50; -fx-font-weight: bold; -fx-font-size: 14px;
+                                      -fx-background-color: rgba(76, 175, 80, 0.1); -fx-padding: 5 10;
+                                      -fx-background-radius: 15;"/>
+                    </HBox>
+
+                    <!-- Boutons action -->
+                    <HBox alignment="CENTER_LEFT" spacing="10">
+                        <Button onAction="#chooseImage" text="📷 Image" styleClass="ghost-button" />
+                        <Button fx:id="btnCorrect" onAction="#correctText" text="✍ Corriger IA" styleClass="secondary-button" />
+                        <Label fx:id="lblSelectedImage" style="-fx-text-fill: #00838f; -fx-font-weight: bold;" />
+
+                        <Region HBox.hgrow="ALWAYS" />
+                        <Button fx:id="btnPublish" onAction="#publishPost" text="Publier" styleClass="primary-button" />
+                    </HBox>
+                </VBox>
+
+                <!-- Posts List -->
+                <VBox fx:id="postsContainer" alignment="TOP_CENTER" spacing="20" maxWidth="800" />
+            </VBox>
+        </ScrollPane>
+    </center>
+</BorderPane>

@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import java.net.URL?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.Font?>
+
+<BorderPane prefHeight="850.0" prefWidth="1300.0" styleClass="nature-root" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controllers.boutique.BoutiqueDashboardController">
+    <stylesheets>
+        <URL value="@../css/Styles.css" />
+    </stylesheets>
+
+    <!-- Header -->
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="20.0" styleClass="nature-header">
+            <Button onAction="#handleBackToMain" style="-fx-background-color: transparent; -fx-text-fill: #c8e6c9; -fx-font-weight: bold;" text="← Retour" />
+            
+            <ImageView fitHeight="50.0" fitWidth="50.0" preserveRatio="true">
+                <image><Image url="@../images/logo.jpg" /></image>
+            </ImageView>
+            <VBox>
+                <Label styleClass="nature-title" text="TuniVoyage" />
+                <Label styleClass="nature-subtitle" text="Dashboard Boutique Admin" />
+            </VBox>
+            <Region HBox.hgrow="ALWAYS" />
+            
+            <HBox spacing="10" alignment="CENTER_RIGHT">
+                <Button onAction="#handleBackToMain" styleClass="btn-nature">
+                    <graphic>
+                        <Label text="🏠" style="-fx-font-size: 18px; -fx-text-fill: -tv-nature-dark;"/>
+                    </graphic>
+                </Button>
+                <Button onAction="#handleBackToMain" styleClass="btn-nature" text="Tableau de Bord Principal" />
+            </HBox>
+        </HBox>
+    </top>
+
+    <center>
+        <VBox spacing="40.0" style="-fx-padding: 40;">
+            <!-- Welcome Section -->
+            <VBox spacing="10.0">
+                <Label style="-fx-font-size: 32px; -fx-font-weight: 800; -fx-text-fill: #2C3E50;" text="Aperçu de la Boutique" />
+                <Label style="-fx-font-size: 16px; -fx-text-fill: #7F8C8D;" text="Consultez vos statistiques et gérez votre inventaire en temps réel." />
+            </VBox>
+
+            <!-- Stats Grid -->
+            <GridPane hgap="30.0" vgap="30.0">
+                <columnConstraints>
+                    <ColumnConstraints hgrow="ALWAYS" percentWidth="25" />
+                    <ColumnConstraints hgrow="ALWAYS" percentWidth="25" />
+                    <ColumnConstraints hgrow="ALWAYS" percentWidth="25" />
+                    <ColumnConstraints hgrow="ALWAYS" percentWidth="25" />
+                </columnConstraints>
+                
+                <!-- Card 1: Produits -->
+                <VBox styleClass="summary-card" GridPane.columnIndex="0">
+                    <padding><Insets bottom="25" left="25" right="25" top="25" /></padding>
+                    <Label style="-fx-text-fill: #7F8C8D; -fx-font-size: 14px; -fx-font-weight: 700;" text="TOTAL PRODUITS" />
+                    <Label fx:id="lblTotalProducts" style="-fx-font-size: 36px; -fx-font-weight: 800; -fx-text-fill: #2D5F3F;" text="0" />
+                    <HBox alignment="CENTER_LEFT" spacing="5.0">
+                        <Label style="-fx-text-fill: #27AE60; -fx-font-weight: 600;" text="✓" />
+                        <Label style="-fx-text-fill: #95A5A6; -fx-font-size: 12px;" text="En stock" />
+                    </HBox>
+                </VBox>
+
+                <!-- Card 2: Categories -->
+                <VBox styleClass="summary-card" GridPane.columnIndex="1">
+                    <padding><Insets bottom="25" left="25" right="25" top="25" /></padding>
+                    <Label style="-fx-text-fill: #7F8C8D; -fx-font-size: 14px; -fx-font-weight: 700;" text="CATEGORIES" />
+                    <Label fx:id="lblTotalCategories" style="-fx-font-size: 36px; -fx-font-weight: 800; -fx-text-fill: #2980B9;" text="0" />
+                    <Label style="-fx-text-fill: #95A5A6; -fx-font-size: 12px;" text="Services actifs" />
+                </VBox>
+
+                <!-- Card 3: Commandes -->
+                <VBox styleClass="summary-card" GridPane.columnIndex="2">
+                    <padding><Insets bottom="25" left="25" right="25" top="25" /></padding>
+                    <Label style="-fx-text-fill: #7F8C8D; -fx-font-size: 14px; -fx-font-weight: 700;" text="COMMANDES" />
+                    <Label fx:id="lblTotalOrders" style="-fx-font-size: 36px; -fx-font-weight: 800; -fx-text-fill: #E67E22;" text="0" />
+                    <Label style="-fx-text-fill: #95A5A6; -fx-font-size: 12px;" text="Total historique" />
+                </VBox>
+
+                <!-- Card 4: Chiffre d'Affaires -->
+                <VBox styleClass="summary-card" GridPane.columnIndex="3">
+                    <padding><Insets bottom="25" left="25" right="25" top="25" /></padding>
+                    <Label style="-fx-text-fill: #7F8C8D; -fx-font-size: 14px; -fx-font-weight: 700;" text="REVENUE TOTAL" />
+                    <Label fx:id="lblTotalRevenue" style="-fx-font-size: 30px; -fx-font-weight: 800; -fx-text-fill: #27AE60;" text="0.00 DT" />
+                    <Label style="-fx-text-fill: #95A5A6; -fx-font-size: 12px;" text="Ventes validees" />
+                </VBox>
+            <rowConstraints>
+               <RowConstraints />
+            </rowConstraints>
+            </GridPane>
+
+            <!-- Navigation Actions -->
+            <VBox spacing="20.0">
+                <Label style="-fx-font-size: 22px; -fx-font-weight: 700; -fx-text-fill: #2C3E50;" text="Actions Rapides" />
+                <HBox spacing="30.0">
+                    <Button onAction="#goToMateriels" prefHeight="136.0" prefWidth="246.0" style="-fx-background-color: white; -fx-background-radius: 20; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.1), 10, 0, 0, 5); -fx-cursor: hand;" textAlignment="CENTER">
+                        <graphic>
+                            <VBox alignment="CENTER" spacing="10.0">
+                                <ImageView fitHeight="55.0" fitWidth="51.0">
+                                    <image><Image url="@icons_boutique/stock-premium.png" /></image>
+                                </ImageView>
+                                <Label style="-fx-font-weight: 700; -fx-font-size: 16px; -fx-text-fill: #2C3E50;" text="Gérer le Matériel" />
+                            </VBox>
+                        </graphic>
+                    </Button>
+
+                    <Button onAction="#goToCategories" prefHeight="136.0" prefWidth="246.0" style="-fx-background-color: white; -fx-background-radius: 20; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.1), 10, 0, 0, 5); -fx-cursor: hand;">
+                        <graphic>
+                            <VBox alignment="CENTER" spacing="10.0">
+                                <ImageView fitHeight="49.0" fitWidth="49.0">
+                                    <image><Image url="@icons_boutique/categories-premium.png" /></image>
+                                </ImageView>
+                                <Label style="-fx-font-weight: 700; -fx-font-size: 16px; -fx-text-fill: #2C3E50;" text="Gérer les Catégories" />
+                            </VBox>
+                        </graphic>
+                    </Button>
+
+                    <Button onAction="#goToCommandes" prefHeight="136.0" prefWidth="246.0" style="-fx-background-color: white; -fx-background-radius: 20; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.1), 10, 0, 0, 5); -fx-cursor: hand;">
+                        <graphic>
+                            <VBox alignment="CENTER" spacing="10.0">
+                                <ImageView fitHeight="46.0" fitWidth="46.0">
+                                    <image><Image url="@icons_boutique/value-premium.png" /></image>
+                                </ImageView>
+                                <Label style="-fx-font-weight: 700; -fx-font-size: 16px; -fx-text-fill: #2C3E50;" text="Gérer les Commandes" />
+                            </VBox>
+                        </graphic>
+                    </Button>
+                </HBox>
+            </VBox>
+        </VBox>
+    </center>
+</BorderPane>

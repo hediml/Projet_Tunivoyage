@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.BorderPane?>
+
+<BorderPane fx:id="mainContainer"
+      stylesheets="@/css/eco-horizon.css"
+      styleClass="root"
+      xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="controllers.AccueilController">
+
+    <!-- Navbar will be injected here by controller -->
+
+    <center>
+        <StackPane>
+            <VBox alignment="CENTER" spacing="40" style="-fx-padding: 80 40;">
+                <VBox alignment="CENTER" spacing="15">
+                    <Label style="-fx-font-size: 48; -fx-font-weight: 800; -fx-text-fill: #1b5e20;" text="L'Aventure Authentique" />
+                    <Label fx:id="welcomeLabel" style="-fx-font-size: 18; -fx-text-fill: #558b2f; -fx-max-width: 600; -fx-text-alignment: center;" 
+                           text="Découvrez la Tunisie comme jamais auparavant. Ecotourisme, randonnées et séjours immersifs gérés localement." />
+                </VBox>
+
+                <HBox alignment="CENTER" spacing="30">
+                    <VBox alignment="CENTER" spacing="20" styleClass="card" prefWidth="250">
+                        <Label style="-fx-font-size: 40;" text="🏕️" />
+                        <Label style="-fx-font-weight: bold; -fx-font-size: 18;" text="Destinations" />
+                        <Label style="-fx-text-fill: #757575; -fx-text-alignment: center;" text="Explorez nos sites de camping et randonnée sélectionnés." />
+                        <Button onAction="#openDestinations" styleClass="primary-button" text="Découvrir" />
+                    </VBox>
+
+                    <VBox alignment="CENTER" spacing="20" styleClass="card" prefWidth="250">
+                        <Label style="-fx-font-size: 40;" text="🛍️" />
+                        <Label style="-fx-font-weight: bold; -fx-font-size: 18;" text="Boutique" />
+                        <Label style="-fx-text-fill: #757575; -fx-text-alignment: center;" text="Équipez-vous pour vos prochaines aventures." />
+                        <Button onAction="#openShop" styleClass="primary-button" text="Acheter" />
+                    </VBox>
+
+                    <VBox alignment="CENTER" spacing="20" styleClass="card" prefWidth="250">
+                        <Label style="-fx-font-size: 40;" text="🤖" />
+                        <Label style="-fx-font-weight: bold; -fx-font-size: 18;" text="TuniBot AI" />
+                        <Label style="-fx-text-fill: #757575; -fx-text-alignment: center;" text="Besoin d'aide ? Notre IA vous guide 24/7." />
+                        <Button onAction="#openChatbot" styleClass="secondary-button" text="Discuter" />
+                    </VBox>
+                </HBox>
+            </VBox>
+        </StackPane>
+    </center>
+    
+    <bottom>
+        <HBox alignment="CENTER" style="-fx-padding: 20; -fx-background-color: #f1f8e9;">
+            <Label style="-fx-text-fill: #8d6e63; -fx-font-size: 12;" text="© 2024 TuniVoyage - Ecotourisme · Camping · Randonnée" />
+        </HBox>
+    </bottom>
+</BorderPane>

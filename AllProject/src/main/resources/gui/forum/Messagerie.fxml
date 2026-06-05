@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane prefWidth="900" prefHeight="600" style="-fx-background-color: #e8f5e9;"
+            xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="controllers.forum.MessagerieController">
+
+    <!-- Sidebar gauche (mini) -->
+    <left>
+        <VBox style="-fx-background-color: linear-gradient(to bottom, #1b5e20, #4caf50); -fx-padding: 10;" spacing="10" alignment="TOP_CENTER">
+            <ImageView fitHeight="40" preserveRatio="true">
+                <image>
+                    <Image url="@../../images/logo.jpg" />
+                </image>
+            </ImageView>
+            <Button text="←" onAction="#retourListe"
+                    style="-fx-background-color: transparent; -fx-text-fill: #c8e6c9; -fx-font-size: 20; -fx-font-weight: bold;"/>
+            <Region VBox.vgrow="ALWAYS"/>
+            <Button text="💬" onAction="#retourListe"
+                    style="-fx-background-color: rgba(255,255,255,0.2); -fx-text-fill: white; -fx-font-size: 18;
+                           -fx-background-radius: 50%; -fx-min-width: 45; -fx-min-height: 45;"/>
+        </VBox>
+    </left>
+
+    <!-- Centre - Conversation -->
+    <center>
+        <VBox>
+            <!-- Header conversation -->
+            <HBox style="-fx-background-color: white; -fx-padding: 15; -fx-border-color: #c8e6c9; -fx-border-width: 0 0 1 0;" spacing="10" alignment="CENTER_LEFT">
+                <StackPane style="-fx-background-color: #4caf50; -fx-background-radius: 50%; -fx-min-width: 40; -fx-min-height: 40;">
+                    <Label fx:id="lblAvatar" text="?" style="-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 16;"/>
+                </StackPane>
+                <VBox spacing="2">
+                    <Label fx:id="lblNom" style="-fx-font-weight: bold; -fx-font-size: 16; -fx-text-fill: #1b5e20;"/>
+                    <Label fx:id="lblStatus" text="En ligne" style="-fx-text-fill: #4caf50; -fx-font-size: 12;"/>
+                </VBox>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button text="⋮" style="-fx-background-color: transparent; -fx-text-fill: #1b5e20; -fx-font-size: 20;"/>
+            </HBox>
+
+            <!-- Tension warning label (Emotion AI) -->
+            <Label fx:id="lblTensionAlert" managed="false" visible="false" wrapText="true"
+                   style="-fx-background-color: #ffebee; -fx-padding: 10; -fx-text-fill: #f44336;
+                          -fx-font-weight: bold; -fx-alignment: center; -fx-border-color: #f44336;
+                          -fx-border-width: 0 0 1 0; -fx-font-size: 12;"/>
+
+            <!-- Info première conversation -->
+            <Label fx:id="lblInfo" managed="false" visible="false"
+                   style="-fx-background-color: #c8e6c9; -fx-padding: 10; -fx-text-fill: #1b5e20;
+                          -fx-font-style: italic; -fx-alignment: center; -fx-font-weight: bold;"/>
+
+            <!-- Messages -->
+            <ScrollPane fx:id="scrollPane" fitToWidth="true" VBox.vgrow="ALWAYS" style="-fx-background: #e8f5e9;">
+                <VBox fx:id="messagesContainer" spacing="5" style="-fx-padding: 15; -fx-background-color: #e8f5e9;"/>
+            </ScrollPane>
+
+            <!-- Smart Reply Suggestions (With Horizontal Scroll) -->
+            <ScrollPane fx:id="scrollSuggestions" fitToHeight="true" vbarPolicy="NEVER" hbarPolicy="AS_NEEDED"
+                        managed="false" visible="false" minHeight="55" prefHeight="55"
+                        style="-fx-background-color: #f1f8e9; -fx-background: #f1f8e9; -fx-padding: 0; -fx-border-width: 0;">
+                <HBox fx:id="hboxSuggestions" spacing="10" alignment="CENTER_LEFT"
+                      style="-fx-padding: 5 15; -fx-background-color: transparent;">
+                    <Label text="💡" style="-fx-font-size: 14;"/>
+                    <!-- Suggestion buttons added here dynamically -->
+                </HBox>
+            </ScrollPane>
+
+            <!-- Input -->
+            <HBox spacing="10" style="-fx-padding: 15; -fx-background-color: white; -fx-border-color: #c8e6c9; -fx-border-width: 1 0 0 0;">
+                <Button fx:id="btnAttach" text="📎" onAction="#joindreFichier"
+                        style="-fx-background-color: transparent; -fx-text-fill: #81c784; -fx-font-size: 20; -fx-cursor: hand;">
+                    <tooltip>
+                        <Tooltip text="Joindre image, PDF ou audio"/>
+                    </tooltip>
+                </Button>
+                                <Button fx:id="btnVoice" text="Mic" onAction="#toggleVoiceRecording"
+                        style="-fx-background-color: #eef7ee; -fx-text-fill: #2e7d32; -fx-font-size: 16;
+                               -fx-background-radius: 50%; -fx-min-width: 40; -fx-min-height: 40;
+                               -fx-cursor: hand;">
+                    <tooltip>
+                        <Tooltip text="Enregistrer un message vocal"/>
+                    </tooltip>
+                </Button>
+                <Button fx:id="btnAiAssistant" text="🤖" onAction="#askAiAssistant"
+                        style="-fx-background-color: #e8eaf6; -fx-text-fill: #283593; -fx-font-size: 18;
+                               -fx-background-radius: 50%; -fx-min-width: 40; -fx-min-height: 40;
+                               -fx-cursor: hand;">
+                    <tooltip>
+                        <Tooltip text="Assistant IA (Groq)"/>
+                    </tooltip>
+                </Button>
+                <TextField fx:id="txtMessage" HBox.hgrow="ALWAYS" promptText="Écrivez un message..."
+                           style="-fx-background-radius: 20; -fx-padding: 10; -fx-background-color: #e8f5e9;
+                                  -fx-border-color: #c8e6c9; -fx-border-radius: 20;"/>
+                <Button fx:id="btnEnvoyer" text="➤" onAction="#envoyerMessage"
+                        style="-fx-background-color: linear-gradient(to right, #4caf50, #1b5e20); -fx-text-fill: white;
+                               -fx-font-size: 16; -fx-background-radius: 50%; -fx-min-width: 45; -fx-min-height: 45;
+                               -fx-cursor: hand; -fx-font-weight: bold;"/>
+            </HBox>
+        </VBox>
+    </center>
+</BorderPane>
+
+

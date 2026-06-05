@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Priority?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane fx:id="rootPane" prefWidth="1080" prefHeight="700" 
+            stylesheets="@/css/eco-horizon.css" styleClass="root"
+            xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="controllers.forum.ChatbotController">
+
+    <!-- Navbar will be injected here -->
+
+    <left>
+        <VBox prefWidth="285" spacing="16"
+              style="-fx-background-color: linear-gradient(to bottom, #143d1f, #1f5c31, #2f7a42); -fx-padding: 18;">
+            
+            <HBox spacing="8" alignment="CENTER">
+                <Button fx:id="btnNewChat" text="+ Nouvelle discussion" onAction="#startNewConversation"
+                        style="-fx-background-color: #dff4e3; -fx-text-fill: #1a4b27; -fx-font-size: 14; -fx-font-weight: bold; -fx-background-radius: 12; -fx-padding: 10 14; -fx-cursor: hand;"
+                        maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+            </HBox>
+
+            <VBox spacing="6">
+                <Label text="Vos discussions" style="-fx-text-fill: white; -fx-font-size: 14; -fx-font-weight: bold;"/>
+                <Label fx:id="lblHistoryStatus" wrapText="true"
+                       style="-fx-text-fill: #d7f3db; -fx-font-size: 11;"/>
+            </VBox>
+
+            <ScrollPane fx:id="historyScrollPane" fitToWidth="true" VBox.vgrow="ALWAYS"
+                        style="-fx-background: transparent; -fx-background-color: transparent;">
+                <VBox fx:id="historyContainer" spacing="8" style="-fx-padding: 2;"/>
+            </ScrollPane>
+
+            <Region VBox.vgrow="NEVER"/>
+            <Label fx:id="lblUserInfo" wrapText="true"
+                   style="-fx-text-fill: #d7f3db; -fx-font-size: 11;"/>
+        </VBox>
+    </left>
+
+    <center>
+        <VBox>
+            <HBox alignment="CENTER_LEFT" spacing="14"
+                  style="-fx-background-color: white; -fx-padding: 18 22; -fx-border-color: #d5e8d8; -fx-border-width: 0 0 1 0;">
+                <StackPane style="-fx-background-color: #4caf50; -fx-background-radius: 50%; -fx-min-width: 46; -fx-min-height: 46;">
+                    <Label text="AI" style="-fx-font-size: 16; -fx-font-weight: bold; -fx-text-fill: white;"/>
+                </StackPane>
+                <VBox spacing="3">
+                    <Label text="Assistant TuniVoyage" style="-fx-text-fill: #1b5e20; -fx-font-size: 19; -fx-font-weight: bold;"/>
+                    <Label fx:id="lblConversationTitle" text="Nouvelle discussion"
+                           style="-fx-text-fill: #4caf50; -fx-font-size: 12;"/>
+                </VBox>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Label text="Historique type ChatGPT"
+                       style="-fx-background-color: #eef6ef; -fx-text-fill: #2d6a4f; -fx-padding: 6 10; -fx-background-radius: 12; -fx-font-size: 11; -fx-font-weight: bold;"/>
+            </HBox>
+
+            <ScrollPane fx:id="scrollPane" fitToWidth="true" VBox.vgrow="ALWAYS"
+                        style="-fx-background: #eef6ef; -fx-background-color: #eef6ef;">
+                <VBox fx:id="messagesContainer" spacing="12"
+                      style="-fx-padding: 22; -fx-background-color: #eef6ef;"/>
+            </ScrollPane>
+
+            <HBox alignment="CENTER" spacing="14"
+                  style="-fx-background-color: white; -fx-padding: 18 22; -fx-border-color: #d5e8d8; -fx-border-width: 1 0 0 0;">
+                <TextField fx:id="txtInput" HBox.hgrow="ALWAYS" onAction="#handleSend"
+                           promptText="Posez-moi une question sur la Tunisie..."
+                           style="-fx-background-color: #eef6ef; -fx-border-color: #c9ddcc; -fx-border-radius: 24; -fx-background-radius: 24; -fx-padding: 12 18; -fx-font-size: 14;"/>
+                <Button fx:id="btnSend" text="Envoyer" onAction="#handleSend"
+                        style="-fx-background-color: linear-gradient(to right, #4caf50, #1b5e20); -fx-text-fill: white; -fx-font-size: 13; -fx-font-weight: bold; -fx-padding: 12 18; -fx-background-radius: 22; -fx-cursor: hand;"/>
+            </HBox>
+        </VBox>
+    </center>
+</BorderPane>
+

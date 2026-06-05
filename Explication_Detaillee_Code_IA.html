@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Explication Code IA - TuniVoyage</title>
+    <style>
+        :root {
+            --primary: #1b5e20;
+            --secondary: #4caf50;
+            --code-bg: #1e1e1e;
+            --comment: #6a9955;
+            --keyword: #569cd6;
+            --string: #ce9178;
+            --method: #dcdcaa;
+            --line-hl: rgba(255, 255, 255, 0.05);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f4f7f6;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 50px;
+            background: var(--primary);
+            color: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .section {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 40px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            border-left: 6px solid var(--secondary);
+        }
+
+        h2 {
+            color: var(--primary);
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        .code-block {
+            background: var(--code-bg);
+            color: #d4d4d4;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: 'Consolas', monospace;
+            position: relative;
+            margin: 20px 0;
+        }
+
+        .line {
+            display: block;
+            border-left: 3px solid transparent;
+            padding-left: 10px;
+        }
+
+        .line:hover {
+            background: var(--line-hl);
+            border-left-color: var(--secondary);
+        }
+
+        .comment {
+            color: var(--comment);
+            font-style: italic;
+        }
+
+        .keyword {
+            color: var(--keyword);
+        }
+
+        .string {
+            color: var(--string);
+        }
+
+        .method {
+            color: var(--method);
+        }
+
+        .explain {
+            background: #e8f5e9;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 10px;
+            border-left: 4px solid var(--primary);
+            font-size: 0.95em;
+        }
+
+        .badge {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.8em;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <header>
+            <h1>🔬 Analyse Technique Ligne par Ligne</h1>
+            <p>Décryptage des fonctionnalités IA de TuniVoyage</p>
+        </header>
+
+        <!-- SECTION 1: MESSAGERIE & SMART REPLIES -->
+        <div class="section">
+            <div class="badge">Messagerie / UI</div>
+            <h2>1. Gestion des Conversations & Smart Replies</h2>
+            <p>Voici comment les suggestions de réponses sont générées et affichées dynamiquement.</p>
+
+            <div class="code-block">
+                <span class="line"><span class="keyword">private void</span> <span
+                        class="method">loadSmartReplySuggestions</span>(List&lt;Message&gt; conversation) {</span>
+                <span class="line"> <span class="keyword">new</span> Thread(() -&gt; { <span class="comment">// LIGNE A
+                        : On crée un thread séparé pour ne pas figer l'écran de l'utilisateur.</span></span>
+                <span class="line"> List&lt;String&gt; suggestions = smartReplyService.getSuggestions(conversation);
+                    <span class="comment">// LIGNE B : On demande au service les 3 meilleures réponses.</span></span>
+                <span class="line"> Platform.runLater(() -&gt; { <span class="comment">// LIGNE C : On revient sur le
+                        thread principal pour modifier le design (JavaFX).</span></span>
+                <span class="line"> <span class="keyword">if</span> (!suggestions.isEmpty()) {</span>
+                <span class="line"> hboxSuggestions.getChildren().clear(); <span class="comment">// On vide les
+                        anciennes suggestions.</span></span>
+                <span class="line"> <span class="keyword">for</span> (String sug : suggestions) {</span>
+                <span class="line"> Button chip = <span class="keyword">new</span> Button(sug); <span class="comment">//
+                        On crée une "bulle" cliquable.</span></span>
+                <span class="line"> chip.setOnAction(e -&gt; txtMessage.setText(sug)); <span class="comment">// Au clic,
+                        on écrit le texte dans le champ.</span></span>
+                <span class="line"> }</span>
+                <span class="line"> }</span>
+                <span class="line"> });</span>
+                <span class="line"> }).start();</span>
+                <span class="line">}</span>
+            </div>
+            <div class="explain">
+                <strong>Explication Clé :</strong> Le multi-threading est crucial ici. Sans <code>new Thread</code>,
+                l'application s'arrêterait de répondre pendant 1 ou 2 secondes à chaque fois qu'elle appelle l'IA.
+            </div>
+        </div>
+
+        <!-- SECTION 2: CORRECTION IA -->
+        <div class="section">
+            <div class="badge">Forum / IA</div>
+            <h2>2. Correction Sémantique & Orthographe</h2>
+            <p>Cette partie s'assure que vos publications sont parfaites avant d'être envoyées.</p>
+
+            <div class="code-block">
+                <span class="line"><span class="keyword">public</span> CorrectionResult <span
+                        class="method">correctText</span>(String text) {</span>
+                <span class="line"> <span class="keyword">if</span> (correctionCache.containsKey(text)) { <span
+                        class="comment">// LIGNE 1 : On regarde dans le "cerveau mémoire" (Cache).</span></span>
+                <span class="line"> <span class="keyword">return</span> correctionCache.get(text); <span
+                        class="comment">// On gagne du temps et du quota API !</span></span>
+                <span class="line"> }</span>
+                <span class="line"> <span class="keyword">try</span> {</span>
+                <span class="line"> String corrected = groqAiService.correctText(text); <span class="comment">// LIGNE 2
+                        : Appel à l'IA avec un prompt "expert éditeur".</span></span>
+                <span class="line"> <span class="keyword">if</span> (corrected != <span class="keyword">null</span>)
+                    {</span>
+                <span class="line"> CorrectionResult res = <span class="keyword">new</span> CorrectionResult(corrected,
+                    <span class="keyword">1</span>, <span class="keyword">true</span>);</span>
+                <span class="line"> correctionCache.put(text, res); <span class="comment">// LIGNE 3 : On enregistre le
+                        résultat pour la prochaine fois.</span></span>
+                <span class="line"> <span class="keyword">return</span> res;</span>
+                <span class="line"> }</span>
+                <span class="line"> } <span class="keyword">catch</span> (Exception e) { ... }</span>
+                <span class="line">}</span>
+            </div>
+            <div class="explain">
+                <strong>Le Cache :</strong> Nous utilisons une <code>HashMap</code> statique. Cela signifie que si vous
+                écrivez "Bonjour" dix fois, l'IA ne travaillera qu'une seule fois. C'est la gestion intelligente des
+                ressources.
+            </div>
+        </div>
+
+        <!-- SECTION 3: TRADUCTION -->
+        <div class="section">
+            <div class="badge">Messagerie / Traduction</div>
+            <h2>3. Traduction Automatique des Messages</h2>
+            <p>L'IA détecte la langue source et traduit vers le Français avec une précision humaine.</p>
+
+            <div class="code-block">
+                <span class="line"><span class="keyword">public</span> String <span
+                        class="method">translateText</span>(String text, String targetLang) {</span>
+                <span class="line"> String prompt = <span class="string">"Detect source language and translate to
+                        "</span> + targetLang; <span class="comment">// Consigne IA.</span></span>
+                <span class="line"> <span class="keyword">return</span> callAI(prompt, <span class="keyword">500</span>,
+                    <span class="keyword">0.3</span>); <span class="comment">// Température 0.3 = Traduction sérieuse et
+                        fidèle.</span></span>
+                <span class="line">}</span>
+            </div>
+        </div>
+
+        <!-- SECTION 4: ROBUSTESSE (COOLDOWN) -->
+        <div class="section">
+            <div class="badge">Système / Fallback</div>
+            <h2>4. Gestion des Pannes & Modèles Alternatifs</h2>
+            <p>C'est ici que l'application devient "incassable" face aux limites des versions gratuites.</p>
+
+            <div class="code-block">
+                <span class="line"><span class="keyword">if</span> (responseCode == <span class="keyword">429</span>) {
+                    <span class="comment">// Erreur 429 = "Trop de requêtes".</span></span>
+                <span class="line"> modelCooldowns.put(model, System.currentTimeMillis()); <span class="comment">// On
+                        met ce modèle au "repos" pendant 2 min.</span></span>
+                <span class="line"> <span class="keyword">continue</span>; <span class="comment">// On passe DIRECTEMENT
+                        au modèle suivant de la liste.</span></span>
+                <span class="line">}</span>
+            </div>
+            <div class="explain">
+                <strong>Stratégie de Rotation :</strong> L'application connaît 4 modèles Gemini et 1 modèle Groq. Si
+                Groq est surchargé, elle teste Gemini 1.5, puis si lui aussi est saturé, elle passe à la version Flash,
+                et ainsi de suite.
+            </div>
+        </div>
+
+        <footer style="text-align: center; color: #777; margin-top: 50px; padding-bottom: 30px;">
+            Document généré pour TuniVoyage - 2026
+        </footer>
+    </div>
+
+</body>
+
+</html>

@@ -1,0 +1,53 @@
+/* ============================================
+   DESTINATIONS & RECLAMATIONS
+   ============================================ */
+
+.destination-card {
+    -fx-background-color: white;
+    -fx-background-radius: 15;
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.1), 10, 0, 0, 5);
+    -fx-cursor: hand;
+}
+
+.destination-card:hover {
+    -fx-translate-y: -5;
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.2), 15, 0, 0, 8);
+}
+
+.card-region-tag {
+    -fx-background-color: rgba(255,255,255,0.9);
+    -fx-padding: 4 10;
+    -fx-background-radius: 10;
+    -fx-font-size: 11px;
+    -fx-text-fill: #2E8B57;
+    -fx-font-weight: bold;
+}
+
+.card-difficulte-tag {
+    -fx-background-color: #2E8B57;
+    -fx-padding: 4 10;
+    -fx-background-radius: 10;
+    -fx-font-size: 11px;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+
+.filter-toggle {
+    -fx-background-color: #f1f5f9;
+    -fx-text-fill: #475569;
+    -fx-background-radius: 20;
+    -fx-padding: 8 16;
+    -fx-font-weight: 600;
+}
+
+.filter-toggle:selected {
+    -fx-background-color: #10b981;
+    -fx-text-fill: white;
+}
+
+.stats-card {
+    -fx-background-color: white;
+    -fx-background-radius: 12;
+    -fx-padding: 15;
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.05), 5, 0, 0, 2);
+}

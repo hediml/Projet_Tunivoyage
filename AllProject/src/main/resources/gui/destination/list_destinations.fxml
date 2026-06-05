@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.image.*?>
+<?import java.net.URL?>
+
+<BorderPane fx:id="rootPane" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="controllers.destination.DestinationController"
+            styleClass="root"
+            stylesheets="@/css/eco-horizon.css">
+    
+    <top>
+        <VBox fx:id="navbarContainer" spacing="0">
+            <HBox alignment="CENTER_LEFT" spacing="20" styleClass="nature-header" visible="false" managed="false" />
+            
+            <HBox alignment="CENTER_LEFT" spacing="15" style="-fx-background-color: white; -fx-padding: 15; -fx-border-color: #e2e8f0; -fx-border-width: 0 0 1 0;">
+                <Button fx:id="backBtn" text="⬅ Retour" onAction="#backToHome"
+                        style="-fx-background-color: transparent; -fx-text-fill: #1b5e20; -fx-font-weight: bold; -fx-cursor: hand;"/>
+                <TextField fx:id="searchField" promptText="Rechercher une destination..."
+                           prefWidth="350"
+                           style="-fx-background-radius: 20; -fx-border-color: #cbd5e1; -fx-border-radius: 20; -fx-padding: 8 15;"/>
+                
+                <Region HBox.hgrow="ALWAYS" />
+                
+                <HBox spacing="10" alignment="CENTER_RIGHT">
+                    <Button fx:id="addBtn" text="➕ Ajouter" onAction="#onAddDestination"
+                            style="-fx-background-color: #4caf50; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 20; -fx-padding: 8 15;"/>
+                    <Button fx:id="myReservationsBtn" text="📅 Réservations" onAction="#onMyReservations"
+                            style="-fx-background-color: #e8f5e9; -fx-text-fill: #1b5e20; -fx-font-weight: bold; -fx-background-radius: 20; -fx-padding: 8 15;"/>
+                    <Button fx:id="reclamationBtn" text="✉ Réclamations" onAction="#onReclamation"
+                            style="-fx-background-color: #e8f5e9; -fx-text-fill: #1b5e20; -fx-font-weight: bold; -fx-background-radius: 20; -fx-padding: 8 15;"/>
+                </HBox>
+            </HBox>
+        </VBox>
+    </top>
+
+    <center>
+        <ScrollPane fitToWidth="true" style="-fx-background-color: transparent; -fx-background: transparent;">
+            <VBox spacing="20" style="-fx-padding: 25;">
+                
+                <!-- FILTERS PANEL -->
+                <VBox spacing="15" style="-fx-background-color: white; -fx-padding: 20; -fx-background-radius: 15; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.05), 10, 0, 0, 4);">
+                    <Label text="🧭 Affinement de la recherche" style="-fx-font-weight: bold; -fx-font-size: 16; -fx-text-fill: #1b5e20;"/>
+                    
+                    <HBox spacing="30">
+                        <VBox spacing="8" HBox.hgrow="ALWAYS">
+                            <Label text="Régions" style="-fx-font-size: 12; -fx-text-fill: #64748b; -fx-font-weight: bold;"/>
+                            <FlowPane fx:id="regionFilters" hgap="10" vgap="10"/>
+                        </VBox>
+                        <Separator orientation="VERTICAL" />
+                        <VBox spacing="8" HBox.hgrow="ALWAYS">
+                            <Label text="Difficulté" style="-fx-font-size: 12; -fx-text-fill: #64748b; -fx-font-weight: bold;"/>
+                            <FlowPane fx:id="difficulteFilters" hgap="10" vgap="10"/>
+                        </VBox>
+                        <Separator orientation="VERTICAL" />
+                        <VBox spacing="8" HBox.hgrow="ALWAYS">
+                            <Label text="Terrain / Type" style="-fx-font-size: 12; -fx-text-fill: #64748b; -fx-font-weight: bold;"/>
+                            <FlowPane fx:id="terrainFilters" hgap="10" vgap="10"/>
+                        </VBox>
+                    </HBox>
+                </VBox>
+
+                <HBox alignment="CENTER_LEFT" spacing="10">
+                    <Label fx:id="countLabel" style="-fx-text-fill: #1b5e20; -fx-font-weight: bold; -fx-font-size: 14;"/>
+                </HBox>
+
+                <!-- CARDS -->
+                <FlowPane fx:id="cardsPane" hgap="25" vgap="25" alignment="TOP_CENTER" />
+                
+                <!-- Bottom spacer -->
+                <Region prefHeight="50" />
+            </VBox>
+        </ScrollPane>
+    </center>
+
+</BorderPane>

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane fx:id="rootPane" prefHeight="700" prefWidth="900"
+            stylesheets="@/css/eco-horizon.css"
+            styleClass="root"
+            xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="controllers.forum.MessagerieListeController">
+
+    <!-- The NavbarController will automatically inject the top navigation here -->
+
+    <center>
+        <VBox alignment="TOP_CENTER" spacing="20" style="-fx-padding: 30 40; -fx-background-color: transparent;">
+            
+            <HBox alignment="CENTER" spacing="15">
+                <Label style="-fx-font-size: 24; -fx-font-weight: bold; -fx-text-fill: #1b5e20;" text="Messagerie" />
+                <Label fx:id="lblTotalUnread"
+                       style="-fx-background-color: #f44336; -fx-text-fill: white; -fx-padding: 2 8; -fx-background-radius: 10; -fx-font-size: 12; -fx-font-weight: bold;"
+                       visible="false"/>
+                <Region HBox.hgrow="ALWAYS" />
+                <TextField fx:id="txtSearch" promptText="Rechercher une conversation..."
+                           styleClass="text-field" prefWidth="250" />
+            </HBox>
+
+            <ScrollPane fx:id="scrollPane" fitToWidth="true" styleClass="scroll-pane" vbarPolicy="AS_NEEDED" VBox.vgrow="ALWAYS">
+                <VBox fx:id="conversationsContainer" spacing="10" alignment="TOP_CENTER" style="-fx-padding: 10;" />
+            </ScrollPane>
+        </VBox>
+    </center>
+</BorderPane>
+

@@ -1,0 +1,331 @@
+.root {
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
+}
+
+.client-root {
+    -fx-background-color: linear-gradient(to bottom right, #F8F9FA, #F8F9FA);
+}
+
+.client-header-wrap {
+    -fx-background-color: transparent;
+}
+
+.client-header {
+    -fx-background-color: linear-gradient(to right, #2D5F3F, #2D5F3F);
+    -fx-effect: dropshadow(gaussian, rgba(44, 62, 80, 0.22), 16, 0.25, 0, 3);
+}
+
+.filter-bar {
+    -fx-background-color: #F8F9FA;
+    -fx-border-color: #F8F9FA;
+    -fx-border-width: 0 0 1 0;
+}
+
+.step-bar {
+    -fx-background-color: #F8F9FA;
+}
+
+.step-badge,
+.step-badge-active {
+    -fx-padding: 6 12;
+    -fx-background-radius: 20;
+    -fx-font-size: 12px;
+    -fx-font-weight: 700;
+}
+
+.step-badge {
+    -fx-background-color: #F4A460;
+    -fx-text-fill: #2C3E50;
+}
+
+.step-badge-active {
+    -fx-background-color: #2D5F3F;
+    -fx-text-fill: #F8F9FA;
+}
+
+.logo-mark {
+    -fx-background-color: #F4A460;
+    -fx-background-radius: 14;
+}
+
+.logo-mark-text {
+    -fx-font-size: 16px;
+    -fx-font-weight: 800;
+    -fx-text-fill: #2C3E50;
+}
+
+.brand-title {
+    -fx-font-size: 24px;
+    -fx-font-weight: 800;
+    -fx-text-fill: #F8F9FA;
+}
+
+.brand-subtitle {
+    -fx-font-size: 12px;
+    -fx-text-fill: rgba(248, 249, 250, 0.88);
+}
+
+.search-field,
+.form-field {
+    -fx-background-radius: 12;
+    -fx-border-radius: 12;
+    -fx-background-color: #F8F9FA;
+    -fx-border-color: #F4A460;
+    -fx-padding: 0 14 0 14;
+}
+
+.form-field {
+    -fx-padding: 10 12;
+}
+
+.search-field:focused,
+.form-field:focused,
+.detail-description:focused {
+    -fx-border-color: #2D5F3F;
+    -fx-effect: dropshadow(gaussian, rgba(45, 95, 63, 0.22), 8, 0.2, 0, 0);
+}
+
+.filter-label,
+.field-label {
+    -fx-font-size: 13px;
+    -fx-font-weight: 700;
+    -fx-text-fill: #2C3E50;
+}
+
+.cart-badge {
+    -fx-background-color: #F4A460;
+    -fx-text-fill: #2C3E50;
+    -fx-font-weight: 800;
+    -fx-padding: 5 10;
+    -fx-background-radius: 30;
+}
+
+.status-pill {
+    -fx-background-color: #F4A460;
+    -fx-text-fill: #2C3E50;
+    -fx-padding: 5 12;
+    -fx-background-radius: 20;
+    -fx-font-size: 12px;
+    -fx-font-weight: 700;
+}
+
+.shop-scroll {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+
+.shop-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.product-card,
+.summary-card,
+.form-card,
+.detail-image-card,
+.detail-info-card {
+    -fx-background-color: #F8F9FA;
+    -fx-background-radius: 18;
+    -fx-padding: 14;
+    -fx-effect: dropshadow(gaussian, rgba(44, 62, 80, 0.14), 14, 0.2, 0, 3);
+    -fx-border-color: #F4A460;
+    -fx-border-radius: 18;
+}
+
+.product-image,
+.detail-image {
+    -fx-background-radius: 14;
+}
+
+.product-name,
+.section-title {
+    -fx-font-size: 17px;
+    -fx-font-weight: 800;
+    -fx-text-fill: #2C3E50;
+}
+
+.section-subtitle {
+    -fx-font-size: 14px;
+    -fx-font-weight: 800;
+    -fx-text-fill: #2D5F3F;
+}
+
+.product-category,
+.summary-text,
+.detail-stock,
+.footer-text {
+    -fx-font-size: 12px;
+    -fx-font-weight: 700;
+    -fx-text-fill: #2C3E50;
+}
+
+.product-price,
+.summary-amount,
+.checkout-line-subtotal {
+    -fx-font-size: 18px;
+    -fx-font-weight: 900;
+    -fx-text-fill: #2D5F3F;
+}
+
+.summary-amount-lg {
+    -fx-font-size: 24px;
+    -fx-font-weight: 900;
+    -fx-text-fill: #FF6B35;
+}
+
+.primary-button,
+.buy-button,
+.ghost-button,
+.danger-button,
+.remove-button,
+.qty-button {
+    -fx-font-weight: 800;
+    -fx-background-radius: 12;
+    -fx-cursor: hand;
+}
+
+.primary-button {
+    -fx-background-color: linear-gradient(to right, #2D5F3F, #2C3E50);
+    -fx-text-fill: #F8F9FA;
+    -fx-padding: 10 14;
+}
+
+.primary-button:hover {
+    -fx-background-color: linear-gradient(to right, #2C3E50, #2D5F3F);
+}
+
+.buy-button {
+    -fx-background-color: linear-gradient(to right, #F4A460, #FF6B35);
+    -fx-text-fill: #2C3E50;
+    -fx-padding: 10 14;
+}
+
+.buy-button:hover {
+    -fx-background-color: linear-gradient(to right, #FF6B35, #F4A460);
+}
+
+.ghost-button {
+    -fx-background-color: rgba(248, 249, 250, 0.18);
+    -fx-text-fill: #F8F9FA;
+    -fx-padding: 8 14;
+}
+
+.ghost-button:hover {
+    -fx-background-color: rgba(248, 249, 250, 0.28);
+}
+
+.map-button {
+    -fx-background-color: linear-gradient(to right, #16A34A, #15803D);
+    -fx-text-fill: #FFFFFF;
+    -fx-border-color: #166534;
+    -fx-border-radius: 12;
+    -fx-border-width: 1;
+}
+
+.map-button:hover {
+    -fx-background-color: linear-gradient(to right, #15803D, #166534);
+}
+
+.danger-button,
+.remove-button {
+    -fx-background-color: #FF6B35;
+    -fx-text-fill: #F8F9FA;
+    -fx-padding: 8 12;
+}
+
+.danger-button:hover,
+.remove-button:hover {
+    -fx-background-color: #F4A460;
+    -fx-text-fill: #2C3E50;
+}
+
+.qty-button {
+    -fx-background-color: #2D5F3F;
+    -fx-text-fill: #F8F9FA;
+    -fx-min-width: 34;
+    -fx-min-height: 30;
+}
+
+.qty-button:hover {
+    -fx-background-color: #2C3E50;
+}
+
+.qty-value {
+    -fx-min-width: 28;
+    -fx-alignment: center;
+    -fx-font-weight: 800;
+    -fx-text-fill: #2C3E50;
+}
+
+.checkout-line {
+    -fx-background-color: #F8F9FA;
+    -fx-background-radius: 14;
+    -fx-padding: 10;
+    -fx-border-color: #F4A460;
+    -fx-border-radius: 14;
+}
+
+.checkout-line-name {
+    -fx-font-size: 15px;
+    -fx-font-weight: 800;
+    -fx-text-fill: #2C3E50;
+}
+
+.checkout-line-meta,
+.empty-label {
+    -fx-font-size: 12px;
+    -fx-font-weight: 600;
+    -fx-text-fill: #2C3E50;
+}
+
+.detail-category {
+    -fx-font-size: 12px;
+    -fx-font-weight: 800;
+    -fx-text-fill: #2D5F3F;
+    -fx-background-color: #F4A460;
+    -fx-background-radius: 30;
+    -fx-padding: 5 11;
+}
+
+.detail-title {
+    -fx-font-size: 28px;
+    -fx-font-weight: 900;
+    -fx-text-fill: #2C3E50;
+}
+
+.detail-price {
+    -fx-font-size: 30px;
+    -fx-font-weight: 900;
+    -fx-text-fill: #2D5F3F;
+}
+
+.detail-section-title {
+    -fx-font-size: 14px;
+    -fx-font-weight: 800;
+    -fx-text-fill: #2C3E50;
+}
+
+.detail-description {
+    -fx-background-color: #F8F9FA;
+    -fx-border-color: #F4A460;
+    -fx-border-radius: 12;
+    -fx-background-radius: 12;
+    -fx-padding: 10;
+    -fx-text-fill: #2C3E50;
+}
+
+.client-footer {
+    -fx-background-color: #F8F9FA;
+    -fx-border-color: #F4A460;
+    -fx-border-width: 1 0 0 0;
+}
+
+.footer-brand {
+    -fx-font-weight: 800;
+    -fx-text-fill: #2D5F3F;
+}
+
+.success-title {
+    -fx-font-size: 30px;
+    -fx-font-weight: 900;
+    -fx-text-fill: #2D5F3F;
+}

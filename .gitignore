@@ -1,0 +1,31 @@
+# Maven build output
+**/target/
+target/
+AllProject/target/
+
+# IDEs and editors
+/.idea/
+.idea/
+*.iml
+.vscode/
+
+# Project toolings/scratch/temp
+.tools/
+AllProject/src/main/java/scratch/
+AllProject/src/main/java/test/
+
+# Uploads and temporary media
+AllProject/uploads/
+**/uploads/
+*.wav
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# PHP dependencies
+/vendor/
+
+# Local database and mock mails
+/AllProject/data/
+

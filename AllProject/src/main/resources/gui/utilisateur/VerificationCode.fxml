@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<VBox alignment="CENTER" spacing="20"
+      style="-fx-background-color: linear-gradient(to bottom, #1b5e20, #4caf50); -fx-padding: 40;"
+      xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="controllers.utilisateur.VerificationController">
+
+    <VBox alignment="CENTER" spacing="15"
+          style="-fx-background-color: #e8f5e9; -fx-padding: 40; -fx-background-radius: 15;
+                 -fx-effect: dropshadow(gaussian, rgba(27,94,32,0.4), 15, 0, 0, 5); -fx-max-width: 400;">
+        
+        <ImageView fitHeight="60" preserveRatio="true">
+            <image>
+                <Image url="@../images/logo.jpg" />
+            </image>
+        </ImageView>
+
+        <Label text="Vérification de l'email" textFill="#1b5e20">
+            <font>
+                <Font name="System Bold" size="24"/>
+            </font>
+        </Label>
+        
+        <Label text="Un code de confirmation a été envoyé à :" textFill="#444" wrapText="true" alignment="CENTER"/>
+        <Label fx:id="lblEmail" text="user@example.com" textFill="#1b5e20" style="-fx-font-weight: bold;"/>
+
+        <TextField fx:id="txtCode" promptText="Entrez le code à 6 chiffres"
+                   style="-fx-pref-width: 250; -fx-padding: 12; -fx-background-radius: 5;
+                          -fx-border-color: #c8e6c9; -fx-border-radius: 5; -fx-background-color: white; -fx-alignment: center; -fx-font-size: 18;"/>
+
+        <Label fx:id="lblError" textFill="#d32f2f" style="-fx-font-size: 12; -fx-font-weight: bold;"/>
+
+        <Button onAction="#verifyCode" text="Vérifier"
+                style="-fx-background-color: linear-gradient(to right, #4caf50, #1b5e20); -fx-text-fill: white;
+                       -fx-font-size: 16; -fx-padding: 12 60; -fx-background-radius: 25; -fx-cursor: hand; -fx-font-weight: bold;"/>
+
+        <Button onAction="#resendCode" text="Renvoyer le code"
+                style="-fx-background-color: transparent; -fx-text-fill: #4caf50; -fx-font-weight: bold; -fx-cursor: hand;"/>
+        
+        <Button onAction="#backToRegister" text="Annuler"
+                style="-fx-background-color: transparent; -fx-text-fill: #666; -fx-cursor: hand;"/>
+    </VBox>
+</VBox>

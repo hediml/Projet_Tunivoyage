@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
+<?import javafx.geometry.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="controllers.DashboardController"
+            style="-fx-background-color: #e8f5e9;">
+
+    <!-- Header -->
+    <top>
+        <HBox spacing="20" style="-fx-background-color: linear-gradient(to right, #1b5e20, #4caf50); -fx-padding: 15;">
+            <Label text="🛡️ Tableau de bord Administrateur" textFill="#c8e6c9">
+                <font>
+                    <Font name="System Bold" size="20"/>
+                </font>
+            </Label>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label fx:id="lblAdminName" textFill="#c8e6c9" style="-fx-font-size: 14; -fx-font-weight: bold;"/>
+            <Button text="🔄 Rafraîchir" onAction="#refreshData"
+                    style="-fx-background-color: #c8e6c9; -fx-text-fill: #1b5e20; -fx-font-weight: bold; -fx-background-radius: 5;"/>
+            <Button text="🏠 Accueil" onAction="#backToHome"
+                    style="-fx-background-color: #4caf50; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 5;"/>
+            <Button text="🚪 Déconnexion" onAction="#logout"
+                    style="-fx-background-color: #1b5e20; -fx-text-fill: #c8e6c9; -fx-font-weight: bold; -fx-background-radius: 5;"/>
+        </HBox>
+    </top>
+
+    <!-- Center Content -->
+    <center>
+        <TabPane fx:id="tabPane" style="-fx-padding: 10; -fx-background-color: #e8f5e9;" tabClosingPolicy="UNAVAILABLE">
+
+            <!-- Onglet Posts -->
+            <Tab fx:id="tabPosts" text="📋 Gestion des Posts" closable="false" style="-fx-background-color: #c8e6c9;">
+                <ScrollPane fx:id="postsScrollPane" fitToWidth="true" style="-fx-background: #e8f5e9;">
+                    <VBox fx:id="postsContainer" spacing="10" style="-fx-padding: 15; -fx-background-color: #e8f5e9;">
+                    </VBox>
+                </ScrollPane>
+            </Tab>
+
+            <!-- Onglet Commentaires -->
+            <Tab fx:id="tabComments" text="💬 Gestion des Commentaires" closable="false" style="-fx-background-color: #4caf50;">
+                <ScrollPane fx:id="commentsScrollPane" fitToWidth="true" style="-fx-background: #e8f5e9;">
+                    <VBox fx:id="commentsContainer" spacing="10" style="-fx-padding: 15; -fx-background-color: #e8f5e9;">
+                    </VBox>
+                </ScrollPane>
+            </Tab>
+
+            <!-- Onglet Statistiques -->
+            <Tab fx:id="tabStats" text="📊 Statistiques" closable="false" style="-fx-background-color: #1b5e20;">
+                <VBox spacing="20" style="-fx-padding: 20; -fx-background-color: #e8f5e9;" alignment="CENTER">
+                    <Label text="Statistiques de la plateforme"
+                           style="-fx-font-size: 20; -fx-font-weight: bold; -fx-text-fill: #1b5e20;"/>
+
+                    <HBox spacing="30" alignment="CENTER">
+                        <!-- Carte Utilisateurs -->
+                        <VBox style="-fx-background-color: white; -fx-padding: 30; -fx-background-radius: 10;
+                                    -fx-effect: dropshadow(gaussian, rgba(76,175,80,0.3), 10, 0, 0, 2);"
+                              alignment="CENTER" spacing="10">
+                            <Label text="👥" style="-fx-font-size: 40;"/>
+                            <Label text="Utilisateurs" style="-fx-font-size: 16; -fx-text-fill: #1b5e20; -fx-font-weight: bold;"/>
+                            <Label fx:id="lblTotalUsers" text="0"
+                                   style="-fx-font-size: 36; -fx-font-weight: bold; -fx-text-fill: #4caf50;"/>
+                        </VBox>
+
+                        <!-- Carte Posts -->
+                        <VBox style="-fx-background-color: white; -fx-padding: 30; -fx-background-radius: 10;
+                                    -fx-effect: dropshadow(gaussian, rgba(76,175,80,0.3), 10, 0, 0, 2);"
+                              alignment="CENTER" spacing="10">
+                            <Label text="📝" style="-fx-font-size: 40;"/>
+                            <Label text="Publications" style="-fx-font-size: 16; -fx-text-fill: #1b5e20; -fx-font-weight: bold;"/>
+                            <Label fx:id="lblTotalPosts" text="0"
+                                   style="-fx-font-size: 36; -fx-font-weight: bold; -fx-text-fill: #1b5e20;"/>
+                        </VBox>
+
+                        <!-- Carte Commentaires -->
+                        <VBox style="-fx-background-color: white; -fx-padding: 30; -fx-background-radius: 10;
+                                    -fx-effect: dropshadow(gaussian, rgba(76,175,80,0.3), 10, 0, 0, 2);"
+                              alignment="CENTER" spacing="10">
+                            <Label text="💬" style="-fx-font-size: 40;"/>
+                            <Label text="Commentaires" style="-fx-font-size: 16; -fx-text-fill: #1b5e20; -fx-font-weight: bold;"/>
+                            <Label fx:id="lblTotalComments" text="0"
+                                   style="-fx-font-size: 36; -fx-font-weight: bold; -fx-text-fill: #c8e6c9;"/>
+                        </VBox>
+                    </HBox>
+                </VBox>
+            </Tab>
+
+        </TabPane>
+    </center>
+
+</BorderPane>

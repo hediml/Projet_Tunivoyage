@@ -1,0 +1,220 @@
+/* ============================================
+   FORUM - INTERFACE SOCIALE MODERNE
+   ============================================ */
+
+.forum-root {
+    -fx-background-color: #f1f5f9;
+}
+
+/* Header du forum */
+.forum-header {
+    -fx-background-color: white;
+    -fx-padding: 20 30;
+    -fx-effect: -tv-shadow-sm;
+    -fx-border-color: #e2e8f0;
+    -fx-border-width: 0 0 1 0;
+}
+
+.user-badge {
+    -fx-padding: 8 16;
+    -fx-background-color: -tv-gradient-primary;
+    -fx-background-radius: 20;
+    -fx-text-fill: white;
+    -fx-font-weight: 600;
+    -fx-font-size: 14px;
+}
+
+/* Zone de création de post */
+.create-post-container {
+    -fx-background-color: white;
+    -fx-background-radius: 16;
+    -fx-padding: 24;
+    -fx-effect: -tv-shadow;
+    -fx-margin: 20 30;
+}
+
+.create-post-area {
+    -fx-font-size: 16px;
+    -fx-background-color: #f8fafc;
+    -fx-background-radius: 12;
+    -fx-border-color: #e2e8f0;
+    -fx-border-width: 2;
+    -fx-border-radius: 12;
+    -fx-padding: 16;
+    -fx-prompt-text-fill: #94a3b8;
+}
+
+.create-post-area:focused {
+    -fx-background-color: white;
+    -fx-border-color: -tv-primary;
+    -fx-effect: dropshadow(gaussian, rgba(99, 102, 241, 0.15), 10, 0, 0, 0);
+}
+
+.btn-image {
+    -fx-background-color: transparent;
+    -fx-text-fill: #64748b;
+    -fx-border-color: #cbd5e1;
+    -fx-border-width: 1;
+    -fx-border-radius: 8;
+    -fx-padding: 8 16;
+    -fx-cursor: hand;
+}
+
+.btn-image:hover {
+    -fx-background-color: #f1f5f9;
+    -fx-text-fill: -tv-primary;
+    -fx-border-color: -tv-primary;
+}
+
+.image-preview-label {
+    -fx-text-fill: -tv-success;
+    -fx-font-size: 12px;
+    -fx-font-weight: 600;
+}
+
+.btn-publish {
+    -fx-background-color: -tv-gradient-primary;
+    -fx-text-fill: white;
+    -fx-font-weight: 700;
+    -fx-padding: 12 32;
+    -fx-background-radius: 24;
+    -fx-cursor: hand;
+}
+
+.btn-publish:hover {
+    -fx-effect: dropshadow(gaussian, rgba(99, 102, 241, 0.4), 15, 0, 0, 5);
+    -fx-scale-x: 1.02;
+    -fx-scale-y: 1.02;
+}
+
+/* Posts */
+.posts-flow {
+    -fx-padding: 20 30;
+    -fx-spacing: 20;
+}
+
+.post-card {
+    -fx-background-color: white;
+    -fx-background-radius: 16;
+    -fx-padding: 24;
+    -fx-effect: -tv-shadow-sm;
+    -fx-transition: -tv-transition;
+    -fx-max-width: 800;
+}
+
+.post-card:hover {
+    -fx-effect: -tv-shadow;
+    -fx-translate-x: 4;
+}
+
+.post-header {
+    -fx-spacing: 12;
+    -fx-padding: 0 0 16 0;
+}
+
+.post-avatar {
+    -fx-min-width: 48;
+    -fx-min-height: 48;
+    -fx-background-radius: 50%;
+    -fx-background-color: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.post-author-name {
+    -fx-font-size: 16px;
+    -fx-font-weight: 700;
+    -fx-text-fill: -tv-dark;
+}
+
+.post-time {
+    -fx-font-size: 12px;
+    -fx-text-fill: #94a3b8;
+}
+
+.post-content {
+    -fx-font-size: 15px;
+    -fx-text-fill: #334155;
+    -fx-wrap-text: true;
+    -fx-line-spacing: 4;
+    -fx-padding: 0 0 16 0;
+}
+
+.post-image {
+    -fx-background-radius: 12;
+    -fx-effect: -tv-shadow-sm;
+}
+
+.post-actions {
+    -fx-padding: 16 0 0 0;
+    -fx-border-color: #f1f5f9;
+    -fx-border-width: 1 0 0 0;
+    -fx-spacing: 16;
+}
+
+.post-action-btn {
+    -fx-background-color: transparent;
+    -fx-text-fill: #64748b;
+    -fx-font-size: 14px;
+    -fx-font-weight: 600;
+    -fx-cursor: hand;
+    -fx-padding: 8 16;
+    -fx-background-radius: 8;
+}
+
+.post-action-btn:hover {
+    -fx-background-color: #f1f5f9;
+    -fx-text-fill: -tv-primary;
+}
+
+.post-action-btn:liked {
+    -fx-text-fill: #ef4444;
+    -fx-background-color: rgba(239, 68, 68, 0.1);
+}
+
+/* Commentaires */
+.comments-section {
+    -fx-background-color: #f8fafc;
+    -fx-background-radius: 12;
+    -fx-padding: 16;
+    -fx-spacing: 12;
+}
+
+.comment-item {
+    -fx-spacing: 10;
+    -fx-padding: 12;
+    -fx-background-color: white;
+    -fx-background-radius: 10;
+}
+
+.comment-author {
+    -fx-font-size: 13px;
+    -fx-font-weight: 700;
+    -fx-text-fill: -tv-primary;
+}
+
+.comment-text {
+    -fx-font-size: 13px;
+    -fx-text-fill: #475569;
+}
+
+/* Scrollbar personnalisée */
+.forum-scroll {
+    -fx-background-color: transparent;
+}
+
+.forum-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+/* Bouton retour */
+.btn-back {
+    -fx-background-color: transparent;
+    -fx-text-fill: #64748b;
+    -fx-font-size: 14px;
+    -fx-cursor: hand;
+    -fx-padding: 8;
+}
+
+.btn-back:hover {
+    -fx-text-fill: -tv-dark;
+    -fx-translate-x: -4;
+}

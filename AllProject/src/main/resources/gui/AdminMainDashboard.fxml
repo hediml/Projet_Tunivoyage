@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.effect.DropShadow?>
+
+<BorderPane fx:id="rootPane" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="controllers.AdminMainDashboardController"
+            stylesheets="@/css/eco-horizon.css"
+            styleClass="root">
+    
+    <!-- Navbar injected here -->
+
+    <center>
+        <VBox alignment="CENTER" spacing="30" style="-fx-padding: 40;">
+            <Label text="Bienvenue dans votre espace d'administration" textFill="#1b4332">
+                <font>
+                    <Font name="System Bold" size="22"/>
+                </font>
+            </Label>
+            
+            <FlowPane alignment="CENTER" hgap="25" vgap="25" prefWrapLength="1000">
+                <!-- Stats Section -->
+                <VBox alignment="CENTER" spacing="15" onMouseClicked="#goToStats"
+                      style="-fx-background-color: white; -fx-padding: 30; -fx-background-radius: 20; -fx-cursor: hand; -fx-pref-width: 280;">
+                    <effect><DropShadow color="#00000015" radius="15" spread="0.1"/></effect>
+                    <Label text="📊" style="-fx-font-size: 55;"/>
+                    <Button text="Statistiques Globales" onAction="#goToStats"
+                            style="-fx-background-color: #2d6a4f; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 12 25; -fx-background-radius: 25;"/>
+                    <Label text="Aperçu des performances" textFill="#666" style="-fx-font-size: 13;"/>
+                </VBox>
+
+                <!-- Users Section -->
+                <VBox alignment="CENTER" spacing="15" onMouseClicked="#goToUsersMouse"
+                      style="-fx-background-color: white; -fx-padding: 30; -fx-background-radius: 20; -fx-cursor: hand; -fx-pref-width: 280;">
+                    <effect><DropShadow color="#00000015" radius="15" spread="0.1"/></effect>
+                    <Label text="👥" style="-fx-font-size: 55;"/>
+                    <Button text="Gestion Utilisateurs" onAction="#goToUsers"
+                            style="-fx-background-color: #40916c; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 12 25; -fx-background-radius: 25;"/>
+                    <Label text="Gérer les comptes clients" textFill="#666" style="-fx-font-size: 13;"/>
+                </VBox>
+
+                <!-- Destination Section -->
+                <VBox alignment="CENTER" spacing="15" onMouseClicked="#goToDestinationsMouse"
+                      style="-fx-background-color: white; -fx-padding: 30; -fx-background-radius: 20; -fx-cursor: hand; -fx-pref-width: 280;">
+                    <effect><DropShadow color="#00000015" radius="15" spread="0.1"/></effect>
+                    <Label text="✈️" style="-fx-font-size: 55;"/>
+                    <Button text="Gestion Destinations" onAction="#goToDestinations"
+                            style="-fx-background-color: #52b788; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 12 25; -fx-background-radius: 25;"/>
+                    <Label text="Gérer les lieux de voyage" textFill="#666" style="-fx-font-size: 13;"/>
+                </VBox>
+
+                <!-- Reservation Section -->
+                <VBox alignment="CENTER" spacing="15" onMouseClicked="#goToReservations"
+                      style="-fx-background-color: white; -fx-padding: 30; -fx-background-radius: 20; -fx-cursor: hand; -fx-pref-width: 280;">
+                    <effect><DropShadow color="#00000015" radius="15" spread="0.1"/></effect>
+                    <Label text="📅" style="-fx-font-size: 55;"/>
+                    <Button text="Gestion Réservations" onAction="#goToReservations"
+                            style="-fx-background-color: #74c69d; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 12 25; -fx-background-radius: 25;"/>
+                    <Label text="Valider les demandes clients" textFill="#666" style="-fx-font-size: 13;"/>
+                </VBox>
+
+                <!-- Reclamation Section -->
+                <VBox alignment="CENTER" spacing="15" onMouseClicked="#goToReclamations"
+                      style="-fx-background-color: white; -fx-padding: 30; -fx-background-radius: 20; -fx-cursor: hand; -fx-pref-width: 280;">
+                    <effect><DropShadow color="#00000015" radius="15" spread="0.1"/></effect>
+                    <Label text="✉️" style="-fx-font-size: 55;"/>
+                    <Button text="Gestion Réclamations" onAction="#goToReclamations"
+                            style="-fx-background-color: #95d5b2; -fx-text-fill: #1b4332; -fx-font-weight: bold; -fx-padding: 12 25; -fx-background-radius: 25;"/>
+                    <Label text="Répondre aux messages" textFill="#666" style="-fx-font-size: 13;"/>
+                </VBox>
+
+                <!-- Posts Section -->
+                <VBox alignment="CENTER" spacing="15" onMouseClicked="#goToPostsMouse"
+                      style="-fx-background-color: white; -fx-padding: 30; -fx-background-radius: 20; -fx-cursor: hand; -fx-pref-width: 280;">
+                    <effect><DropShadow color="#00000015" radius="15" spread="0.1"/></effect>
+                    <Label text="📝" style="-fx-font-size: 55;"/>
+                    <Button text="Gestion Forum" onAction="#goToPosts"
+                            style="-fx-background-color: #b7e4c7; -fx-text-fill: #1b4332; -fx-font-weight: bold; -fx-padding: 12 25; -fx-background-radius: 25;"/>
+                    <Label text="Modérer les publications" textFill="#666" style="-fx-font-size: 13;"/>
+                </VBox>
+
+                <!-- Boutique Section -->
+                <VBox alignment="CENTER" spacing="15" onMouseClicked="#goToBoutiqueMouse"
+                      style="-fx-background-color: white; -fx-padding: 30; -fx-background-radius: 20; -fx-cursor: hand; -fx-pref-width: 280;">
+                    <effect><DropShadow color="#00000015" radius="15" spread="0.1"/></effect>
+                    <Label text="🛒" style="-fx-font-size: 55;"/>
+                    <Button text="Gestion Boutique" onAction="#goToBoutique"
+                            style="-fx-background-color: #2d6a4f; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 12 25; -fx-background-radius: 25;"/>
+                    <Label text="Gérer les produits et commandes" textFill="#666" style="-fx-font-size: 13;"/>
+                </VBox>
+            </FlowPane>
+        </VBox>
+    </center>
+    
+    <bottom>
+        <HBox alignment="CENTER" style="-fx-padding: 10; -fx-background-color: #2d6a4f;">
+            <Label text="© 2026 TuniVoyage - Administration" style="-fx-text-fill: white;"/>
+        </HBox>
+    </bottom>
+</BorderPane>
+

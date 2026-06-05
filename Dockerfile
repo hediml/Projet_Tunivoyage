@@ -1,0 +1,20 @@
+FROM php:8.2-cli
+
+RUN apt-get update && apt-get install -y \
+    git unzip libicu-dev libzip-dev libpq-dev \
+    && docker-php-ext-install intl pdo pdo_pgsql zip \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
+WORKDIR /app
+COPY . /app
+
+RUN composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader \
+    && php bin/console cache:clear --env=prod \
+    && php bin/console assets:install public --env=prod
+
+ENV APP_ENV=prod
+EXPOSE 10000
+
+CMD sh -c "php -S 0.0.0.0:${PORT:-10000} -t public public/index.php"

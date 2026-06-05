@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns:fx="http://javafx.com/fxml" fx:controller="controllers.destination.FormDestinationController"
+      spacing="20" prefWidth="800" prefHeight="700" style="-fx-background-color: #f0f8f4; -fx-padding: 30;">
+    
+    <HBox alignment="CENTER_LEFT" spacing="15">
+        <Label text="🌿 Gestion des Destinations" style="-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #2d6a4f;"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Label fx:id="lblUsername" text="User" style="-fx-font-weight: bold;"/>
+    </HBox>
+
+    <VBox spacing="15" style="-fx-background-color: white; -fx-padding: 25; -fx-background-radius: 15; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.05), 10, 0, 0, 5);" VBox.vgrow="ALWAYS">
+        <Label text="Informations de la destination" style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #1b4332;"/>
+        
+        <ScrollPane fitToWidth="true" style="-fx-background-color: transparent; -fx-background: white;" VBox.vgrow="ALWAYS">
+            <GridPane fx:id="formGrid" hgap="20" vgap="15">
+                <padding><Insets top="10" right="10" bottom="10" left="10"/></padding>
+                <columnConstraints>
+                    <ColumnConstraints minWidth="150" prefWidth="180"/>
+                    <ColumnConstraints hgrow="ALWAYS"/>
+                </columnConstraints>
+            </GridPane>
+        </ScrollPane>
+    </VBox>
+
+    <HBox spacing="15" alignment="CENTER_RIGHT">
+        <Button fx:id="cancelBtn" text="✖ Annuler" onAction="#onCancel" 
+                style="-fx-background-color: #edf7f2; -fx-text-fill: #2d6a4f; -fx-padding: 10 25; -fx-background-radius: 10; -fx-font-weight: bold; -fx-cursor: hand;"/>
+        <Button fx:id="saveBtn" text="💾 Enregistrer" onAction="#onSave" 
+                style="-fx-background-color: #2d6a4f; -fx-text-fill: white; -fx-padding: 10 25; -fx-background-radius: 10; -fx-font-weight: bold; -fx-cursor: hand;"/>
+    </HBox>
+</VBox>

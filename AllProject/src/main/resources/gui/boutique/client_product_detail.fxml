@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane fx:id="rootPane" prefHeight="800.0" prefWidth="1300.0" stylesheets="@../../css/eco-horizon.css" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controllers.boutique.ClientProductDetailController" styleClass="root">
+    <top>
+        <VBox fx:id="navbarContainer" spacing="0">
+            <!-- Navbar will be injected here at index 0 -->
+            <HBox alignment="CENTER_LEFT" spacing="15" style="-fx-background-color: white; -fx-padding: 12 25; -fx-border-color: #e2e8f0; -fx-border-width: 0 0 1 0;">
+                <Button text="← Retour boutique" onAction="#handleBackToShop" 
+                        style="-fx-background-color: transparent; -fx-text-fill: #1b5e20; -fx-font-weight: bold; -fx-cursor: hand;"/>
+                
+                <Region HBox.hgrow="ALWAYS" />
+                
+                <Label text="Détails du produit" style="-fx-font-weight: bold; -fx-text-fill: #1b5e20; -fx-font-size: 14;"/>
+                
+                <Region HBox.hgrow="ALWAYS" />
+                
+                <HBox spacing="10" alignment="CENTER_RIGHT">
+                    <Button text="🛒 Panier" onAction="#handleOpenCart" 
+                            style="-fx-background-color: #e8f5e9; -fx-text-fill: #1b5e20; -fx-font-weight: bold; -fx-background-radius: 15;"/>
+                    <Label fx:id="cartCountLabel" text="0" 
+                           style="-fx-background-color: #1b5e20; -fx-text-fill: white; -fx-padding: 2 8; -fx-background-radius: 10; -fx-font-weight: bold;"/>
+                </HBox>
+            </HBox>
+        </VBox>
+    </top>
+
+    <center>
+        <HBox spacing="24.0" alignment="TOP_LEFT">
+            <padding>
+                <Insets top="24.0" right="24.0" bottom="24.0" left="24.0"/>
+            </padding>
+
+            <VBox spacing="0.0" styleClass="detail-image-card" HBox.hgrow="ALWAYS">
+                <ImageView fx:id="productImageView" fitHeight="500.0" fitWidth="740.0" preserveRatio="false" styleClass="detail-image"/>
+            </VBox>
+
+            <VBox spacing="16.0" styleClass="detail-info-card" prefWidth="460.0">
+                <Label fx:id="productCategoryLabel" text="Categorie" styleClass="detail-category"/>
+                <Label fx:id="productNameLabel" text="Nom produit" styleClass="detail-title" wrapText="true"/>
+                <Label fx:id="productPriceLabel" text="0.00 DT" styleClass="detail-price"/>
+                <Label fx:id="productStockLabel" text="Stock" styleClass="detail-stock"/>
+
+                <Label text="Description" styleClass="detail-section-title"/>
+                <TextArea fx:id="productDescriptionArea" prefHeight="220.0" styleClass="detail-description" VBox.vgrow="ALWAYS"/>
+
+                <HBox spacing="12.0">
+                    <Button text="Ajouter au panier" onAction="#handleAddToCart" styleClass="primary-button" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                    <Button text="Acheter" onAction="#handleBuyNow" styleClass="buy-button" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                </HBox>
+
+                <Label fx:id="statusLabel" text="Selectionnez une action" styleClass="status-pill"/>
+            </VBox>
+        </HBox>
+    </center>
+</BorderPane>
+
+
+
+
+
+
+

@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+<?import java.net.URL?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml"
+            fx:controller="controllers.AdminStatsController"
+            styleClass="nature-root">
+    <stylesheets>
+        <URL value="@../css/Styles.css" />
+    </stylesheets>
+    
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="20" styleClass="nature-header">
+            <Button text="← Retour" onAction="#handleBack"
+                    style="-fx-background-color: transparent; -fx-text-fill: #c8e6c9; -fx-font-weight: bold;"/>
+            
+            <Label styleClass="nature-title" text="📊 Tableau de Bord Statistique" />
+            <Region HBox.hgrow="ALWAYS"/>
+            <HBox spacing="10" alignment="CENTER_RIGHT">
+                <Button onAction="#handleBack" styleClass="btn-nature">
+                    <graphic>
+                        <Label text="🏠" style="-fx-font-size: 18px; -fx-text-fill: -tv-nature-dark;"/>
+                    </graphic>
+                </Button>
+            </HBox>
+        </HBox>
+    </top>
+
+    <center>
+        <VBox alignment="TOP_CENTER" spacing="30" style="-fx-padding: 40;">
+            <VBox alignment="CENTER" spacing="10">
+                <Label text="Aperçu global de l'activité sur TuniVoyage" styleClass="nature-subtitle"/>
+            </VBox>
+    
+    <FlowPane alignment="CENTER" hgap="30" vgap="30" prefWrapLength="1000">
+        
+        <!-- Destinations -->
+        <VBox alignment="CENTER" spacing="15" style="-fx-background-color: white; -fx-padding: 35; -fx-background-radius: 20; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.05), 15, 0, 0, 5); -fx-pref-width: 230;">
+            <Label text="🌍" style="-fx-font-size: 50px;"/>
+            <Label text="Destinations" style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #1b4332;"/>
+            <Label fx:id="destCountLabel" text="..." style="-fx-font-size: 40px; -fx-font-weight: bold; -fx-text-fill: #2d6a4f;"/>
+        </VBox>
+
+        <!-- Réservations -->
+        <VBox alignment="CENTER" spacing="15" style="-fx-background-color: white; -fx-padding: 35; -fx-background-radius: 20; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.05), 15, 0, 0, 5); -fx-pref-width: 230;">
+            <Label text="📅" style="-fx-font-size: 50px;"/>
+            <Label text="Réservations" style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #1b4332;"/>
+            <Label fx:id="resCountLabel" text="..." style="-fx-font-size: 40px; -fx-font-weight: bold; -fx-text-fill: #40916c;"/>
+        </VBox>
+
+        <!-- Réclamations -->
+        <VBox alignment="CENTER" spacing="15" style="-fx-background-color: white; -fx-padding: 35; -fx-background-radius: 20; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.05), 15, 0, 0, 5); -fx-pref-width: 230;">
+            <Label text="✉️" style="-fx-font-size: 50px;"/>
+            <Label text="Réclamations" style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #1b4332;"/>
+            <Label fx:id="recCountLabel" text="..." style="-fx-font-size: 40px; -fx-font-weight: bold; -fx-text-fill: #e67e22;"/>
+        </VBox>
+
+        <!-- Comptes -->
+        <VBox alignment="CENTER" spacing="15" style="-fx-background-color: white; -fx-padding: 35; -fx-background-radius: 20; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.05), 15, 0, 0, 5); -fx-pref-width: 230;">
+            <Label text="👥" style="-fx-font-size: 50px;"/>
+            <Label text="Utilisateurs" style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #1b4332;"/>
+            <Label fx:id="userCountLabel" text="..." style="-fx-font-size: 40px; -fx-font-weight: bold; -fx-text-fill: #74c69d;"/>
+        </VBox>
+
+        <!-- Posts Forum -->
+        <VBox alignment="CENTER" spacing="15" style="-fx-background-color: white; -fx-padding: 35; -fx-background-radius: 20; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.05), 15, 0, 0, 5); -fx-pref-width: 230;">
+            <Label text="📝" style="-fx-font-size: 50px;"/>
+            <Label text="Posts Forum" style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #1b4332;"/>
+            <Label fx:id="postCountLabel" text="..." style="-fx-font-size: 40px; -fx-font-weight: bold; -fx-text-fill: #1b4332;"/>
+        </VBox>
+
+        <!-- Commentaires -->
+        <VBox alignment="CENTER" spacing="15" style="-fx-background-color: white; -fx-padding: 35; -fx-background-radius: 20; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.05), 15, 0, 0, 5); -fx-pref-width: 230;">
+            <Label text="💬" style="-fx-font-size: 50px;"/>
+            <Label text="Commentaires" style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #1b4332;"/>
+            <Label fx:id="commentCountLabel" text="..." style="-fx-font-size: 40px; -fx-font-weight: bold; -fx-text-fill: #52b788;"/>
+        </VBox>
+    </FlowPane>
+        </VBox>
+    </center>
+</BorderPane>

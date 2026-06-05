@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.image.Image?>
+
+<BorderPane fx:id="rootPane" xmlns:fx="http://javafx.com/fxml"
+            fx:controller="controllers.reclamation.MesReclamationsController"
+            prefWidth="1050" prefHeight="750" styleClass="root"
+            stylesheets="@../../css/eco-horizon.css">
+
+    <top>
+        <VBox fx:id="navbarContainer" spacing="0">
+            <HBox alignment="CENTER_LEFT" spacing="20" styleClass="nature-header" visible="false" managed="false" />
+        </VBox>
+    </top>
+
+    <center>
+        <VBox spacing="20" style="-fx-padding: 30;">
+            <HBox alignment="CENTER_LEFT">
+                <Label text="Historique de vos messages" style="-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #1b4332;"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button text="➕ Nouvelle Réclamation" onAction="#onNewReclamation" 
+                        style="-fx-background-color: #2d6a4f; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 10 25; -fx-background-radius: 10; -fx-cursor: hand;"/>
+            </HBox>
+
+            <TableView fx:id="reclamationsTable" VBox.vgrow="ALWAYS" 
+                       style="-fx-background-radius: 15; -fx-border-color: #e0e0e0; -fx-border-radius: 15; -fx-background-color: white; -fx-padding: 10;">
+                <columns>
+                    <TableColumn fx:id="dateCol" text="Date d'envoi" prefWidth="150" style="-fx-alignment: CENTER;" />
+                    <TableColumn fx:id="typeCol" text="Type" prefWidth="150" />
+                    <TableColumn fx:id="messageCol" text="Message" prefWidth="300" />
+                    <TableColumn fx:id="statutCol" text="Statut" prefWidth="150" style="-fx-alignment: CENTER;" />
+                    <TableColumn fx:id="reponseCol" text="Réponse Admin" prefWidth="250" />
+                </columns>
+                <columnResizePolicy>
+                    <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+                </columnResizePolicy>
+            </TableView>
+        </VBox>
+    </center>
+</BorderPane>

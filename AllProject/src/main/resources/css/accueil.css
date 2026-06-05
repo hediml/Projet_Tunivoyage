@@ -1,0 +1,108 @@
+/* ============================================
+   PAGE D'ACCUEIL - HERO SECTION
+   ============================================ */
+
+.accueil-root {
+    -fx-background-color: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
+}
+
+/* Header Glassmorphism */
+.header-glass {
+    -fx-background-color: rgba(255, 255, 255, 0.05);
+    -fx-backdrop-filter: blur(20px);
+    -fx-border-color: rgba(255, 255, 255, 0.1);
+    -fx-border-width: 0 0 1 0;
+    -fx-padding: 20 40;
+}
+
+.logo-text {
+    -fx-font-size: 32px;
+    -fx-font-weight: 800;
+    -fx-text-fill: white;
+    -fx-effect: dropshadow(gaussian, rgba(99, 102, 241, 0.5), 20, 0, 0, 0);
+}
+
+.logo-accent {
+    -fx-fill: -tv-secondary;
+}
+
+/* Hero Section */
+.hero-section {
+    -fx-padding: 60 40;
+}
+
+.hero-title {
+    -fx-font-size: 48px;
+    -fx-font-weight: 800;
+    -fx-text-fill: white;
+    -fx-text-alignment: center;
+    -fx-wrap-text: true;
+    -fx-max-width: 800;
+    -fx-line-spacing: 10;
+}
+
+.hero-subtitle {
+    -fx-font-size: 20px;
+    -fx-text-fill: #94a3b8;
+    -fx-text-alignment: center;
+    -fx-wrap-text: true;
+    -fx-max-width: 600;
+    -fx-line-spacing: 5;
+}
+
+/* Boutons d'action principaux */
+.action-button {
+    -fx-min-width: 200;
+    -fx-min-height: 60;
+    -fx-font-size: 16px;
+    -fx-font-weight: 700;
+    -fx-background-radius: 16;
+    -fx-cursor: hand;
+    -fx-transition: all 0.3s ease;
+}
+
+.btn-randonnees {
+    -fx-background-color: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    -fx-text-fill: white;
+    -fx-effect: dropshadow(gaussian, rgba(16, 185, 129, 0.4), 15, 0, 0, 5);
+}
+
+.btn-randonnees:hover {
+    -fx-background-color: linear-gradient(135deg, #059669 0%, #047857 100%);
+    -fx-translate-y: -3;
+    -fx-effect: dropshadow(gaussian, rgba(16, 185, 129, 0.6), 25, 0, 0, 10);
+}
+
+.btn-camping {
+    -fx-background-color: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    -fx-text-fill: white;
+    -fx-effect: dropshadow(gaussian, rgba(245, 158, 11, 0.4), 15, 0, 0, 5);
+}
+
+.btn-camping:hover {
+    -fx-background-color: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+    -fx-translate-y: -3;
+    -fx-effect: dropshadow(gaussian, rgba(245, 158, 11, 0.6), 25, 0, 0, 10);
+}
+
+/* Particules d'arrière-plan décoratives */
+.particle {
+    -fx-fill: rgba(255,255,255,0.03);
+    -fx-effect: dropshadow(gaussian, rgba(99, 102, 241, 0.3), 50, 0, 0, 0);
+}
+
+/* Animation d'entrée */
+.fade-in-up {
+    -fx-animation: fadeInUp 0.8s ease-out;
+}
+
+@keyframes fadeInUp {
+    from {
+        -fx-opacity: 0;
+        -fx-translate-y: 30;
+    }
+    to {
+        -fx-opacity: 1;
+        -fx-translate-y: 0;
+    }
+}

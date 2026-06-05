@@ -20,4 +20,4 @@ ENV APP_ENV=prod
 EXPOSE 10000
 
 CMD sh -c "php -S 0.0.0.0:${PORT:-10000} -t public public/router.php"
-     
+
